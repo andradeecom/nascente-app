@@ -61,15 +61,24 @@ export function TranslationOption({
       accessibilityState={{ selected, disabled: !selectable }}
     >
       <View
-        style={[
-          styles.radio,
-          {
-            borderColor: selected ? theme.colors.semantic.accent : theme.colors.semantic.textTertiary,
-            backgroundColor: selected ? theme.colors.semantic.accent : undefined,
-          },
-        ]}
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: theme.radius.full,
+          borderWidth: 1.5,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: theme.spacing[0.5],
+          borderColor: selected ? theme.colors.semantic.accent : theme.colors.semantic.textTertiary,
+          backgroundColor: selected ? theme.colors.semantic.accent : 'transparent',
+        }}
       >
-        {selected && <Check size={14} color={theme.colors.semantic.bgPrimary} strokeWidth={3} />}
+        <Check
+          size={14}
+          color={theme.colors.semantic.bgPrimary}
+          strokeWidth={3}
+          style={{ opacity: selected ? 1 : 0 }}
+        />
       </View>
 
       <View style={styles.text}>
@@ -105,15 +114,6 @@ export function TranslationOption({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  radio: {
-    width: 24,
-    height: 24,
-    borderRadius: theme.radius.full,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: theme.spacing[0.5],
-  },
   text: {
     flex: 1,
   },

@@ -1,12 +1,12 @@
 import { ThemeProvider, DarkTheme, DefaultTheme } from 'expo-router';
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/native-tabs';
 import { UnistylesRuntime } from 'react-native-unistyles';
 import { useTranslate } from '@/i18n';
 import { useThemeStore } from '@/stores/theme';
 
 /**
  * Main bottom tabs, migrated to Expo Router's native tab bar (`NativeTabs`,
- * `expo-router/unstable-native-tabs`). On iOS this renders the system UIKit tab
+ * `expo-router/native-tabs`). On iOS this renders the system UIKit tab
  * bar and picks up the iOS 26 liquid-glass effect automatically; on Android it
  * renders the native Material tab bar. Icons are SF Symbols on iOS (`sf`) and
  * Material Symbols on Android (`md`) — the hand-drawn `TabIcons` SVG set is no

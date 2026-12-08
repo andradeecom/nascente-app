@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type View as RNView } from 'react-native';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTourPersistence } from '@wrack/react-native-tour-guide';
@@ -109,7 +109,7 @@ export function useHomeScreen() {
   // Gated on `isFocused` — Home stays mounted in the background when another
   // tab is active (NativeTabs), so without this the tour could fire (and its
   // overlay render) while the user is looking at a different screen.
-  const devotionalTargetRef = useRef<RNView>(null);
+  const devotionalTargetRef = useRef<ComponentRef<typeof View>>(null);
   const { startTour: startHomeAiTour } = useTourPersistence(AsyncStorage);
 
   useEffect(() => {

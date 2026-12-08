@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, View, Platform } from 'react-native';
-import type { View as RNView } from 'react-native';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
@@ -37,9 +36,9 @@ type Props = {
   onExplain: () => void;
   onPray: () => void;
   /** Ref to the wrapper around the Explain button, for the first-time AI tour spotlight (see `src/lib/ai-features-tour.ts`). */
-  explainTargetRef?: React.RefObject<RNView | null>;
+  explainTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
   /** Ref to the wrapper around the Prayer button, for the first-time AI tour spotlight. */
-  prayerTargetRef?: React.RefObject<RNView | null>;
+  prayerTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 export function VerseActionSheet({

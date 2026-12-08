@@ -75,12 +75,13 @@ export type AnalyticsEventMap = {
   reading_streak_reached: { days: number };
 
   // ── Study tools (Pro) ────────────────────────────────────────────────────
-  highlight_created: { color: string; book_id: number; chapter: number };
-  highlight_removed: { book_id: number; chapter: number };
+  /** `verse_count` > 1 means the action applied to a multi-verse selection. */
+  highlight_created: { color: string; book_id: number; chapter: number; verse_count?: number };
+  highlight_removed: { book_id: number; chapter: number; verse_count?: number };
   /** `body_length` only — the note body itself is never sent. */
-  note_saved: { book_id: number; chapter: number; body_length: number };
-  note_deleted: { book_id: number; chapter: number };
-  bookmark_toggled: { enabled: boolean; book_id: number; chapter: number };
+  note_saved: { book_id: number; chapter: number; body_length: number; verse_count?: number };
+  note_deleted: { book_id: number; chapter: number; verse_count?: number };
+  bookmark_toggled: { enabled: boolean; book_id: number; chapter: number; verse_count?: number };
   study_item_opened: { type: StudyItemType };
   study_items_cleared: { type: StudyItemType; count: number };
 

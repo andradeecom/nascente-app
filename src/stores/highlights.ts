@@ -26,7 +26,11 @@ type HighlightsState = {
   byKey: Record<string, Highlight>;
   hasHydrated: boolean;
   setHighlight: (input: HighlightInput) => void;
+  /** Batch variant for multi-verse selections — one `set` for the whole range. */
+  setHighlights: (inputs: HighlightInput[]) => void;
   removeHighlight: (userId: string, bookId: number, chapter: number, verse: number) => void;
+  /** Batch soft-delete for multi-verse selections — one `set` for the whole range. */
+  removeHighlights: (userId: string, bookId: number, chapter: number, verses: number[]) => void;
   /** Soft-delete every highlight for the user (bulk tombstone; the delete syncs). */
   clearAllHighlights: (userId: string) => void;
   /** Hard-remove every row for the user (tombstones included) — account deletion only. */
@@ -63,6 +67,30 @@ export const useHighlightsStore = create<HighlightsState>()(
           };
           return { byKey: { ...state.byKey, [key]: next } };
         }),
+      setHighlights: (inputs) =>
+        set((state) => {
+          let byKey = state.byKey;
+          const now = new Date().toISOString();
+          for (const { userId, bookId, chapter, verse, color, translationId } of inputs) {
+            const key = highlightKey(userId, bookId, chapter, verse);
+            const existing = byKey[key];
+            const next: Highlight = {
+              userId,
+              bookId,
+              chapter,
+              verse,
+              color,
+              translationId,
+              createdAt: existing?.createdAt ?? now,
+              updatedAt: now,
+              deletedAt: null, // writing un-tombstones
+              dirty: true,
+              syncedAt: existing?.syncedAt ?? null,
+            };
+            byKey = { ...byKey, [key]: next };
+          }
+          return { byKey };
+        }),
       removeHighlight: (userId, bookId, chapter, verse) =>
         set((state) => {
           const key = highlightKey(userId, bookId, chapter, verse);
@@ -72,6 +100,19 @@ export const useHighlightsStore = create<HighlightsState>()(
           // Soft delete: keep the row as a tombstone so the delete syncs across devices.
           const next: Highlight = { ...existing, deletedAt: now, updatedAt: now, dirty: true };
           return { byKey: { ...state.byKey, [key]: next } };
+        }),
+      removeHighlights: (userId, bookId, chapter, verses) =>
+        set((state) => {
+          let byKey = state.byKey;
+          const now = new Date().toISOString();
+          for (const verse of verses) {
+            const key = highlightKey(userId, bookId, chapter, verse);
+            const existing = byKey[key];
+            if (!existing || existing.deletedAt) continue;
+            // Soft delete: keep the row as a tombstone so the delete syncs.
+            byKey = { ...byKey, [key]: { ...existing, deletedAt: now, updatedAt: now, dirty: true } };
+          }
+          return { byKey };
         }),
       clearAllHighlights: (userId) => set((state) => ({ byKey: softDeleteAllForUser(state.byKey, userId) })),
       purgeUser: (userId) => set((state) => ({ byKey: hardDeleteAllForUser(state.byKey, userId) })),

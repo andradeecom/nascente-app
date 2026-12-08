@@ -67,14 +67,17 @@ export function bookmarkKey(userId: string, bookId: number, chapter: number, ver
 
 /**
  * A verse note. Stored locally per user (local-first; see `src/stores/notes.ts`).
- * One note per verse per user; `body` is the free text. Mirrors the live `notes`
- * table in `.docs/data-model.md`; synced via `src/services/sync/`.
+ * One note per START verse per user (`verse` is the anchor); `verseEnd` makes it
+ * a ranged note covering `verse…verseEnd` — absent/null means a single verse.
+ * Mirrors the live `notes` table in `.docs/data-model.md`; synced via
+ * `src/services/sync/`.
  */
 export type Note = {
   userId: string;
   bookId: number;
   chapter: number;
   verse: number;
+  verseEnd?: number | null;
   body: string;
   translationId: TranslationId;
   createdAt: string;

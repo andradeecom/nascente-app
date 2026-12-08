@@ -42,26 +42,43 @@ export default function CreditsScreen() {
                   {credit.copyright}
                 </Text>
               )}
-              <PressableScale
-                // Plain (non-Unistyles) object — `PressableScale` (pressto) is
-                // Reanimated-based and a Unistyles `styles.X` trips the "empty
-                // object is not a valid style value" error (the `unistyles_<hash>`
-                // marker never binds on a non-Unistyles surface). `StyleSheet.flatten`
-                // does NOT help (keeps the marker); use a plain object. See
-                // CLAUDE.md → Reanimated + Unistyles.
-                style={linkRow}
-                onPress={() => Linking.openURL(credit.licenseUrl ?? credit.sourceUrl)}
-              >
-                <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
-                  {translate('settings.credits.viewLicense')}
-                </Text>
-                <ThemedExternalLink size={13} />
-              </PressableScale>
+              {credit.attribution && credit.attributionUrl && (
+                <CreditLink label={credit.attribution} url={credit.attributionUrl} />
+              )}
+              <CreditLink
+                label={translate('settings.credits.viewLicense')}
+                url={credit.licenseUrl ?? credit.sourceUrl}
+              />
             </Card.Body>
           </Card>
         ))}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+type CreditLinkProps = {
+  label: string;
+  url: string;
+};
+
+function CreditLink({ label, url }: CreditLinkProps) {
+  return (
+    <PressableScale
+      // Plain (non-Unistyles) object — `PressableScale` (pressto) is
+      // Reanimated-based and a Unistyles `styles.X` trips the "empty
+      // object is not a valid style value" error (the `unistyles_<hash>`
+      // marker never binds on a non-Unistyles surface). `StyleSheet.flatten`
+      // does NOT help (keeps the marker); use a plain object. See
+      // CLAUDE.md → Reanimated + Unistyles.
+      style={linkRow}
+      onPress={() => Linking.openURL(url)}
+    >
+      <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
+        {label}
+      </Text>
+      <ThemedExternalLink size={13} />
+    </PressableScale>
   );
 }
 

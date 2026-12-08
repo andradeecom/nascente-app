@@ -2,7 +2,7 @@
 
 A premium, offline-first Bible reading experience for Portuguese and Spanish speakers, with AI-powered study tools (explain, chapter summary, devotionals, prayer prompts, AI-generated reading plans) layered into the reader.
 
-Three public-domain translations ship bundled in SQLite for zero-network reading; Pro unlocks additional translations, reading plans, highlights/notes/bookmarks, and the AI study layer.
+Public-domain and freely licensed translations ship bundled in SQLite for zero-network reading; Pro unlocks additional translations, reading plans, highlights/notes/bookmarks, and the AI study layer.
 
 ## Tech stack
 

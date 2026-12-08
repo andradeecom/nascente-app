@@ -5,9 +5,9 @@ name: CI
 # tests gate a release without the steps being duplicated there.
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
   workflow_call:
 
 # A newer push to the same branch cancels an in-flight run — but never on main,

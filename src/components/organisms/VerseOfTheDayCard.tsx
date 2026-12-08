@@ -17,7 +17,7 @@ type VerseOfTheDayCardProps = {
   onPress: () => void;
   onDevotional?: () => void;
   /** Ref to the devotional button wrapper, for the first-time AI tour spotlight (see `src/hooks/use-home-screen.ts`). */
-  devotionalTargetRef?: React.RefObject<View | null>;
+  devotionalTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 export function VerseOfTheDayCard({

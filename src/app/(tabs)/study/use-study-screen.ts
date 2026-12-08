@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
 import { useTranslate } from '@/i18n';
 import { hapticWarning } from '@/lib/haptics';
+import { formatRangeReference } from '@/lib/verse-range';
 import { capture } from '@/lib/posthog';
 import { getBookName, getVerses } from '@/services/bible';
 import { syncAll } from '@/services/sync';
@@ -32,6 +33,8 @@ export type StudyItem = {
   bookId: number;
   chapter: number;
   verse: number;
+  /** Notes only — set for a ranged note covering verse…verseEnd. */
+  verseEnd?: number | null;
   translationId: TranslationId;
   reference: string;
   text: string;
@@ -47,6 +50,7 @@ type VerseRef = {
   bookId: number;
   chapter: number;
   verse: number;
+  verseEnd?: number | null;
   translationId: TranslationId;
   color?: HighlightColor;
   body?: string;
@@ -78,16 +82,27 @@ async function enrichItems(refs: VerseRef[]): Promise<StudyItem[]> {
 
   return refs
     .map((r) => {
-      const text = versesByChapter.get(`${r.translationId}:${r.bookId}:${r.chapter}`)?.[r.verse] ?? '';
+      const chapterVerses = versesByChapter.get(`${r.translationId}:${r.bookId}:${r.chapter}`);
+      const end = r.verseEnd != null && r.verseEnd > r.verse ? r.verseEnd : null;
+      // Ranged notes show the joined passage; everything else a single verse.
+      const text =
+        end != null
+          ? Object.entries(chapterVerses ?? {})
+              .filter(([v]) => Number(v) >= r.verse && Number(v) <= end)
+              .sort(([a], [b]) => Number(a) - Number(b))
+              .map(([, t]) => t)
+              .join(' ')
+          : (chapterVerses?.[r.verse] ?? '');
       const bookName = bookNames.get(`${r.translationId}:${r.bookId}`) ?? '';
       return {
-        key: `${r.type}:${r.translationId}:${r.bookId}:${r.chapter}:${r.verse}`,
+        key: `${r.type}:${r.translationId}:${r.bookId}:${r.chapter}:${r.verse}:${end ?? ''}`,
         type: r.type,
         bookId: r.bookId,
         chapter: r.chapter,
         verse: r.verse,
+        verseEnd: end,
         translationId: r.translationId,
-        reference: `${bookName} ${r.chapter}:${r.verse}`,
+        reference: formatRangeReference(bookName, r.chapter, { start: r.verse, end: end ?? r.verse }),
         text,
         color: r.color,
         body: r.body,
@@ -115,6 +130,7 @@ function noteToRef(n: Note): VerseRef {
     bookId: n.bookId,
     chapter: n.chapter,
     verse: n.verse,
+    verseEnd: n.verseEnd ?? null,
     translationId: n.translationId,
     body: n.body,
   };
@@ -167,7 +183,10 @@ export default function useStudyScreen() {
   const ids = useMemo(
     () =>
       refs
-        .map((r) => `${r.type}:${r.translationId}:${r.bookId}:${r.chapter}:${r.verse}:${r.color ?? ''}:${r.body ?? ''}`)
+        .map(
+          (r) =>
+            `${r.type}:${r.translationId}:${r.bookId}:${r.chapter}:${r.verse}:${r.verseEnd ?? ''}:${r.color ?? ''}:${r.body ?? ''}`
+        )
         .sort(),
     [refs]
   );

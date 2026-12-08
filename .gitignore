@@ -46,7 +46,9 @@ app-example
 # .docs/bible-translation-licensing.md → "Build scripts & sources").
 scripts/build-bible-dbs.mjs
 scripts/build-bible-dbs-helloao.mjs
+scripts/build-bible-dbs-ntbt.mjs
 scripts/lib/
+assets/NTBT-sqlite/
 
 # Ruby / Fastlane — gems are vendored locally; Gemfile.lock IS committed so CI
 # resolves identical versions.

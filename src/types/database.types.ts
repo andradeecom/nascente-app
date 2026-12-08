@@ -195,6 +195,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
           verse: number;
+          verse_end: number | null;
         };
         Insert: {
           body: string;
@@ -207,6 +208,7 @@ export type Database = {
           updated_at?: string;
           user_id: string;
           verse: number;
+          verse_end?: number | null;
         };
         Update: {
           body?: string;
@@ -219,6 +221,7 @@ export type Database = {
           updated_at?: string;
           user_id?: string;
           verse?: number;
+          verse_end?: number | null;
         };
         Relationships: [];
       };

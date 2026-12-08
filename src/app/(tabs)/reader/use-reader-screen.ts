@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type View as RNView } from 'react-native';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,6 +24,13 @@ import { capture } from '@/lib/posthog';
 import { TRANSLATIONS, type TranslationId } from '@/types/bible';
 import type { HighlightColor } from '@/types/study';
 import type { AiGenerateError } from '@/types/ai';
+import {
+  buildPassageText,
+  formatRangeReference,
+  normalizeRange,
+  rangeVerses,
+  type VerseRange,
+} from '@/lib/verse-range';
 
 /**
  * Streak lengths worth capturing as a milestone event. Deliberately sparse — a
@@ -58,15 +65,24 @@ export default function useReaderScreen() {
   const isPro = useIsPro();
   const { openPro } = useProGate();
   const chapterHighlights = useChapterHighlights(bookId, chapter);
-  const { setHighlight, removeHighlight } = useHighlightActions(translationId);
+  const { setHighlightRange, removeHighlightRange } = useHighlightActions(translationId);
   const chapterBookmarks = useChapterBookmarks(bookId, chapter);
-  const { toggleBookmark } = useBookmarkActions(translationId);
+  const { toggleBookmarkRange } = useBookmarkActions(translationId);
   const chapterNotes = useChapterNotes(bookId, chapter);
   const { setNote, removeNote } = useNoteActions(translationId);
-  const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
-  // The verse whose note is being edited (drives the NoteEditorModal). Separate
-  // from `selectedVerse` so opening the editor can close the action sheet.
-  const [noteVerse, setNoteVerse] = useState<number | null>(null);
+  // The committed selection driving the VerseActionSheet (single verse or a
+  // contiguous range — `start === end` for one verse). `dragSelection` is the
+  // live range while the long-press-drag gesture is in progress; on release it
+  // becomes `selection` and the sheet opens.
+  const [selection, setSelection] = useState<VerseRange | null>(null);
+  const [dragSelection, setDragSelection] = useState<VerseRange | null>(null);
+  // Ref mirror of `dragSelection` (stamped with its content key) so the gesture
+  // handlers can read the live range without a functional update — and a stale
+  // range left behind by a mid-drag chapter change is dropped, not committed.
+  const dragRef = useRef<{ key: string; range: VerseRange } | null>(null);
+  // The range whose note is being edited (drives the NoteEditorModal). Separate
+  // from `selection` so opening the editor can close the action sheet.
+  const [noteRange, setNoteRange] = useState<VerseRange | null>(null);
 
   // First-time AI-features tour: spotlights the Explain/Prayer buttons inside
   // VerseActionSheet the first time a Pro user opens it. `useTourPersistence`
@@ -74,17 +90,17 @@ export default function useReaderScreen() {
   // separate store is needed here (unlike `review-prompt.ts`'s pattern, which
   // predates this library). Refs point at the ref-carrying Views wrapping the
   // buttons in VerseActionSheet — Button itself doesn't forward refs.
-  const explainTargetRef = useRef<RNView>(null);
-  const prayerTargetRef = useRef<RNView>(null);
-  const summaryTargetRef = useRef<RNView>(null);
+  const explainTargetRef = useRef<ComponentRef<typeof View>>(null);
+  const prayerTargetRef = useRef<ComponentRef<typeof View>>(null);
+  const summaryTargetRef = useRef<ComponentRef<typeof View>>(null);
   const { startTour: startAiTour } = useTourPersistence(AsyncStorage);
 
   // AI state
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
-  const [explainVerse, setExplainVerse] = useState<number | null>(null);
+  const [explainRange, setExplainRange] = useState<VerseRange | null>(null);
   const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain');
   const [summaryVisible, setSummaryVisible] = useState(false);
-  const [prayerVerse, setPrayerVerse] = useState<number | null>(null);
+  const [prayerRange, setPrayerRange] = useState<VerseRange | null>(null);
 
   // Plan-day completion celebration (replaces the old success toast). `finished`
   // distinguishes "day done" from "whole plan done" for the copy. Null = hidden.
@@ -122,32 +138,26 @@ export default function useReaderScreen() {
     );
   }, [isFocused, isPro, isLoading, verses, startAiTour, translate]);
 
-  const explainPassageText = useMemo(() => {
-    if (explainVerse == null || !verses) return '';
-    return verses.find((v) => v.verse === explainVerse)?.text ?? '';
-  }, [explainVerse, verses]);
+  const explainPassageText = useMemo(() => buildPassageText(verses, explainRange), [verses, explainRange]);
 
   const chapterPassageText = useMemo(() => {
     if (!verses) return '';
     return verses.map((v) => `${v.verse}. ${v.text}`).join(' ');
   }, [verses]);
 
-  const prayerPassageText = useMemo(() => {
-    if (prayerVerse == null || !verses) return '';
-    return verses.find((v) => v.verse === prayerVerse)?.text ?? '';
-  }, [prayerVerse, verses]);
+  const prayerPassageText = useMemo(() => buildPassageText(verses, prayerRange), [verses, prayerRange]);
 
   const explainQuery = useAiGenerate({
     translationId,
     bookId,
     chapter,
-    verseStart: explainVerse ?? 0,
-    verseEnd: explainVerse ?? 0,
+    verseStart: explainRange?.start ?? 0,
+    verseEnd: explainRange?.end ?? 0,
     promptType: explainMode,
     passageText: explainPassageText,
     locale: locale as 'en' | 'es' | 'pt',
-    reference: bookName && explainVerse != null ? `${bookName} ${chapter}:${explainVerse}` : undefined,
-    enabled: explainVerse != null && isPro,
+    reference: bookName && explainRange ? formatRangeReference(bookName, chapter, explainRange) : undefined,
+    enabled: explainRange != null && isPro,
   });
 
   const summaryQuery = useAiGenerate({
@@ -167,13 +177,13 @@ export default function useReaderScreen() {
     translationId,
     bookId,
     chapter,
-    verseStart: prayerVerse ?? 0,
-    verseEnd: prayerVerse ?? 0,
+    verseStart: prayerRange?.start ?? 0,
+    verseEnd: prayerRange?.end ?? 0,
     promptType: 'prayer_prompt',
     passageText: prayerPassageText,
     locale: locale as 'en' | 'es' | 'pt',
-    reference: bookName && prayerVerse != null ? `${bookName} ${chapter}:${prayerVerse}` : undefined,
-    enabled: prayerVerse != null && isPro,
+    reference: bookName && prayerRange ? formatRangeReference(bookName, chapter, prayerRange) : undefined,
+    enabled: prayerRange != null && isPro,
   });
 
   // Local-first reading tracking: a chapter counts as read once its verses are on
@@ -253,6 +263,53 @@ export default function useReaderScreen() {
     if (router.canGoBack()) router.back();
   }, [planComplete, clearSession, router]);
 
+  // Fire the first-time AI tour whenever the action sheet opens — single-verse
+  // tap or the end of a drag-selection alike (both commit `selection`). The
+  // 400ms `delayBefore` covers gorhom's BottomSheet animate-in before the
+  // library measures the spotlight target; `useTourPersistence` no-ops if this
+  // tour has already been shown on this device.
+  useEffect(() => {
+    if (selection == null) return;
+    startAiTour(
+      [
+        {
+          id: 'ai-explain',
+          targetRef: explainTargetRef,
+          title: translate('aiTour.explain.title'),
+          description: translate('aiTour.explain.description'),
+          delayBefore: 400,
+        },
+        {
+          id: 'ai-prayer',
+          targetRef: prayerTargetRef,
+          title: translate('aiTour.prayer.title'),
+          description: translate('aiTour.prayer.description'),
+        },
+      ],
+      // insets.top: 0 — see the chapter-summary tour above for why.
+      { tourId: 'ai-features-reader', insets: { top: 0 } }
+    );
+  }, [selection, startAiTour, translate]);
+
+  // A committed or in-progress selection belongs to this book/chapter and
+  // translation — drop it when any of those change (matches the reader.md edge
+  // case: no stale selection or stale AI output after a translation switch).
+  // Guarded setState-during-render, the documented alternative to an effect
+  // for deriving a reset off a changed key.
+  const contentKey = `${translationId}:${bookId}:${chapter}`;
+  const [selectionKey, setSelectionKey] = useState(contentKey);
+  if (selectionKey !== contentKey) {
+    setSelectionKey(contentKey);
+    setSelection(null);
+    // `dragRef` deliberately not reset here (ref writes in render are off-limits)
+    // — its key stamp makes a stale range harmless: `handleDragSelectEnd`
+    // compares keys before committing.
+    setDragSelection(null);
+    setExplainRange(null);
+    setPrayerRange(null);
+    setNoteRange(null);
+  }
+
   // Verse study actions are Pro. The verse is only rendered as a pressable for Pro
   // users (see the Reader's renderVerse — non-Pro verses are plain, non-interactive
   // text), so this opens the action sheet. The `!isPro` guard is defense-in-depth.
@@ -260,120 +317,148 @@ export default function useReaderScreen() {
     (verse: number) => {
       if (!isPro) return;
       hapticSelect();
-      setSelectedVerse(verse);
-
-      // Fire the first-time AI tour once the sheet has had time to open and lay
-      // out (gorhom's BottomSheet animates in — `delayBefore` waits for that
-      // before the library measures the target; it also retries measurement
-      // internally if the target isn't ready yet). `useTourPersistence` no-ops
-      // if this tour has already been shown on this device.
-      startAiTour(
-        [
-          {
-            id: 'ai-explain',
-            targetRef: explainTargetRef,
-            title: translate('aiTour.explain.title'),
-            description: translate('aiTour.explain.description'),
-            delayBefore: 400,
-          },
-          {
-            id: 'ai-prayer',
-            targetRef: prayerTargetRef,
-            title: translate('aiTour.prayer.title'),
-            description: translate('aiTour.prayer.description'),
-          },
-        ],
-        // insets.top: 0 — see the chapter-summary tour above for why.
-        { tourId: 'ai-features-reader', insets: { top: 0 } }
-      );
+      setSelection({ start: verse, end: verse });
     },
-    [isPro, startAiTour, translate]
+    [isPro]
   );
+
+  // Long-press + drag multi-verse selection. The pan gesture reports the verse
+  // under the finger; the range stays anchored where the press started.
+  const setDrag = useCallback(
+    (range: VerseRange | null) => {
+      dragRef.current = range != null ? { key: contentKey, range } : null;
+      setDragSelection(range);
+    },
+    [contentKey]
+  );
+
+  const handleDragSelectStart = useCallback(
+    (verse: number) => {
+      if (!isPro) return;
+      hapticSelect();
+      setSelection(null); // close any open sheet while a new drag begins
+      setDrag({ start: verse, end: verse });
+    },
+    [isPro, setDrag]
+  );
+
+  const handleDragSelectUpdate = useCallback(
+    (verse: number) => {
+      const prev = dragRef.current;
+      if (prev == null || prev.key !== contentKey) return;
+      const next = normalizeRange(prev.range.start, verse);
+      if (next.start === prev.range.start && next.end === prev.range.end) return;
+      hapticSelect();
+      setDrag(next);
+    },
+    [setDrag, contentKey]
+  );
+
+  const handleDragSelectEnd = useCallback(() => {
+    const prev = dragRef.current;
+    setDrag(null);
+    if (prev != null && prev.key === contentKey) setSelection(prev.range);
+  }, [setDrag, contentKey]);
 
   const handlePickColor = useCallback(
     (color: HighlightColor) => {
-      if (selectedVerse == null) return;
+      if (selection == null) return;
       hapticConfirm();
-      setHighlight(bookId, chapter, selectedVerse, color);
-      capture('highlight_created', { color, book_id: bookId, chapter });
-      setSelectedVerse(null);
+      const verses = rangeVerses(selection);
+      setHighlightRange(bookId, chapter, verses, color);
+      capture('highlight_created', { color, book_id: bookId, chapter, verse_count: verses.length });
+      setSelection(null);
     },
-    [selectedVerse, bookId, chapter, setHighlight]
+    [selection, bookId, chapter, setHighlightRange]
   );
 
   const handleRemoveHighlight = useCallback(() => {
-    if (selectedVerse == null) return;
-    removeHighlight(bookId, chapter, selectedVerse);
-    capture('highlight_removed', { book_id: bookId, chapter });
-    setSelectedVerse(null);
-  }, [selectedVerse, bookId, chapter, removeHighlight]);
+    if (selection == null) return;
+    const verses = rangeVerses(selection);
+    removeHighlightRange(bookId, chapter, verses);
+    capture('highlight_removed', { book_id: bookId, chapter, verse_count: verses.length });
+    setSelection(null);
+  }, [selection, bookId, chapter, removeHighlightRange]);
 
   // Bookmark toggles in place (sheet stays open so the state change is visible).
   const handleToggleBookmark = useCallback(() => {
-    if (selectedVerse == null) return;
+    if (selection == null) return;
     hapticConfirm();
-    toggleBookmark(bookId, chapter, selectedVerse);
-    // `chapterBookmarks` is the pre-toggle state, so the resulting state is its
-    // inverse — capture that rather than the state we just left.
+    const verses = rangeVerses(selection);
+    // `toggleBookmarkRange` reads the pre-toggle state and returns the
+    // resulting state — capture that rather than the state we just left.
+    const enabled = toggleBookmarkRange(bookId, chapter, verses);
     capture('bookmark_toggled', {
-      enabled: !chapterBookmarks.has(selectedVerse),
+      enabled: enabled ?? false,
       book_id: bookId,
       chapter,
+      verse_count: verses.length,
     });
-  }, [selectedVerse, bookId, chapter, toggleBookmark, chapterBookmarks]);
+  }, [selection, bookId, chapter, toggleBookmarkRange]);
 
-  const closeVerseSheet = useCallback(() => setSelectedVerse(null), []);
+  const closeVerseSheet = useCallback(() => setSelection(null), []);
 
   // Notes: the sheet's Note action closes the sheet and opens the editor for the
-  // same verse; save/delete write through the note store.
+  // same range; save/delete write through the note store (anchored on the
+  // range's start verse).
   const handleOpenNote = useCallback(() => {
-    if (selectedVerse == null) return;
-    setNoteVerse(selectedVerse);
-    setSelectedVerse(null);
-  }, [selectedVerse]);
+    if (selection == null) return;
+    setNoteRange(selection);
+    setSelection(null);
+  }, [selection]);
 
-  const closeNoteEditor = useCallback(() => setNoteVerse(null), []);
+  const closeNoteEditor = useCallback(() => setNoteRange(null), []);
 
   const handleSaveNote = useCallback(
     (body: string) => {
-      if (noteVerse == null) return;
+      if (noteRange == null) return;
       hapticConfirm();
-      setNote(bookId, chapter, noteVerse, body);
+      const verseEnd = noteRange.end > noteRange.start ? noteRange.end : null;
+      setNote(bookId, chapter, noteRange.start, body, verseEnd);
       // Length only — the note body is user-authored content and never leaves the device.
-      capture('note_saved', { book_id: bookId, chapter, body_length: body.length });
-      setNoteVerse(null);
+      capture('note_saved', {
+        book_id: bookId,
+        chapter,
+        body_length: body.length,
+        verse_count: noteRange.end - noteRange.start + 1,
+      });
+      setNoteRange(null);
     },
-    [noteVerse, bookId, chapter, setNote]
+    [noteRange, bookId, chapter, setNote]
   );
 
   const handleDeleteNote = useCallback(() => {
-    if (noteVerse == null) return;
+    if (noteRange == null) return;
     hapticWarning();
-    removeNote(bookId, chapter, noteVerse);
-    capture('note_deleted', { book_id: bookId, chapter });
-    setNoteVerse(null);
-  }, [noteVerse, bookId, chapter, removeNote]);
+    removeNote(bookId, chapter, noteRange.start);
+    capture('note_deleted', {
+      book_id: bookId,
+      chapter,
+      verse_count: noteRange.end - noteRange.start + 1,
+    });
+    setNoteRange(null);
+  }, [noteRange, bookId, chapter, removeNote]);
 
   const handleOpenExplain = useCallback(() => {
-    if (selectedVerse == null) return;
-    setExplainVerse(selectedVerse);
+    if (selection == null) return;
+    setExplainRange(selection);
     setExplainMode('explain');
-    setSelectedVerse(null);
-  }, [selectedVerse]);
+    setSelection(null);
+  }, [selection]);
 
   const handleToggleExplainMode = useCallback((mode: 'explain' | 'explain_simple') => {
     setExplainMode(mode);
   }, []);
 
-  const closeExplainSheet = useCallback(() => setExplainVerse(null), []);
+  const closeExplainSheet = useCallback(() => setExplainRange(null), []);
 
   const handleOpenPray = useCallback(() => {
-    if (selectedVerse == null) return;
-    setPrayerVerse(selectedVerse);
-    setSelectedVerse(null);
-  }, [selectedVerse]);
+    if (selection == null) return;
+    setPrayerRange(selection);
+    setSelection(null);
+  }, [selection]);
 
-  const closePrayerSheet = useCallback(() => setPrayerVerse(null), []);
+  const closePrayerSheet = useCallback(() => setPrayerRange(null), []);
 
   const handleOpenSummary = useCallback(() => {
     if (!isPro) {
@@ -432,6 +517,22 @@ export default function useReaderScreen() {
     }
   }, [chapter, bookId, translationId, setChapter, setPosition]);
 
+  // ── Selection-derived values for the action sheet ──────────────────────────
+  // "Remove highlight" shows when ANY selected verse is highlighted (it clears
+  // the whole range); the color checkmark shows only when every selected verse
+  // shares one color.
+  const selectionColors = selection != null ? rangeVerses(selection).map((v) => chapterHighlights[v] ?? null) : [];
+  const selectionHasHighlight = selectionColors.some((c) => c != null);
+  const selectionColor =
+    selectionColors.length > 0 && selectionColors.every((c) => c != null && c === selectionColors[0])
+      ? selectionColors[0]
+      : null;
+  const selectionAllBookmarked = selection != null && rangeVerses(selection).every((v) => chapterBookmarks.has(v));
+  // The note anchored at the range's start verse — prefills the editor and
+  // switches the action between "add note" and "edit note".
+  const selectionNote = selection != null ? (chapterNotes[selection.start] ?? null) : null;
+  const noteForEditor = noteRange != null ? (chapterNotes[noteRange.start] ?? null) : null;
+
   return {
     translationId,
     bookId,
@@ -454,33 +555,41 @@ export default function useReaderScreen() {
     handleFinishPlanDay,
     planComplete,
     handlePlanCompleteContinue,
-    // Highlights
-    chapterHighlights,
-    selectedVerse,
-    selectedVerseColor: selectedVerse != null ? (chapterHighlights[selectedVerse] ?? null) : null,
+    // Selection
+    selection,
+    dragSelection,
+    selectionReference: selection != null ? formatRangeReference(bookName ?? '', chapter, selection) : '',
     handleVersePress,
-    handlePickColor,
-    handleRemoveHighlight,
+    handleDragSelectStart,
+    handleDragSelectUpdate,
+    handleDragSelectEnd,
     closeVerseSheet,
     explainTargetRef,
     prayerTargetRef,
     summaryTargetRef,
+    // Highlights
+    chapterHighlights,
+    selectionColor,
+    selectionHasHighlight,
+    handlePickColor,
+    handleRemoveHighlight,
     // Bookmarks
     chapterBookmarks,
-    selectedVerseBookmarked: selectedVerse != null ? chapterBookmarks.has(selectedVerse) : false,
+    selectionAllBookmarked,
     handleToggleBookmark,
     // Notes
-    selectedVerseHasNote: selectedVerse != null ? chapterNotes[selectedVerse] != null : false,
+    selectionHasNote: selectionNote != null,
     handleOpenNote,
-    noteEditorVisible: noteVerse != null,
-    noteEditorReference: noteVerse != null ? `${bookName ?? ''} ${chapter}:${noteVerse}` : '',
-    noteEditorBody: noteVerse != null ? (chapterNotes[noteVerse]?.body ?? '') : '',
-    noteEditorHasExisting: noteVerse != null ? chapterNotes[noteVerse] != null : false,
+    noteEditorVisible: noteRange != null,
+    noteEditorReference: noteRange != null ? formatRangeReference(bookName ?? '', chapter, noteRange) : '',
+    noteEditorBody: noteForEditor?.body ?? '',
+    noteEditorHasExisting: noteForEditor != null,
     handleSaveNote,
     handleDeleteNote,
     closeNoteEditor,
     // AI — Explain
-    explainVerse,
+    explainVisible: explainRange != null,
+    explainReference: explainRange != null ? formatRangeReference(bookName ?? '', chapter, explainRange) : '',
     explainMode,
     explainContent: explainQuery.data?.content ?? null,
     explainLoading: explainQuery.isFetching,
@@ -498,7 +607,8 @@ export default function useReaderScreen() {
     closeSummarySheet,
     retrySummary: summaryQuery.refetch,
     // AI — Prayer prompt
-    prayerVerse,
+    prayerVisible: prayerRange != null,
+    prayerReference: prayerRange != null ? formatRangeReference(bookName ?? '', chapter, prayerRange) : '',
     prayerContent: prayerQuery.data?.content ?? null,
     prayerLoading: prayerQuery.isFetching,
     prayerError: prayerQuery.error as AiGenerateError | null,

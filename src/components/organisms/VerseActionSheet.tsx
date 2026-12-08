@@ -23,8 +23,17 @@ type Props = {
   visible: boolean;
   /** Reference label, e.g. "João 3:16". */
   reference: string;
-  /** Current color for this verse, or null if not highlighted yet. */
+  /**
+   * Color checkmark on the picker — set when every selected verse shares one
+   * color (a single verse's color, or a uniformly-highlighted range). Null on
+   * mixed/unhighlighted selections.
+   */
   currentColor: HighlightColor | null;
+  /**
+   * Whether the "Remove highlight" row shows. Decoupled from `currentColor`
+   * because a mixed-color range has no single checkmark but IS removable.
+   */
+  showRemove: boolean;
   onPick: (color: HighlightColor) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -46,6 +55,7 @@ export function VerseActionSheet({
   visible,
   reference,
   currentColor,
+  showRemove,
   onPick,
   onRemove,
   onClose,
@@ -185,7 +195,7 @@ export function VerseActionSheet({
           ))}
         </View>
 
-        {currentColor ? (
+        {showRemove ? (
           <Pressable onPress={onRemove} style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
             <UniTrash2 size={18} strokeWidth={2} />
             <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Danger}>

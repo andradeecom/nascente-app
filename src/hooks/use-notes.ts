@@ -34,9 +34,9 @@ export function useNoteActions(translationId: TranslationId) {
   const clearAll = useNotesStore((s) => s.clearAllNotes);
 
   const setNote = useCallback(
-    (bookId: number, chapter: number, verse: number, body: string) => {
+    (bookId: number, chapter: number, verse: number, body: string, verseEnd?: number | null) => {
       if (!userId) return;
-      set({ userId, bookId, chapter, verse, body, translationId });
+      set({ userId, bookId, chapter, verse, verseEnd, body, translationId });
     },
     [userId, translationId, set]
   );

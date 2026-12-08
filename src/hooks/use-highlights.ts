@@ -30,7 +30,9 @@ export function useChapterHighlights(bookId: number, chapter: number): Record<nu
 export function useHighlightActions(translationId: TranslationId) {
   const userId = useAuthStore((s) => s.user?.id);
   const setHL = useHighlightsStore((s) => s.setHighlight);
+  const setHLs = useHighlightsStore((s) => s.setHighlights);
   const removeHL = useHighlightsStore((s) => s.removeHighlight);
+  const removeHLs = useHighlightsStore((s) => s.removeHighlights);
   const clearHL = useHighlightsStore((s) => s.clearAllHighlights);
 
   const setHighlight = useCallback(
@@ -41,6 +43,15 @@ export function useHighlightActions(translationId: TranslationId) {
     [userId, translationId, setHL]
   );
 
+  /** Apply one color to every verse in the range (multi-verse selection). */
+  const setHighlightRange = useCallback(
+    (bookId: number, chapter: number, verses: number[], color: HighlightColor) => {
+      if (!userId) return;
+      setHLs(verses.map((verse) => ({ userId, bookId, chapter, verse, color, translationId })));
+    },
+    [userId, translationId, setHLs]
+  );
+
   const removeHighlight = useCallback(
     (bookId: number, chapter: number, verse: number) => {
       if (!userId) return;
@@ -49,10 +60,26 @@ export function useHighlightActions(translationId: TranslationId) {
     [userId, removeHL]
   );
 
+  /** Soft-delete the highlight on every verse in the range. */
+  const removeHighlightRange = useCallback(
+    (bookId: number, chapter: number, verses: number[]) => {
+      if (!userId) return;
+      removeHLs(userId, bookId, chapter, verses);
+    },
+    [userId, removeHLs]
+  );
+
   const clearAllHighlights = useCallback(() => {
     if (!userId) return;
     clearHL(userId);
   }, [userId, clearHL]);
 
-  return { setHighlight, removeHighlight, clearAllHighlights, canHighlight: userId != null };
+  return {
+    setHighlight,
+    setHighlightRange,
+    removeHighlight,
+    removeHighlightRange,
+    clearAllHighlights,
+    canHighlight: userId != null,
+  };
 }

@@ -32,7 +32,10 @@ type BookmarksState = {
   byKey: Record<string, Bookmark>;
   hasHydrated: boolean;
   addBookmark: (input: BookmarkInput) => void;
+  /** Batch variants for multi-verse selections — one `set` for the whole range. */
+  addBookmarks: (inputs: BookmarkInput[]) => void;
   removeBookmark: (userId: string, bookId: number, chapter: number, verse: number) => void;
+  removeBookmarks: (userId: string, bookId: number, chapter: number, verses: number[]) => void;
   /** Soft-delete every bookmark for the user (bulk tombstone; the delete syncs). */
   clearAllBookmarks: (userId: string) => void;
   /** Hard-remove every row for the user (tombstones included) — account deletion only. */
@@ -69,6 +72,30 @@ export const useBookmarksStore = create<BookmarksState>()(
           };
           return { byKey: { ...state.byKey, [key]: next } };
         }),
+      addBookmarks: (inputs) =>
+        set((state) => {
+          let byKey = state.byKey;
+          const now = new Date().toISOString();
+          for (const { userId, bookId, chapter, verse, translationId } of inputs) {
+            const key = bookmarkKey(userId, bookId, chapter, verse);
+            const existing = byKey[key];
+            if (existing && !existing.deletedAt) continue; // idempotent on a live row
+            const next: Bookmark = {
+              userId,
+              bookId,
+              chapter,
+              verse,
+              translationId,
+              createdAt: existing?.createdAt ?? now,
+              updatedAt: now,
+              deletedAt: null, // re-adding revives a tombstoned bookmark
+              dirty: true,
+              syncedAt: existing?.syncedAt ?? null,
+            };
+            byKey = { ...byKey, [key]: next };
+          }
+          return { byKey };
+        }),
       removeBookmark: (userId, bookId, chapter, verse) =>
         set((state) => {
           const key = bookmarkKey(userId, bookId, chapter, verse);
@@ -78,6 +105,19 @@ export const useBookmarksStore = create<BookmarksState>()(
           // Soft delete: keep the row as a tombstone so the delete syncs across devices.
           const next: Bookmark = { ...existing, deletedAt: now, updatedAt: now, dirty: true };
           return { byKey: { ...state.byKey, [key]: next } };
+        }),
+      removeBookmarks: (userId, bookId, chapter, verses) =>
+        set((state) => {
+          let byKey = state.byKey;
+          const now = new Date().toISOString();
+          for (const verse of verses) {
+            const key = bookmarkKey(userId, bookId, chapter, verse);
+            const existing = byKey[key];
+            if (!existing || existing.deletedAt) continue;
+            // Soft delete: keep the row as a tombstone so the delete syncs.
+            byKey = { ...byKey, [key]: { ...existing, deletedAt: now, updatedAt: now, dirty: true } };
+          }
+          return { byKey };
         }),
       clearAllBookmarks: (userId) => set((state) => ({ byKey: softDeleteAllForUser(state.byKey, userId) })),
       purgeUser: (userId) => set((state) => ({ byKey: hardDeleteAllForUser(state.byKey, userId) })),

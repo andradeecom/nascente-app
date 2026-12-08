@@ -25,6 +25,8 @@ type NoteInput = {
   bookId: number;
   chapter: number;
   verse: number;
+  /** End of a ranged note (inclusive); null/absent = single-verse note. */
+  verseEnd?: number | null;
   body: string;
   translationId: TranslationId;
 };
@@ -50,7 +52,7 @@ export const useNotesStore = create<NotesState>()(
     (set) => ({
       byKey: {},
       hasHydrated: false,
-      setNote: ({ userId, bookId, chapter, verse, body, translationId }) =>
+      setNote: ({ userId, bookId, chapter, verse, verseEnd, body, translationId }) =>
         set((state) => {
           const key = noteKey(userId, bookId, chapter, verse);
           const existing = state.byKey[key];
@@ -60,6 +62,7 @@ export const useNotesStore = create<NotesState>()(
             bookId,
             chapter,
             verse,
+            verseEnd: verseEnd ?? null,
             body,
             translationId,
             createdAt: existing?.createdAt ?? now,

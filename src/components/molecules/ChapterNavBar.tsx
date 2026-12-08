@@ -16,7 +16,7 @@ type ChapterNavBarProps = {
   onNext: () => void;
   onSummary?: () => void;
   /** Ref to the summary button wrapper, for the first-time AI tour spotlight (see `reader/use-reader-screen.ts`). */
-  summaryTargetRef?: React.RefObject<View | null>;
+  summaryTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary, summaryTargetRef }: ChapterNavBarProps) {

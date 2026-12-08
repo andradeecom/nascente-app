@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type View as RNView } from 'react-native';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -74,9 +74,9 @@ export default function useReaderScreen() {
   // separate store is needed here (unlike `review-prompt.ts`'s pattern, which
   // predates this library). Refs point at the ref-carrying Views wrapping the
   // buttons in VerseActionSheet — Button itself doesn't forward refs.
-  const explainTargetRef = useRef<RNView>(null);
-  const prayerTargetRef = useRef<RNView>(null);
-  const summaryTargetRef = useRef<RNView>(null);
+  const explainTargetRef = useRef<ComponentRef<typeof View>>(null);
+  const prayerTargetRef = useRef<ComponentRef<typeof View>>(null);
+  const summaryTargetRef = useRef<ComponentRef<typeof View>>(null);
   const { startTour: startAiTour } = useTourPersistence(AsyncStorage);
 
   // AI state

@@ -360,7 +360,7 @@ const pt = {
     },
     translation: {
       title: 'Escolha sua tradução',
-      subtitle: 'Comece com a tradução gratuita. Mais traduções no Pro.',
+      subtitle: 'Comece com uma tradução gratuita. Mais traduções no Pro.',
       continueButton: 'Continuar',
       availableOffline: 'Disponível',
       proBadge: 'Pro',
@@ -368,7 +368,7 @@ const pt = {
       sections: {
         free: {
           label: 'Grátis',
-          caption: 'Domínio público · leitura offline completa',
+          caption: 'Uso gratuito · leitura offline completa',
         },
         pro: {
           label: 'Biblioteca Pro',

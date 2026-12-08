@@ -16,11 +16,12 @@ import {
 // matching file exists in `assets/db/` (a `require` on a missing asset fails the
 // Metro bundler). A Pro translation with no asset yet throws a clear error if opened.
 const DB_ASSETS: Partial<Record<TranslationId, number>> = {
-  // Free (bundled, public-domain)
+  // Free (bundled, public-domain or freely licensed)
   BibliaLivre: require('@/assets/db/BibliaLivre.db'),
   RV1909: require('@/assets/db/RV1909.db'),
+  NTBT: require('@/assets/db/NTBT.db'),
   WEB: require('@/assets/db/WEB.db'),
-  // Pro (bundled, public-domain) — uncomment once each .db file is generated:
+  // Pro (bundled, public-domain or freely licensed) — uncomment once each .db file is generated:
   Almeida: require('@/assets/db/Almeida.db'),
   ONBV: require('@/assets/db/ONBV.db'),
   ONBVes: require('@/assets/db/ONBVes.db'),

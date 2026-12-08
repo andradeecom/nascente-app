@@ -1,11 +1,12 @@
 export type TranslationId =
-  // Free, bundled, public-domain — available to everyone offline from install.
+  // Free, bundled, public-domain or freely licensed — available to everyone offline from install.
   | 'BibliaLivre'
   | 'RV1909'
+  | 'NTBT'
   | 'WEB'
-  // Pro, bundled, public-domain — gated behind the Pro subscription (entitlement
-  // only; the DBs ship in the app, so unlock is instant + offline). V1 is
-  // public-domain only — no copyrighted/modern translations until V2.
+  // Pro, bundled, public-domain or freely licensed — gated behind the Pro subscription
+  // (entitlement only; the DBs ship in the app, so unlock is instant + offline).
+  // Commercially licensed modern translations (NVI, ARA, ESV, …) remain deferred to V2.
   | 'Almeida'
   | 'ONBV'
   | 'ONBVes'
@@ -20,10 +21,10 @@ export type TranslationId =
 export const TOTAL_BIBLE_CHAPTERS = 1189;
 
 /**
- * Tier gate for a translation. `free` = bundled public-domain, available to
- * everyone. `pro` = bundled public-domain gated behind the Pro subscription
- * (entitlement check only — the DB still ships in the app, so unlock is instant
- * and offline). V1 ships public-domain only; copyrighted/modern translations
+ * Tier gate for a translation. `free` = bundled public-domain or freely licensed,
+ * available to everyone. `pro` = bundled public-domain or freely licensed gated
+ * behind the Pro subscription (entitlement check only — the DB still ships in the
+ * app, so unlock is instant and offline). Commercially licensed modern translations
  * (NVI, ARA, ESV, …) are deferred to V2 (see `.docs/bible-translation-licensing.md`).
  */
 export type TranslationTier = 'free' | 'pro';
@@ -64,7 +65,7 @@ export type SearchResult = {
 };
 
 export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
-  // --- Free (bundled, public-domain) ---
+  // --- Free (bundled, public-domain or freely licensed) ---
   BibliaLivre: {
     id: 'BibliaLivre',
     label: 'Bíblia Livre',
@@ -83,6 +84,15 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     booksTable: 'RV1909_books',
     versesTable: 'RV1909_verses',
   },
+  NTBT: {
+    id: 'NTBT',
+    label: 'Nueva Traducción BibliaTodo',
+    lang: 'es',
+    tier: 'free',
+    dbFile: 'NTBT.db',
+    booksTable: 'NTBT_books',
+    versesTable: 'NTBT_verses',
+  },
   WEB: {
     id: 'WEB',
     label: 'World English Bible',
@@ -92,7 +102,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     booksTable: 'WEB_books',
     versesTable: 'WEB_verses',
   },
-  // --- Pro (bundled, public-domain — gated by entitlement only) ---
+  // --- Pro (bundled, public-domain or freely licensed — gated by entitlement only) ---
   Almeida: {
     id: 'Almeida',
     label: 'Almeida 1911',
@@ -158,10 +168,10 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   // },
 };
 
-/** All translations available to everyone (bundled, public-domain). */
+/** All translations available to everyone (bundled, public-domain or freely licensed). */
 export const FREE_TRANSLATIONS: TranslationMeta[] = Object.values(TRANSLATIONS).filter((t) => t.tier === 'free');
 
-/** Pro-gated translations (bundled, public-domain; unlocked by the Pro subscription). */
+/** Pro-gated translations (bundled, public-domain or freely licensed; unlocked by the Pro subscription). */
 export const PRO_TRANSLATIONS: TranslationMeta[] = Object.values(TRANSLATIONS).filter((t) => t.tier === 'pro');
 
 /**
@@ -178,11 +188,13 @@ export type TranslationCredit = {
   id: TranslationId;
   title: string;
   license: string;
-  /** CC-BY / CC-BY-SA → true. PD / GPL → false. */
+  /** CC-BY / CC-BY-SA / custom attribution license → true. PD / GPL → false. */
   requiresAttribution: boolean;
   copyright?: string;
+  attribution?: string;
+  attributionUrl?: string;
   licenseUrl?: string;
-  /** eBible.org / getBible source page. */
+  /** eBible.org / getBible / publisher source page. */
   sourceUrl: string;
 };
 
@@ -203,6 +215,17 @@ export const TRANSLATION_CREDITS: TranslationCredit[] = [
     license: 'Public Domain',
     requiresAttribution: false,
     sourceUrl: 'https://ebible.org/Scriptures/details.php?id=spaRV1909',
+  },
+  {
+    id: 'NTBT',
+    title: 'Nueva Traducción BibliaTodo',
+    license: 'BibliaTodo Free Use and Distribution Agreement 1.10',
+    requiresAttribution: true,
+    copyright: 'Texto español NTBT © 2026 BibliaTodo LLC',
+    attribution: 'BibliaTodo Bible Society',
+    attributionUrl: 'https://www.bibliatodo.org/es/ntbt/',
+    licenseUrl: 'https://accounts.bibliatodo.com/es/ntbt/licencia',
+    sourceUrl: 'https://www.bibliatodo.org/es/ntbt/',
   },
   {
     id: 'WEB',

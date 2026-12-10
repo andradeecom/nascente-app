@@ -10,19 +10,12 @@ type UpsellModalProps = {
   visible: boolean;
   title: string;
   description: string;
-  /** Pro CTA label, e.g. "See Pro". */
   ctaLabel: string;
   onCta: () => void;
   onClose: () => void;
-  /** Header icon (lucide). Defaults to Sparkles. */
   icon?: LucideIcon;
 };
 
-/**
- * Reusable upsell dialog: a centered card with an accent icon badge, title,
- * description, and a Pro CTA over a dismissable backdrop. Built on `AppModal`.
- * Used for tier-gated moments (e.g. the active-plan cap on the Plans tab).
- */
 export function UpsellModal({
   visible,
   title,
@@ -32,8 +25,6 @@ export function UpsellModal({
   onClose,
   icon: Icon = Sparkles,
 }: UpsellModalProps) {
-  // Icon is a caller-supplied component, so it can't be wrapped with withUnistyles at
-  // module scope. Read theme name reactively and pass the color as a plain prop instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 

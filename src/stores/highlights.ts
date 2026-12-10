@@ -26,17 +26,12 @@ type HighlightsState = {
   byKey: Record<string, Highlight>;
   hasHydrated: boolean;
   setHighlight: (input: HighlightInput) => void;
-  /** Batch variant for multi-verse selections — one `set` for the whole range. */
   setHighlights: (inputs: HighlightInput[]) => void;
   removeHighlight: (userId: string, bookId: number, chapter: number, verse: number) => void;
-  /** Batch soft-delete for multi-verse selections — one `set` for the whole range. */
   removeHighlights: (userId: string, bookId: number, chapter: number, verses: number[]) => void;
-  /** Soft-delete every highlight for the user (bulk tombstone; the delete syncs). */
   clearAllHighlights: (userId: string) => void;
-  /** Hard-remove every row for the user (tombstones included) — account deletion only. */
   purgeUser: (userId: string) => void;
   setHasHydrated: (value: boolean) => void;
-  // Sync engine seams (src/services/sync). Never set `dirty`.
   applyPulled: (key: string, incoming: Highlight) => void;
   applyPulledMany: (rows: { key: string; incoming: Highlight }[]) => void;
   markSynced: (key: string, pushedUpdatedAt: string, serverUpdatedAt: string) => void;
@@ -61,7 +56,7 @@ export const useHighlightsStore = create<HighlightsState>()(
             translationId,
             createdAt: existing?.createdAt ?? now,
             updatedAt: now,
-            deletedAt: null, // writing un-tombstones
+            deletedAt: null,
             dirty: true,
             syncedAt: existing?.syncedAt ?? null,
           };
@@ -83,7 +78,7 @@ export const useHighlightsStore = create<HighlightsState>()(
               translationId,
               createdAt: existing?.createdAt ?? now,
               updatedAt: now,
-              deletedAt: null, // writing un-tombstones
+              deletedAt: null,
               dirty: true,
               syncedAt: existing?.syncedAt ?? null,
             };
@@ -95,9 +90,8 @@ export const useHighlightsStore = create<HighlightsState>()(
         set((state) => {
           const key = highlightKey(userId, bookId, chapter, verse);
           const existing = state.byKey[key];
-          if (!existing || existing.deletedAt) return state; // already gone/tombstoned
+          if (!existing || existing.deletedAt) return state;
           const now = new Date().toISOString();
-          // Soft delete: keep the row as a tombstone so the delete syncs across devices.
           const next: Highlight = { ...existing, deletedAt: now, updatedAt: now, dirty: true };
           return { byKey: { ...state.byKey, [key]: next } };
         }),
@@ -109,7 +103,6 @@ export const useHighlightsStore = create<HighlightsState>()(
             const key = highlightKey(userId, bookId, chapter, verse);
             const existing = byKey[key];
             if (!existing || existing.deletedAt) continue;
-            // Soft delete: keep the row as a tombstone so the delete syncs.
             byKey = { ...byKey, [key]: { ...existing, deletedAt: now, updatedAt: now, dirty: true } };
           }
           return { byKey };
@@ -133,9 +126,6 @@ export const useHighlightsStore = create<HighlightsState>()(
       partialize: ({ byKey }) => ({ byKey }),
       onRehydrateStorage: () => (state, error) => {
         if (error || !state) return;
-        // Backfill sync metadata on legacy rows so the existing local corpus
-        // uploads on first sync, then drop long-propagated tombstones (mirrors
-        // the server purge cron). See src/services/sync/store-helpers.
         state.byKey = pruneTombstones(migrateSyncMeta(state.byKey));
         state.setHasHydrated(true);
       },

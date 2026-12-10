@@ -1,7 +1,4 @@
 // @ts-nocheck — This test file is run by Jest, not the app's tsc/Deno. The
-// Jest globals (`describe`, `it`, `expect`) are intentionally not in the app's
-// tsconfig scope, so we suppress IDE/typechecker noise here the same way Edge
-// Functions suppress Deno-specific type noise.
 
 import {
   GEMINI_ENDPOINT,
@@ -40,7 +37,6 @@ describe('gemini-interactions helpers', () => {
         },
       });
 
-      // The Interactions REST endpoint rejects camelCase keys with 400.
       const json = JSON.stringify(body);
       const camelCaseMatches = json.match(/"[a-zA-Z]+[A-Z][a-zA-Z]+"/g);
       expect(camelCaseMatches).toBeNull();

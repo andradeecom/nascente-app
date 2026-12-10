@@ -1,13 +1,5 @@
 import { pathFromPublicUrl } from '../avatar-url';
 
-/**
- * `pathFromPublicUrl` decides which storage object gets DELETED when a user
- * replaces their avatar, so a wrong answer either leaks objects (returns null when
- * it shouldn't) or targets something it must not touch. The provider-URL case is
- * the security-relevant one: Google/Apple host their own avatars, and those must
- * never be parsed into a path we then hand to `remove()`.
- */
-
 const BASE = 'https://djnhodhdpjxkiqehixsf.supabase.co/storage/v1/object/public/avatars';
 const UID = '6836d64b-9852-4376-8c69-ca0e0c9b43f4';
 

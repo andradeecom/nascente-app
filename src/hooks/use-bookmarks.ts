@@ -4,7 +4,6 @@ import { useBookmarksStore } from '@/stores/bookmarks';
 import type { Bookmark } from '@/types/study';
 import type { TranslationId } from '@/types/bible';
 
-/** All bookmarks belonging to the signed-in user (empty for guests). */
 export function useCurrentUserBookmarks(): Bookmark[] {
   const userId = useAuthStore((s) => s.user?.id);
   const byKey = useBookmarksStore((s) => s.byKey);
@@ -14,7 +13,6 @@ export function useCurrentUserBookmarks(): Bookmark[] {
   );
 }
 
-/** Set of bookmarked verse numbers for one chapter, for fast lookup in the Reader. */
 export function useChapterBookmarks(bookId: number, chapter: number): Set<number> {
   const bookmarks = useCurrentUserBookmarks();
   return useMemo(() => {
@@ -26,7 +24,6 @@ export function useChapterBookmarks(bookId: number, chapter: number): Set<number
   }, [bookmarks, bookId, chapter]);
 }
 
-/** Toggle a bookmark for the current user (no-op for guests). */
 export function useBookmarkActions(translationId: TranslationId) {
   const userId = useAuthStore((s) => s.user?.id);
   const add = useBookmarksStore((s) => s.addBookmark);
@@ -36,7 +33,6 @@ export function useBookmarkActions(translationId: TranslationId) {
   const clearAll = useBookmarksStore((s) => s.clearAllBookmarks);
   const byKey = useBookmarksStore((s) => s.byKey);
 
-  // A tombstoned row (soft-deleted, pending sync) counts as "not bookmarked".
   const isBookmarked = useCallback(
     (bookId: number, chapter: number, verse: number) => {
       if (userId == null) return false;
@@ -59,16 +55,9 @@ export function useBookmarkActions(translationId: TranslationId) {
     [userId, translationId, byKey, add, remove]
   );
 
-  /**
-   * Range toggle for a multi-verse selection: if every verse is bookmarked the
-   * whole range is un-bookmarked; otherwise the missing ones are added.
-   * Returns whether the range ended up bookmarked (for analytics), or null for
-   * guests.
-   */
   const toggleBookmarkRange = useCallback(
     (bookId: number, chapter: number, verses: number[]): boolean | null => {
       if (!userId) return null;
-      // A tombstoned row (soft-deleted, pending sync) counts as "not bookmarked".
       const allBookmarked = verses.every((verse) => {
         const row = byKey[`${userId}:${bookId}:${chapter}:${verse}`];
         return row != null && !row.deletedAt;

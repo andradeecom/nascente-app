@@ -3,23 +3,11 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { planCompletionKey, type LocalPlanCompletion } from '@/types/reading-plans';
 
-/**
- * Local-first, append-only log of completed plan days (the source of truth for
- * plan progress). Mirrors `src/stores/reading-progress.ts`: a day once completed
- * is never edited or removed, so there are no tombstones / LWW / dirty flags —
- * sync pushes the whole local set with `on conflict do nothing` and pulls via
- * union (`mergeRemote`). Keyed per user+enrollment+day so accounts on one device
- * never collide; `current_day`/`status`/`progress` are derived from this set (see
- * `src/stores/plan-enrollments.ts`). Synced by `src/services/sync/reading-plans.ts`.
- */
 type PlanCompletionsState = {
   byKey: Record<string, LocalPlanCompletion>;
   hasHydrated: boolean;
-  /** Idempotent mark-complete (no-op if already recorded). */
   add: (userId: string, userPlanId: string, day: number) => void;
-  /** Union pulled remote completions in (never removes). */
   mergeRemote: (userId: string, rows: { userPlanId: string; day: number; completedAt: string }[]) => void;
-  /** Hard-remove every completion for the user — account deletion only. */
   purgeUser: (userId: string) => void;
   setHasHydrated: (value: boolean) => void;
 };
@@ -32,7 +20,7 @@ export const usePlanCompletionsStore = create<PlanCompletionsState>()(
       add: (userId, userPlanId, day) =>
         set((state) => {
           const key = planCompletionKey(userId, userPlanId, day);
-          if (state.byKey[key]) return state; // idempotent
+          if (state.byKey[key]) return state;
           const row: LocalPlanCompletion = { userId, userPlanId, day, completedAt: new Date().toISOString() };
           return { byKey: { ...state.byKey, [key]: row } };
         }),
@@ -47,7 +35,7 @@ export const usePlanCompletionsStore = create<PlanCompletionsState>()(
           next[key] = { userId, userPlanId: r.userPlanId, day: r.day, completedAt: r.completedAt };
           changed = true;
         }
-        if (!changed) return; // nothing new → no re-render
+        if (!changed) return;
         set({ byKey: next });
       },
       purgeUser: (userId) =>
@@ -76,7 +64,6 @@ export const usePlanCompletionsStore = create<PlanCompletionsState>()(
   )
 );
 
-/** Set of completed day numbers for one enrollment (filters by current user). */
 export function completedDaysFor(
   byKey: Record<string, LocalPlanCompletion>,
   userId: string,

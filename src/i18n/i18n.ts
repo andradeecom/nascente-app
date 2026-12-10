@@ -5,10 +5,6 @@ import pt from './translations/pt';
 
 const i18n = new I18n({ en, es, pt });
 
-/**
- * Builds up valid keypaths for translations.
- * via: https://stackoverflow.com/a/65333050
- */
 type RecursiveKeyOf<TObj extends object> = {
   [TKey in keyof TObj & (string | number)]: RecursiveKeyOfHandleValue<TObj[TKey], `${TKey}`>;
 }[keyof TObj & (string | number)];

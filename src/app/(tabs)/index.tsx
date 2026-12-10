@@ -49,7 +49,6 @@ export default function HomeScreen() {
     () => [
       { value: `${stats.progressPercent}%`, label: translate('home.progress') },
       { value: stats.streak, label: translate('home.streak') },
-      // Highlights are a Pro feature; non-Pro users see a muted placeholder.
       isPro
         ? { value: stats.highlightCount, label: translate('home.highlights') }
         : { value: '—', label: translate('home.highlights'), muted: true },
@@ -83,8 +82,6 @@ export default function HomeScreen() {
 
         <StatsRow stats={statItems} />
 
-        {/* Reading plans are Pro, so the active-plans slot shows real plans for Pro
-            users and a Pro lock card (→ paywall) for everyone else. */}
         {isPro ? (
           <ActivePlansSection
             title={translate('home.activePlans')}
@@ -105,11 +102,6 @@ export default function HomeScreen() {
             onPress={handleOpenPaywall}
           />
         )}
-
-        {/* No separate bottom Pro card: under the new model a non-Pro user already
-            sees the contextual Pro lock card in the plans slot above (the single
-            Home nudge), and every Pro feature routes to the paywall when reached.
-            Stacking a second holistic Pro card would violate the one-nudge rule. */}
       </ScrollView>
 
       <AiDevotionalSheet

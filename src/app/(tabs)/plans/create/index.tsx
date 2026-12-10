@@ -6,7 +6,6 @@ import { AppModal, KeyboardAwareScreen } from '@/components/molecules';
 import { ScreenHeader } from '@/components/organisms';
 import useCreatePlanScreen from './use-create-plan-screen';
 
-/** Tappable example topics that pre-fill the input (keys → localized strings). */
 const EXAMPLE_KEYS = ['anxiety', 'gratitude', 'forgiveness', 'hope', 'grief'] as const;
 
 export default function CreatePlanScreen() {

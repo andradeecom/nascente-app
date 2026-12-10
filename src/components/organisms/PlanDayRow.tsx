@@ -13,22 +13,13 @@ const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: them
 type PlanDayRowProps = {
   item: PlanDayGroup;
   isEnrolled: boolean;
-  /** The day currently being marked complete (its checkbox shows as in-flight). */
   markingDay: number | null;
   onToggleComplete: (day: PlanDayGroup) => void;
   onOpenReading: (day: PlanDayGroup) => void;
 };
 
-/**
- * A single day in the Plan detail list. The whole row opens the reading; the
- * leading checkbox (enrolled only) is a nested, independent tap target that
- * toggles completion without bubbling up to open the reading.
- */
 export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onOpenReading }: PlanDayRowProps) {
   const translate = useTranslate();
-  // Not wrapped with withUnistyles: PressableScale (pressto) is Reanimated-based,
-  // and forcing it to re-render on every theme tick would trip Reanimated's strict-mode
-  // "reading value during render" warning. Read theme name reactively and derive plain styles instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
   const dayRowStyle = {

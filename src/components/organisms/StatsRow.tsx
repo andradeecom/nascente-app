@@ -6,7 +6,6 @@ import { Card } from '../molecules';
 type Stat = {
   value: string | number;
   label: string;
-  /** Dim the tile — used for a deferred/not-yet-tracked stat (e.g. Highlights). */
   muted?: boolean;
 };
 

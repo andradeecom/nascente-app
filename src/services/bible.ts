@@ -10,34 +10,20 @@ import {
   type SearchResult,
 } from '@/types/bible';
 
-// Every translation (free + Pro) is bundled — Pro is an entitlement gate, not a
-// download (see `.docs/bible-translation-licensing.md`). The Pro `.db` files are
-// produced by `scripts/build-bible-dbs.mjs`; uncomment each entry here once the
-// matching file exists in `assets/db/` (a `require` on a missing asset fails the
-// Metro bundler). A Pro translation with no asset yet throws a clear error if opened.
 const DB_ASSETS: Partial<Record<TranslationId, number>> = {
-  // Free (bundled, public-domain or freely licensed)
   BibliaLivre: require('@/assets/db/BibliaLivre.db'),
   RV1909: require('@/assets/db/RV1909.db'),
   NTBT: require('@/assets/db/NTBT.db'),
   WEB: require('@/assets/db/WEB.db'),
-  // Pro (bundled, public-domain or freely licensed) — uncomment once each .db file is generated:
   Almeida: require('@/assets/db/Almeida.db'),
   ONBV: require('@/assets/db/ONBV.db'),
   ONBVes: require('@/assets/db/ONBVes.db'),
   SSE: require('@/assets/db/SSE.db'),
   KJV: require('@/assets/db/KJV.db'),
   ASV: require('@/assets/db/ASV.db'),
-  // YLT: require('@/assets/db/YLT.db'),
 };
 
-// Cache the open *promise*, not the resolved DB. Several reader queries fire at
-// once on mount; caching the resolved value only after both awaits complete lets
-// each concurrent call re-run the import+open on the same file. On Android those
-// overlapping opens collide and one yields a DB with a null native handle — the
-// first prepareAsync on it throws `NullPointerException` (seen on fresh builds,
-// where the asset import actually runs). Caching the promise means all callers
-// await the single open.
+// Cache the open promise, not the DB: concurrent opens crash on Android.
 const dbCache = new Map<TranslationId, Promise<SQLite.SQLiteDatabase>>();
 
 function getDb(translationId: TranslationId): Promise<SQLite.SQLiteDatabase> {
@@ -58,11 +44,6 @@ function getDb(translationId: TranslationId): Promise<SQLite.SQLiteDatabase> {
     return SQLite.openDatabaseAsync(meta.dbFile);
   })();
 
-  // Drop a rejected open from the cache so a later call can retry rather than
-  // being permanently poisoned by one transient failure. Also report it: a failed
-  // open means the Reader can't render at all, and the Android import/open race
-  // this guards against is exactly the kind of intermittent, device-specific
-  // failure that's invisible without telemetry.
   open.catch((error: unknown) => {
     dbCache.delete(translationId);
     captureError(error, { context: 'bible_db_open', translation_id: translationId });

@@ -5,9 +5,9 @@ name: CI
 # tests gate a release without the steps being duplicated there.
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
-    branches: [main, staging]
+    branches: [main]
   workflow_call:
 
 # A newer push to the same branch cancels an in-flight run — but never on main,
@@ -27,7 +27,7 @@ jobs:
       # 2026-06-02, removed 2026-09-16), and any action still declaring
       # `using: node20` prints a deprecation warning per run. All three below are
       # `using: node24`. Note this is the runtime executing the ACTIONS — it is
-      # unrelated to the project's own Node, which `.nvmrc` pins to 24.18.0.
+      # unrelated to the project's own Node, which `.nvmrc` pins.
       - name: Checkout
         uses: actions/checkout@v7
 

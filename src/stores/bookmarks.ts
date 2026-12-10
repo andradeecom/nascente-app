@@ -12,14 +12,6 @@ import {
   softDeleteAllForUser,
 } from '@/services/sync/store-helpers';
 
-/**
- * Local-first bookmark storage, persisted on-device and keyed per user+verse so
- * multiple accounts on one device never see each other's bookmarks (filter by
- * the current user id in selectors). Account-gated in the UI. Changes sync to
- * Supabase (`bookmarks` table) via `src/services/sync/`: `remove` is a
- * soft-delete tombstone, writes mark the row `dirty`, and re-adding a tombstoned
- * verse revives it. Mirrors `src/stores/highlights.ts`.
- */
 type BookmarkInput = {
   userId: string;
   bookId: number;
@@ -32,16 +24,12 @@ type BookmarksState = {
   byKey: Record<string, Bookmark>;
   hasHydrated: boolean;
   addBookmark: (input: BookmarkInput) => void;
-  /** Batch variants for multi-verse selections — one `set` for the whole range. */
   addBookmarks: (inputs: BookmarkInput[]) => void;
   removeBookmark: (userId: string, bookId: number, chapter: number, verse: number) => void;
   removeBookmarks: (userId: string, bookId: number, chapter: number, verses: number[]) => void;
-  /** Soft-delete every bookmark for the user (bulk tombstone; the delete syncs). */
   clearAllBookmarks: (userId: string) => void;
-  /** Hard-remove every row for the user (tombstones included) — account deletion only. */
   purgeUser: (userId: string) => void;
   setHasHydrated: (value: boolean) => void;
-  // Sync engine seams (src/services/sync). Never set `dirty`.
   applyPulled: (key: string, incoming: Bookmark) => void;
   applyPulledMany: (rows: { key: string; incoming: Bookmark }[]) => void;
   markSynced: (key: string, pushedUpdatedAt: string, serverUpdatedAt: string) => void;
@@ -56,7 +44,7 @@ export const useBookmarksStore = create<BookmarksState>()(
         set((state) => {
           const key = bookmarkKey(userId, bookId, chapter, verse);
           const existing = state.byKey[key];
-          if (existing && !existing.deletedAt) return state; // idempotent on a live row
+          if (existing && !existing.deletedAt) return state;
           const now = new Date().toISOString();
           const next: Bookmark = {
             userId,
@@ -66,7 +54,7 @@ export const useBookmarksStore = create<BookmarksState>()(
             translationId,
             createdAt: existing?.createdAt ?? now,
             updatedAt: now,
-            deletedAt: null, // re-adding revives a tombstoned bookmark
+            deletedAt: null,
             dirty: true,
             syncedAt: existing?.syncedAt ?? null,
           };
@@ -79,7 +67,7 @@ export const useBookmarksStore = create<BookmarksState>()(
           for (const { userId, bookId, chapter, verse, translationId } of inputs) {
             const key = bookmarkKey(userId, bookId, chapter, verse);
             const existing = byKey[key];
-            if (existing && !existing.deletedAt) continue; // idempotent on a live row
+            if (existing && !existing.deletedAt) continue;
             const next: Bookmark = {
               userId,
               bookId,
@@ -88,7 +76,7 @@ export const useBookmarksStore = create<BookmarksState>()(
               translationId,
               createdAt: existing?.createdAt ?? now,
               updatedAt: now,
-              deletedAt: null, // re-adding revives a tombstoned bookmark
+              deletedAt: null,
               dirty: true,
               syncedAt: existing?.syncedAt ?? null,
             };
@@ -102,7 +90,6 @@ export const useBookmarksStore = create<BookmarksState>()(
           const existing = state.byKey[key];
           if (!existing || existing.deletedAt) return state;
           const now = new Date().toISOString();
-          // Soft delete: keep the row as a tombstone so the delete syncs across devices.
           const next: Bookmark = { ...existing, deletedAt: now, updatedAt: now, dirty: true };
           return { byKey: { ...state.byKey, [key]: next } };
         }),
@@ -114,7 +101,6 @@ export const useBookmarksStore = create<BookmarksState>()(
             const key = bookmarkKey(userId, bookId, chapter, verse);
             const existing = byKey[key];
             if (!existing || existing.deletedAt) continue;
-            // Soft delete: keep the row as a tombstone so the delete syncs.
             byKey = { ...byKey, [key]: { ...existing, deletedAt: now, updatedAt: now, dirty: true } };
           }
           return { byKey };

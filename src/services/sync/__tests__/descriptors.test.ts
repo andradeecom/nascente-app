@@ -5,8 +5,6 @@ import { useNotesStore } from '@/stores/notes';
 import type { RemoteRow } from '../types';
 import type { Note } from '@/types/study';
 
-// The stores persist through AsyncStorage; in the node project it's mocked
-// in-memory (persist writes are fire-and-forget anyway).
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
@@ -51,7 +49,6 @@ describe('notesSync verse_end mapping', () => {
   it('fromRemote reads verse_end (null/absent = single verse)', () => {
     expect(notesSync.fromRemote(row)).toMatchObject({ verse: 16, verseEnd: 18 });
     expect(notesSync.fromRemote({ ...row, verse_end: null })).toMatchObject({ verseEnd: null });
-    // Rows from an older server shape (no column) map to null, not undefined.
     const { verse_end: _omit, ...legacy } = row;
     expect(notesSync.fromRemote(legacy)).toMatchObject({ verseEnd: null });
   });
@@ -84,7 +81,7 @@ describe('batch study-store actions', () => {
   it('removeHighlights tombstones only live rows in the range', () => {
     const store = useHighlightsStore.getState();
     store.setHighlights([2, 3].map((verse) => ({ ...input(verse), color: 'pink' as const })));
-    store.removeHighlights('u1', 1, 1, [2, 3, 9]); // 9 never existed — skipped, not tombstoned
+    store.removeHighlights('u1', 1, 1, [2, 3, 9]);
     const byKey = useHighlightsStore.getState().byKey;
     expect(byKey['u1:1:1:2']?.deletedAt).toBeTruthy();
     expect(byKey['u1:1:1:3']?.deletedAt).toBeTruthy();
@@ -98,7 +95,6 @@ describe('batch study-store actions', () => {
     store.removeBookmarks('u1', 1, 1, [3]);
     store.addBookmarks([input(2), input(3)]);
     const byKey = useBookmarksStore.getState().byKey;
-    // 2 was live already — untouched; 3 was tombstoned — revived live.
     expect(byKey['u1:1:1:2']?.updatedAt).toBe(created);
     expect(byKey['u1:1:1:3']?.deletedAt).toBeNull();
   });

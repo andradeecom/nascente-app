@@ -9,13 +9,6 @@ import {
 } from '../store-helpers';
 import type { SyncableRecord } from '../types';
 
-/**
- * The LWW merge rules for the study collections (highlights/bookmarks/notes).
- * These five helpers are the only place the conflict-resolution policy lives, and
- * getting one wrong silently destroys user data rather than throwing — so the
- * rules are pinned here as executable specs, including the tie-break.
- */
-
 type TestRecord = SyncableRecord & { body: string };
 
 const KEY = 'user-1:43:3:16';
@@ -51,14 +44,10 @@ describe('applyPulledRow', () => {
     const byKey = { [KEY]: record({ body: 'local', updatedAt: '2026-01-03T00:00:00.000Z' }) };
     const incoming = record({ body: 'remote', updatedAt: '2026-01-02T00:00:00.000Z' });
 
-    expect(applyPulledRow(byKey, KEY, incoming)).toBe(byKey); // same reference — no change
+    expect(applyPulledRow(byKey, KEY, incoming)).toBe(byKey);
   });
 
   it('keeps the LOCAL row on an exact updatedAt tie', () => {
-    // Ties matter: push runs before pull, so our own just-pushed rows echo back
-    // with an identical `updated_at`. Local-wins makes that echo a no-op instead
-    // of a needless re-render/flicker. If this flips, `collection.ts`'s
-    // push-before-pull ordering comment stops being true.
     const byKey = { [KEY]: record({ body: 'local', updatedAt: '2026-01-02T00:00:00.000Z' }) };
     const incoming = record({ body: 'remote', updatedAt: '2026-01-02T00:00:00.000Z' });
 
@@ -72,8 +61,6 @@ describe('applyPulledRow', () => {
   });
 
   it('never marks a pulled row dirty, even if the incoming row claims to be', () => {
-    // Pulled rows are by definition already on the server. A `dirty: true` leaking
-    // through here would re-push it forever.
     const incoming = record({ updatedAt: '2026-01-05T00:00:00.000Z', dirty: true });
 
     expect(applyPulledRow({}, KEY, incoming)[KEY].dirty).toBe(false);
@@ -87,8 +74,6 @@ describe('applyPulledRow', () => {
   });
 
   it('resurrects a local tombstone when the remote write is newer', () => {
-    // The "newest write wins" rule has to cover un-deleting too: a write always
-    // clears `deletedAt`, so a later edit on another device must bring the row back.
     const byKey = { [KEY]: record({ updatedAt: '2026-01-01T00:00:00.000Z', deletedAt: '2026-01-01T00:00:00.000Z' }) };
     const incoming = record({ body: 'revived', updatedAt: '2026-01-02T00:00:00.000Z', deletedAt: null });
 
@@ -117,8 +102,6 @@ describe('applyPulledRow', () => {
 
 describe('markRowSynced', () => {
   it('clears dirty and re-anchors updatedAt to the server value', () => {
-    // Re-anchoring is what neutralises client clock skew: a device running fast
-    // would otherwise keep winning every future LWW comparison.
     const byKey = { [KEY]: record({ updatedAt: '2026-01-01T00:00:00.000Z', dirty: true }) };
 
     const next = markRowSynced(byKey, KEY, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:05.000Z');
@@ -128,8 +111,6 @@ describe('markRowSynced', () => {
   });
 
   it('keeps the row dirty when it was edited again mid-sync', () => {
-    // The push snapshot's `updatedAt` no longer matches, so this write belongs to
-    // a stale in-flight request; the newer local edit must survive to the next cycle.
     const byKey = { [KEY]: record({ body: 'edited during push', updatedAt: '2026-01-02T00:00:00.000Z', dirty: true }) };
 
     const next = markRowSynced(byKey, KEY, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:05.000Z');
@@ -146,14 +127,13 @@ describe('markRowSynced', () => {
 
 describe('migrateSyncMeta', () => {
   it('stamps legacy rows as dirty so the local-only corpus uploads on first sync', () => {
-    // Every pre-sync bookmark looks like this: no `updatedAt`, no `dirty`.
     const legacy = { userId: 'user-1', bookId: 43, chapter: 3, verse: 16, createdAt: '2025-06-01T00:00:00.000Z' };
     const byKey = { [KEY]: legacy as unknown as TestRecord };
 
     const next = migrateSyncMeta(byKey);
 
     expect(next[KEY]).toMatchObject({
-      updatedAt: '2025-06-01T00:00:00.000Z', // falls back to createdAt
+      updatedAt: '2025-06-01T00:00:00.000Z',
       deletedAt: null,
       dirty: true,
       syncedAt: null,
@@ -179,7 +159,6 @@ describe('migrateSyncMeta', () => {
 
 describe('softDeleteAllForUser', () => {
   it('tombstones every live row for the user rather than dropping them', () => {
-    // A hard wipe would not propagate — the other device would just re-push its copy.
     const byKey = {
       a: record({ userId: 'user-1' }),
       b: record({ userId: 'user-1', bookId: 1 }),
@@ -190,7 +169,7 @@ describe('softDeleteAllForUser', () => {
     for (const row of Object.values(next)) {
       expect(row.deletedAt).toEqual(expect.any(String));
       expect(row.dirty).toBe(true);
-      expect(row.updatedAt).toBe(row.deletedAt); // stamped together
+      expect(row.updatedAt).toBe(row.deletedAt);
     }
   });
 
@@ -227,16 +206,12 @@ describe('pruneTombstones', () => {
   });
 
   it('keeps clean tombstones inside the TTL', () => {
-    // Still needed for LWW: dropping it early would let another device's stale
-    // pre-delete copy pull back in and resurrect the row.
     const byKey = { a: record({ deletedAt: daysAgo(TOMBSTONE_TTL_DAYS - 1), dirty: false }) };
 
     expect(pruneTombstones(byKey)).toBe(byKey);
   });
 
   it('never drops a dirty tombstone, however old', () => {
-    // An un-pushed delete is the one thing that must survive — dropping it means
-    // the delete never reaches the server and the row comes back on next pull.
     const byKey = { a: record({ deletedAt: daysAgo(TOMBSTONE_TTL_DAYS * 10), dirty: true }) };
 
     expect(pruneTombstones(byKey)).toBe(byKey);
@@ -261,9 +236,6 @@ describe('pruneTombstones', () => {
 
 describe('hardDeleteAllForUser', () => {
   it('drops every row for the user, tombstones included', () => {
-    // The account-deletion counterpart to softDeleteAllForUser: once the account
-    // is gone there is nothing to sync to, so leaving tombstones would strand
-    // that user's rows on the device forever.
     const byKey = {
       a: record({ userId: 'user-1' }),
       b: record({ userId: 'user-1', bookId: 1, deletedAt: '2026-01-01T00:00:00.000Z' }),

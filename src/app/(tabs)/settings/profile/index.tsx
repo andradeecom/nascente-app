@@ -95,7 +95,6 @@ export default function ProfileScreen() {
                 />
               )}
             />
-            {/* Email is display-only — changing it needs a re-confirmation flow (out of scope). */}
             <InputField
               label={t('profile.emailLabel')}
               value={user?.email ?? ''}
@@ -131,10 +130,6 @@ export default function ProfileScreen() {
                   onPress={openChangePassword}
                 />
                 <Button label={t('common.signOut')} variant={BUTTON_VARIANTS.Secondary} fullWidth onPress={logout} />
-                {/* Account deletion — required in-app by App Store Guideline 5.1.1(v).
-                    Ghost (not Destructive) so the entry point stays low-emphasis;
-                    the danger weight belongs on the confirm step, not on a button
-                    that merely opens a dialog. */}
                 <Button
                   label={t('deleteAccount.entryLabel')}
                   variant={BUTTON_VARIANTS.Ghost}
@@ -154,10 +149,6 @@ export default function ProfileScreen() {
         isLoading={isChangingPassword}
       />
 
-      {/* Destructive confirmation. Backdrop dismissal stays on (the hook ignores it
-          while the request is in flight), and the copy spells out exactly what is
-          erased — the Apple guideline asks for deletion to be deliberate, not just
-          reachable. */}
       <AppModal visible={isDeleteAccountVisible} onClose={closeDeleteAccount}>
         <View style={styles.confirm}>
           <Text variant={TEXT_VARIANTS.Title3} style={styles.confirmText}>
@@ -243,15 +234,6 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-/**
- * The pressable camera badge overlapping the avatar's corner. A `PressableScale`
- * (pressto) for the press-scale animation + a selection haptic on tap, matching the
- * app's tappable-action conventions. Its style is built as a **plain** themed object
- * via `UnistylesRuntime.getTheme` (not a Unistyles `styles.X`) because a Unistyles
- * style on a Reanimated-based `PressableScale` trips the "empty object" error — see
- * CLAUDE.md → Reanimated + Unistyles. Read the theme name reactively so it repaints
- * on a live theme switch.
- */
 function CameraBadge({ onPress, accessibilityLabel }: { onPress: () => void; accessibilityLabel: string }) {
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);

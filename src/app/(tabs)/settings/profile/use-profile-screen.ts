@@ -11,29 +11,18 @@ import { uploadAvatar } from '@/lib/avatar-storage';
 import { createProfileSchema, type ProfileFormData } from '@/schemas/profile';
 import { translate } from '@/i18n';
 
-/**
- * Screen-private logic for the profile screen. Owns the view/edit mode switch, the
- * name form (RHF + zod), and the editable photo (pick locally → preview → upload on
- * save). Email is display-only (changing it needs a re-confirmation flow, out of
- * scope). The upload happens on save (not on pick) so cancelling edit costs no
- * network + leaves no orphaned storage object.
- */
 export default function useProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const isPro = useIsPro();
   const logoutMutation = useLogout();
   const updateProfile = useUpdateProfile();
 
-  // Signing out leaves the profile screen with nothing to show (name falls back to
-  // "Guest", no sign-out button since it's gated on `user`) — redirect back to the
-  // Settings list rather than stranding the user on a degraded guest view.
   const logout = async () => {
     await logoutMutation();
     router.replace('/(tabs)/settings');
   };
 
   const [isEditing, setIsEditing] = useState(false);
-  // A locally-picked, not-yet-uploaded avatar URI (shown as an immediate preview).
   const [pendingPhotoUri, setPendingPhotoUri] = useState<string | null>(null);
 
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
@@ -62,18 +51,11 @@ export default function useProfileScreen() {
   const deleteAccountMutation = useDeleteAccount();
 
   const openDeleteAccount = () => setIsDeleteAccountVisible(true);
-  // Ignore dismiss attempts while the deletion is in flight — the confirm button
-  // is already disabled, and closing mid-request would hide an operation the user
-  // can neither cancel nor observe the result of.
   const closeDeleteAccount = () => {
     if (deleteAccountMutation.isPending) return;
     setIsDeleteAccountVisible(false);
   };
 
-  // On success `useDeleteAccount` has already signed the user out, so this screen
-  // (and the whole Settings stack) is now a guest view — send them to Home, per
-  // the "land somewhere neutral after destroying your session" rule that `logout`
-  // above follows too.
   const handleDeleteAccount = () => {
     deleteAccountMutation.mutate(undefined, {
       onSuccess: () => {
@@ -103,8 +85,6 @@ export default function useProfileScreen() {
     defaultValues: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '' },
   });
 
-  // Keep the form seeded from the current user whenever it changes (e.g. after a
-  // successful save pushes the refreshed user into the store) and we're not mid-edit.
   useEffect(() => {
     if (!isEditing) {
       reset({ firstName: user?.firstName ?? '', lastName: user?.lastName ?? '' });
@@ -136,11 +116,6 @@ export default function useProfileScreen() {
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
-      // iOS delivers HEIC by default. `Compatible` makes the picker transcode to a
-      // widely-supported representation (JPEG) at pick time, so HEIC bytes never reach
-      // the uploader — our `avatars` bucket only allows jpeg/png/webp, and browsers /
-      // expo-image on Android can't render HEIC anyway. (`allowsEditing` already
-      // re-encodes to JPEG; this covers the paths where the original would pass through.)
       preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
     });
     if (result.canceled) return;
@@ -153,8 +128,6 @@ export default function useProfileScreen() {
     try {
       let profileImageUrl = user.profileImageUrl ?? null;
       if (pendingPhotoUri) {
-        // Pass the current photo so the uploader can delete it once the new one is
-        // stored — otherwise every change orphans an object in the bucket.
         profileImageUrl = await uploadAvatar(pendingPhotoUri, user.profileImageUrl);
       }
 
@@ -179,7 +152,6 @@ export default function useProfileScreen() {
   const handleSave = () => handleSubmit(onSubmit)();
 
   const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest';
-  // The avatar shows the pending local preview while editing, else the saved photo.
   const avatarUri = pendingPhotoUri ?? user?.profileImageUrl ?? undefined;
 
   return {

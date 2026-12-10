@@ -2,13 +2,6 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/**
- * Incremental-pull cursor for the study-tools sync engine: the last server
- * `updated_at` we've merged, per collection per user. Keyed `${collection}:${userId}`
- * so two accounts on one device keep independent cursors. Read non-reactively
- * from the engine via `getState()`. `clearForUser` is called on logout so a
- * re-login does a clean full re-pull.
- */
 type SyncMetaState = {
   lastPulledAt: Record<string, string>;
   hasHydrated: boolean;

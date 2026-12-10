@@ -80,11 +80,6 @@ export function SplashScreen({ onReady, onFinish }: SplashScreenProps) {
     opacity: screenOpacity.value,
   }));
 
-  // Static Unistyles styles live on plain RN views; each Animated.* carries only
-  // its animated style. Merging a Unistyles style into an Animated.* style array
-  // trips Reanimated 4.5's "empty object is not a valid style value" during the
-  // pre-paint splash window (the Unistyles array entry resolves to {} before the
-  // ShadowNode binding populates). See CLAUDE.md → Reanimated + Unistyles.
   return (
     <Animated.View style={[flexFill, screenStyle]} onLayout={onReady}>
       <View style={styles.container}>
@@ -101,8 +96,6 @@ export function SplashScreen({ onReady, onFinish }: SplashScreenProps) {
   );
 }
 
-// Plain (non-Unistyles) object so it can be merged into the Animated.View style
-// array without hitting the Reanimated empty-object validation (see render note).
 const flexFill = { flex: 1 } as const;
 
 const styles = StyleSheet.create((theme) => ({

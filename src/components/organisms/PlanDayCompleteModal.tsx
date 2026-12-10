@@ -9,21 +9,11 @@ type PlanDayCompleteModalProps = {
   visible: boolean;
   title: string;
   body: string;
-  /** CTA label (e.g. "Continue"). */
   ctaLabel: string;
   onContinue: () => void;
 };
 
-/**
- * Celebration dialog shown when the user finishes a reading-plan day (or the
- * whole plan) via the Reader's read-through CTA — replaces the old success
- * toast so the moment feels earned. Built on `AppModal` (mirrors `UpsellModal`'s
- * shape); the single CTA both dismisses and advances the plan-completion flow.
- * Non-dismissable by backdrop/close so the completion is acknowledged explicitly.
- */
 export function PlanDayCompleteModal({ visible, title, body, ctaLabel, onContinue }: PlanDayCompleteModalProps) {
-  // Icon color is a plain prop (not a Unistyles-processed style), so read the
-  // theme name reactively and resolve the color — same pattern as UpsellModal.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 

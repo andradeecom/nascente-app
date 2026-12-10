@@ -13,23 +13,6 @@ import {
   Text,
 } from 'npm:@react-email/components@1.0.12';
 
-/**
- * The one branded template behind every auth email.
- *
- * Deliberately a SINGLE component rather than one file per email type: the emails
- * differ only in copy (heading/body/CTA label), which already lives per-locale in
- * copy.ts. Splitting per type would duplicate the identical layout 7x and make a
- * brand tweak a 7-file change. Type-specific behaviour is exactly one branch —
- * link-based vs. code-based (`token`) — handled below.
- *
- * Email-client constraints, on purpose:
- *   - inline styles only (no <style>/CSS classes — Gmail strips much of it)
- *   - table-free flex-free layout via @react-email primitives
- *   - the CTA is repeated as a plain text link, since some clients block buttons
- */
-
-// Mirrors src/theme/colors.ts (light theme) — emails always render light, since
-// there's no reliable prefers-color-scheme support across mail clients.
 const BRAND = {
   primary: '#4A6C4F',
   primaryForeground: '#FFFFFF',
@@ -79,8 +62,6 @@ const styles = {
     margin: '0 0 14px',
   },
   buttonSection: { margin: '30px 0 22px', textAlign: 'center' },
-  // Not <Button/>: an <a> with explicit padding renders far more consistently in
-  // Outlook/Gmail than the component's default block styling.
   button: {
     backgroundColor: BRAND.primary,
     borderRadius: '10px',
@@ -130,7 +111,6 @@ export function AuthEmail({ heading, body, actionLabel, actionUrl, token, common
   return (
     <Html>
       <Head />
-      {/* Preheader: the grey preview line mail clients show next to the subject. */}
       <Preview>{body[0] ?? common.preheaderFallback}</Preview>
       <Body style={styles.body}>
         <Container style={styles.container}>

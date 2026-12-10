@@ -21,11 +21,6 @@ export type OnboardingTranslationSection = {
   items: OnboardingTranslation[];
 };
 
-// Content is inherently locale-specific, so the catalog lives here keyed by locale.
-// V1 ships public-domain and freely licensed translations only (no commercially
-// licensed modern translations). Everything is bundled — `free` is available to all; `pro` is the same offline DB gated behind
-// the Pro subscription (entitlement only). During onboarding the user hasn't paid,
-// so Pro rows are shown locked (not selectable). See `.docs/bible-translation-licensing.md`.
 const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
   pt: [
     {

@@ -5,22 +5,11 @@ type TabIconProps = {
   color: ColorValue;
   size: number;
   focused: boolean;
-  /** Tab-bar background, used to knock out inner details on the filled (focused) glyphs. */
   bg: string;
 };
 
-/**
- * Custom bottom-tab icon set with matching linear (unfocused) and solid (focused)
- * variants, so the active tab reads as filled rather than only changing color.
- * Hand-drawn on a 24x24 grid with a shared visual weight instead of pulling in a
- * second icon library just for solid glyphs. Each solid variant fills the exact
- * silhouette of its linear counterpart; inner details knock out in the tab-bar
- * background color (`bg`) so they read as cutouts in both light and dark themes.
- */
-
 const STROKE = 1.9;
 
-/** Home — a house with a rounded roofline and a door. */
 export function HomeTabIcon({ color, size, focused, bg }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -43,7 +32,6 @@ export function HomeTabIcon({ color, size, focused, bg }: TabIconProps) {
   );
 }
 
-/** Reader — an open book. */
 export function ReaderTabIcon({ color, size, focused, bg }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -59,7 +47,6 @@ export function ReaderTabIcon({ color, size, focused, bg }: TabIconProps) {
   );
 }
 
-/** Plans — a calendar. */
 export function PlansTabIcon({ color, size, focused, bg }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -80,7 +67,6 @@ export function PlansTabIcon({ color, size, focused, bg }: TabIconProps) {
   );
 }
 
-/** Study — a bookmark/ribbon (organized notes & saved passages). */
 export function StudyTabIcon({ color, size, focused }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -95,7 +81,6 @@ export function StudyTabIcon({ color, size, focused }: TabIconProps) {
   );
 }
 
-/** Settings — sliders/adjustments with knob handles. */
 export function SettingsTabIcon({ color, size, focused, bg }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -109,7 +94,6 @@ export function SettingsTabIcon({ color, size, focused, bg }: TabIconProps) {
   );
 }
 
-/** Slider handle knob — filled when focused, hollow (bg-filled) when not. */
 function Knob({
   cx,
   cy,

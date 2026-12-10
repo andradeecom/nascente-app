@@ -34,20 +34,6 @@ export const planKeys = {
   detail: (planId: string) => ['plans', 'detail', planId] as const,
 };
 
-/**
- * Reading plans are **offline-first**: the local Zustand stores (catalog,
- * enrollments, completions) are the source of truth, synced to Supabase by
- * `src/services/sync/reading-plans.ts`. These hooks keep their React Query
- * surface (so screens, `.isPending`/`.mutate`/`useRefetchOnFocus` are unchanged),
- * but read/write the stores synchronously instead of the network — reads work
- * offline, writes apply instantly + mark the row dirty + fire a background sync.
- * `current_day`/`status`/`progress` are always **derived** from the completion
- * set (see `.docs/plans-progress-tracking.md` §2).
- */
-
-// ── Local read helpers ───────────────────────────────────────────────────────
-
-/** Map a local enrollment + derived fields into the `UserReadingPlan` shape the UI expects. */
 function toUserReadingPlan(
   e: LocalEnrollment,
   currentDay: number,
@@ -67,24 +53,16 @@ function toUserReadingPlan(
   };
 }
 
-/** Lead reading (sort_order 0) label at a given day, looked up in the cached catalog. */
 function nextReadingLabel(days: ReadingPlanDay[] | undefined, day: number): string | null {
   if (!days) return null;
   const lead = days.find((d) => d.day === day && d.sort_order === 0);
   return lead?.ref_label ?? null;
 }
 
-/** The user's single enrollment for a plan (one row per user+plan), or undefined. */
 function enrollmentFor(userId: string, planId: string): LocalEnrollment | undefined {
   return usePlanEnrollmentsStore.getState().byKey[enrollmentKey(userId, planId)];
 }
 
-// ── Hooks ────────────────────────────────────────────────────────────────────
-
-/**
- * Plans the user has started and not archived, joined with their catalog plan,
- * with progress % and the next reading label derived for the "Planos ativos" list.
- */
 export function useActivePlans() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.id);
@@ -101,7 +79,7 @@ export function useActivePlans() {
         .filter((e) => e.userId === uid)
         .flatMap((e): ActiveReadingPlan[] => {
           const plan = plans[e.planId];
-          if (!plan) return []; // catalog not cached yet (e.g. never online)
+          if (!plan) return [];
           const done = completedDaysFor(completionsByKey, uid, e.id);
           const status = deriveStatus(e, done.size, plan.total_days);
           if (status !== 'active') return [];
@@ -118,13 +96,10 @@ export function useActivePlans() {
         })
         .sort((a, b) => b.userPlan.started_at.localeCompare(a.userPlan.started_at));
     },
-    staleTime: 1000 * 60, // 1 min; active plans change more often than suggested
+    staleTime: 1000 * 60,
   });
 }
 
-/**
- * Curated/public plans the user hasn't started yet — the "Sugeridos" list.
- */
 export function useSuggestedPlans() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.id);
@@ -137,21 +112,15 @@ export function useSuggestedPlans() {
       const { plans } = usePlanCatalogStore.getState();
       const enrollments = usePlanEnrollmentsStore.getState().byKey;
 
-      // Exclude plans with a non-archived enrollment (archived returns to Sugeridos).
       return getCuratedPlans(plans).filter((p) => {
         const e = enrollments[enrollmentKey(uid, p.id)];
         return !e || e.status === 'archived';
       });
     },
-    staleTime: 1000 * 60 * 5, // 5 min; suggested plans don't change often
+    staleTime: 1000 * 60 * 5,
   });
 }
 
-/**
- * Enroll the current user in a plan ("Começar") — local-first/offline. Applies
- * instantly to the store and triggers a background sync; the DB active-plan-cap
- * trigger stays the server backstop.
- */
 export function useStartPlan() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
@@ -160,21 +129,17 @@ export function useStartPlan() {
     mutationFn: async (plan: ReadingPlan): Promise<UserReadingPlan> => {
       if (!user) throw new Error('Not authenticated');
 
-      // Tier-aware active-plan cap, checked against the LOCAL active count (no
-      // network). Tier from cache (defaults to free); the DB trigger backstops.
       const tier = queryClient.getQueryData<{ tier: AccountTier }>(profileKeys.me)?.tier ?? 'free';
       const limit = ACTIVE_PLAN_LIMIT[tier];
 
       const { plans } = usePlanCatalogStore.getState();
       const completionsByKey = usePlanCompletionsStore.getState().byKey;
       const activeCount = Object.values(usePlanEnrollmentsStore.getState().byKey).filter((e) => {
-        if (e.userId !== user.id || e.planId === plan.id) return false; // exclude the one being (re)started
+        if (e.userId !== user.id || e.planId === plan.id) return false;
         const total = plans[e.planId]?.total_days ?? 0;
         return deriveStatus(e, completedDaysFor(completionsByKey, user.id, e.id).size, total) === 'active';
       }).length;
       if (activeCount >= limit) {
-        // The cap being hit is an upsell moment, not just an error — capture it
-        // here (both callers surface the same UpsellModal from this one throw).
         capture('plan_limit_reached', { limit, tier });
         throw new PlanLimitError(limit);
       }
@@ -195,10 +160,6 @@ export function useStartPlan() {
   });
 }
 
-/**
- * Plan detail: the catalog plan + its grouped days + the user's enrollment (and
- * which days they've completed). Serves both modes — enrollment null = preview.
- */
 export function usePlanDetail(planId: string | undefined) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.id);
@@ -239,12 +200,6 @@ export function usePlanDetail(planId: string | undefined) {
   });
 }
 
-/**
- * Mark a plan day complete — local-first/offline, idempotent. Records the
- * completion (the source of truth), flips the enrollment to `completed` once
- * every day is logged, and triggers a background sync. `current_day`/`status`
- * stay derived (see `.docs/plans-progress-tracking.md` §2).
- */
 export function useMarkPlanDayComplete() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
@@ -255,12 +210,6 @@ export function useMarkPlanDayComplete() {
       planId: string;
       day: number;
       totalDays: number;
-      /**
-       * Which trigger fired this — the Reader's read-through CTA (the primary
-       * path) or the detail screen's manual day check (the offline/paper
-       * fallback). Instrumented here rather than at the two call sites so the
-       * event can't drift between them.
-       */
       source: PlanCompletionSource;
     }): Promise<{ finished: boolean }> => {
       if (!user) throw new Error('Not authenticated');
@@ -284,11 +233,6 @@ export function useMarkPlanDayComplete() {
   });
 }
 
-/**
- * Remove an active plan ("Remover plano") by archiving it (local-first), so it
- * drops out of the active list and frees a slot in Sugeridos. The archive syncs
- * as a sticky status (§6.2), propagating the removal to other devices.
- */
 export function useArchivePlan() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
@@ -308,7 +252,6 @@ export function useArchivePlan() {
   });
 }
 
-/** Group flat reading_plan_days rows by day, joining labels and marking done. */
 function groupPlanDays(rows: ReadingPlanDay[], completed: Set<number>): PlanDayGroup[] {
   const byDay = new Map<number, ReadingPlanDay[]>();
   for (const row of rows) {

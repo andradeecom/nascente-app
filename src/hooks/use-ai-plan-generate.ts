@@ -17,21 +17,11 @@ import type { AccountTier } from '@/types/subscription';
 import type { AiPlanPreview } from '@/types/ai-plan';
 import type { ReadingPlan, ReadingPlanDay } from '@/types/reading-plans';
 
-/** Build a "João 3" / "João 3-5" display label from numeric refs + a resolved book name. */
 function refLabel(bookName: string, chapterStart: number, chapterEnd: number): string {
   const chapters = chapterEnd > chapterStart ? `${chapterStart}-${chapterEnd}` : `${chapterStart}`;
   return `${bookName} ${chapters}`.trim();
 }
 
-/**
- * AI plan generator (see .docs/ai-features.md §5). Two steps, deliberately split
- * so the user previews before anything is saved:
- *  - `useGenerateAiPlan` — calls the Edge Function, returns a preview. This is the
- *    metered step (quota charged server-side at generation, even if discarded).
- *  - `useSaveAiPlan` — on confirm, inserts the plan + days (RLS owner-scoped),
- *    mirrors them into the local catalog, and enrolls the user (reusing the same
- *    active-plan-cap check as `useStartPlan`).
- */
 export function useGenerateAiPlan() {
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
 
@@ -44,11 +34,6 @@ export function useGenerateAiPlan() {
       });
     },
     onSuccess: (_preview, vars) => {
-      // The metered step: quota is charged server-side at generation, even if the
-      // user discards the preview. Pairing this with `ai_plan_saved` gives the
-      // generate → save drop-off, i.e. how much AI budget is spent on plans that
-      // are never kept. `has_topic` (not the topic text) — free-text input is
-      // user-authored content and never leaves the device.
       capture('ai_plan_generated', { days: vars.days, has_topic: vars.topic.trim().length > 0 });
     },
   });
@@ -63,8 +48,6 @@ export function useSaveAiPlan() {
     mutationFn: async (preview: AiPlanPreview): Promise<ReadingPlan> => {
       if (!user) throw new Error('Not authenticated');
 
-      // Enforce the active-plan cap up front (same rule as useStartPlan), so we
-      // don't insert a plan we can't enroll in. The DB trigger still backstops.
       const tier = queryClient.getQueryData<{ tier: AccountTier }>(profileKeys.me)?.tier ?? 'free';
       const limit = ACTIVE_PLAN_LIMIT[tier];
       const { plans } = usePlanCatalogStore.getState();
@@ -76,8 +59,6 @@ export function useSaveAiPlan() {
       }).length;
       if (activeCount >= limit) throw new PlanLimitError(limit);
 
-      // Resolve localized book names for each day from the user's current
-      // translation (names live in SQLite, per-translation), to build ref_labels.
       const bookIds = [...new Set(preview.days.map((d) => d.book_id))];
       const nameByBook: Record<number, string> = {};
       await Promise.all(
@@ -86,7 +67,6 @@ export function useSaveAiPlan() {
         })
       );
 
-      // Insert the plan (RLS: owner_id must equal auth.uid()).
       const { data: plan, error: planError } = await supabase
         .from('reading_plans')
         .insert({
@@ -101,7 +81,6 @@ export function useSaveAiPlan() {
         .single();
       if (planError || !plan) throw planError ?? new Error('Failed to create plan');
 
-      // Insert its days.
       const dayRows = preview.days.map((d) => ({
         plan_id: plan.id,
         day: d.day,
@@ -113,15 +92,12 @@ export function useSaveAiPlan() {
       }));
       const { data: days, error: daysError } = await supabase.from('reading_plan_days').insert(dayRows).select();
       if (daysError || !days) {
-        // Best-effort rollback of the orphaned plan so a retry is clean.
         await supabase.from('reading_plans').delete().eq('id', plan.id);
         throw daysError ?? new Error('Failed to create plan days');
       }
 
-      // Mirror into the local catalog so the Plans screens see it immediately/offline.
       usePlanCatalogStore.getState().addOwnPlan(plan as ReadingPlan, days as ReadingPlanDay[]);
 
-      // Auto-enroll (local-first) + background sync.
       usePlanEnrollmentsStore.getState().start(user.id, plan.id);
       void syncAll(user.id);
 

@@ -49,10 +49,6 @@ export function AiDevotionalSheet({
   const translate = useTranslate();
   const sheetRef = useRef<BottomSheet>(null);
 
-  // Not wrapped with withUnistyles: gorhom's internals read Reanimated shared
-  // values during their own render, and forcing a re-render on every theme tick
-  // trips Reanimated's strict-mode warning even while closed/off-screen. Read
-  // theme name reactively (a plain string) and derive plain style objects instead.
   const themeName = useThemeStore((s) => s.theme);
   const { colors, radius } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
@@ -70,8 +66,6 @@ export function AiDevotionalSheet({
     }
   }, [visible]);
 
-  // Force-close on screen blur (tab switch / navigation away) — the sheet is
-  // screen-local UI and shouldn't stay mounted-open over an unrelated screen.
   useFocusEffect(
     useCallback(() => {
       return () => {

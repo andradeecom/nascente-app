@@ -19,8 +19,6 @@ export default function useSettingsScreen() {
   const setLocale = useLocaleStore((s) => s.setLocale);
   const fontSize = useReaderStore((s) => s.fontSize);
 
-  // `locale` is null until the user picks one; fall back to the active i18n
-  // locale (device-derived) so the picker reflects the language actually in use.
   const resolvedLocale: Locales = locale ?? LOCALE_OPTIONS.find((code) => i18n.locale.startsWith(code)) ?? 'en';
 
   const themeOptions: PickerOption<ThemeName>[] = THEME_OPTIONS.map((option) => ({

@@ -14,9 +14,6 @@ type LanguageOptionProps = {
 };
 
 export function LanguageOption({ code, name, region, selected, onSelect }: LanguageOptionProps) {
-  // Not wrapped with withUnistyles: PressableScale (pressto) is Reanimated-based,
-  // and forcing it to re-render on every theme tick would trip Reanimated's strict-mode
-  // "reading value during render" warning. Read theme name reactively and derive plain styles instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
   const containerStyle = {

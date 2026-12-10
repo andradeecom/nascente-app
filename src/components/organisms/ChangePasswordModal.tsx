@@ -20,12 +20,6 @@ type ChangePasswordModalProps = {
   isLoading?: boolean;
 };
 
-/**
- * Change-password dialog (built on `AppModal`), reached from the profile screen's
- * view mode. Reuses the reset-password schema/shape (new + confirm password) since
- * `supabase.auth.updateUser({ password })` — the call this feeds — doesn't require
- * the current password when the caller already holds a live session.
- */
 export function ChangePasswordModal({ visible, onClose, onSubmit, isLoading }: ChangePasswordModalProps) {
   const t = useTranslate();
   const schema = useMemo(() => createResetPasswordSchema(), []);

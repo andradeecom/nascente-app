@@ -11,20 +11,11 @@ export default function useResetPasswordScreen() {
   const params = useLocalSearchParams<AuthLinkParams>();
   const [linkStatus, setLinkStatus] = useState<LinkStatus>('resolving');
   const resetPasswordMutation = useResetPassword();
-  // `useLocalSearchParams` returns a new object identity on every render, and a
-  // PKCE auth code is single-use — exchanging it twice fails the second time even
-  // when the params haven't actually changed. Guard on the scalar values (below)
-  // AND this ref, so a re-render can never re-trigger the network call.
+  // A PKCE code can be exchanged only once.
   const resolvedRef = useRef(false);
 
-  // Destructure the scalar fields (stable primitives) rather than depending on
-  // `params` itself, whose object identity changes every render — that would let
-  // the effect below re-fire and exchange a single-use PKCE code twice.
   const { code, error: linkError, error_code: errorCode, error_description: errorDescription } = params;
 
-  // The deep link only carries a `code` to exchange for the recovery session —
-  // `updateUser({ password })` below has nothing to act on until that session
-  // exists, so resolve it once before the form becomes usable.
   useEffect(() => {
     if (resolvedRef.current) return;
     resolvedRef.current = true;

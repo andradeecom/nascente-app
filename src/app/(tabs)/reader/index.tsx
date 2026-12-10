@@ -107,9 +107,6 @@ export default function ReaderScreen() {
   } = useReaderScreen();
   const t = useTranslate();
 
-  // Long-press-and-drag verse selection (Pro only — the gesture is a no-op for
-  // non-Pro users, matching the inert-verses rule below). The pan sits beside
-  // the list's native scroll gesture; 350ms still-finger activates it.
   const {
     listRef,
     gesture: selectGesture,
@@ -128,8 +125,6 @@ export default function ReaderScreen() {
   const readerFontSize = typography.reader.sizes[fontSize];
   const readerLineHeight = readerFontSize * typography.reader.lineHeightMultipliers[fontSize];
 
-  // Live drag range wins over the committed selection for the visual tint —
-  // while a drag is in progress there is no committed selection anyway.
   const tintRange = dragSelection ?? selection;
 
   const renderVerse = useCallback(
@@ -145,7 +140,6 @@ export default function ReaderScreen() {
             style={[
               styles.verseText,
               { fontSize: readerFontSize, lineHeight: readerLineHeight },
-              // Fixed dark text on the pastel highlight keeps it readable in every theme.
               color ? { backgroundColor: HIGHLIGHT_HEX[color], color: '#1A1A1A' } : null,
             ]}
           >
@@ -154,8 +148,6 @@ export default function ReaderScreen() {
         </>
       );
 
-      // Verse study actions are Pro. For non-Pro users the verse is plain, non-
-      // interactive text (no press, no feedback) — reading itself stays free.
       if (!isPro) {
         return <View style={[styles.verseRow, selected && styles.verseSelected]}>{content}</View>;
       }
@@ -172,8 +164,6 @@ export default function ReaderScreen() {
     [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, isPro, tintRange]
   );
 
-  // When reading a plan day, a "finish today's reading" CTA sits at the end of
-  // the passage — only seen after scrolling through, so it confirms a read.
   const listFooter = isPlanDayEnd ? (
     <View style={styles.planFooter}>
       <Button
@@ -197,7 +187,6 @@ export default function ReaderScreen() {
         onTranslationPress={() => setTranslationPickerVisible(true)}
       />
 
-      {/* Verse List */}
       {isLoading ? (
         <View style={styles.loadingContainer}>
           <ThemedActivityIndicator size="large" />
@@ -215,8 +204,6 @@ export default function ReaderScreen() {
               ListFooterComponent={listFooter}
               onScroll={onListScroll}
               extraData={tintRange}
-              // Disabling scroll mid-gesture is what hands the touch to the
-              // selection pan — the native scroll view stops tracking.
               scrollEnabled={!selecting}
             />
           </View>
@@ -353,8 +340,6 @@ const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.typography.reader.families.serif,
     color: theme.colors.semantic.textPrimary,
   },
-  // Tint applied to the whole row (behind any pastel highlight) while a verse
-  // sits inside the drag/committed selection.
   verseSelected: {
     backgroundColor: theme.colors.semantic.accentSubtle,
     borderRadius: theme.radius.md,

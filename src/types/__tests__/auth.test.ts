@@ -1,14 +1,6 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { toAppUser } from '../auth';
 
-/**
- * `toAppUser` is the boundary between Supabase's `User` and the shape components
- * read (`ProfileCard`, the settings profile card, the home greeting). Every field
- * except `id` lives in the untyped `user_metadata` bag, so a provider that omits
- * one must degrade to a rendered empty string — never `undefined` leaking into a
- * `<Text>` as "undefined".
- */
-
 function supabaseUser(overrides: Partial<SupabaseUser> = {}): SupabaseUser {
   return {
     id: 'user-1',
@@ -45,8 +37,6 @@ describe('toAppUser', () => {
   });
 
   it('defaults missing names to empty strings rather than undefined', () => {
-    // The Apple flow only returns a name on the very FIRST sign-in, so every
-    // later session legitimately arrives with an empty metadata bag.
     const user = toAppUser(supabaseUser({ user_metadata: {} }));
 
     expect(user.firstName).toBe('');

@@ -16,8 +16,6 @@ const LABEL_KEYS: Record<Providers, TxKeyPath> = {
 };
 
 export function SocialButton({ provider, style, ...rest }: SocialButtonProps) {
-  // AppleIcon's color follows the current text color, so it needs the reactive theme
-  // (see the Reanimated/PressableScale note elsewhere) — GoogleIcon is brand-fixed.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 

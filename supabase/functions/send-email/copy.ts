@@ -1,25 +1,8 @@
 // @ts-nocheck — Deno edge function; type-checked by Deno at deploy, not the app's tsserver.
 
-/**
- * Per-locale copy for every auth email Supabase can ask us to send.
- *
- * Deliberately kept OUT of the app's `src/i18n/translations/*` bundle: this text
- * ships to the Deno edge runtime, not to the device, and bundling app translations
- * into an edge function (or vice-versa) would couple two build targets that have
- * no reason to share one. The app never renders these strings.
- *
- * `pt` is the default/fallback locale (primary market — see product-spec.md).
- */
-
 export const FALLBACK_LOCALE = 'pt';
 export const SUPPORTED_LOCALES = ['pt', 'es', 'en'];
 
-/**
- * The `email_action_type` values Supabase sends that we render a real email for.
- * Anything outside this list is a notification-type event the project doesn't use
- * (or doesn't want to email about) — the hook no-ops on those rather than sending
- * a broken/blank email. See index.ts.
- */
 export const SUPPORTED_ACTION_TYPES = [
   'signup',
   'invite',
@@ -30,22 +13,8 @@ export const SUPPORTED_ACTION_TYPES = [
   'reauthentication',
 ];
 
-/**
- * Action types that verify a CODE the user types back in, rather than a link they
- * tap. These render the 6-digit `token` instead of a confirmation button.
- */
 export const CODE_ACTION_TYPES = ['reauthentication'];
 
-/**
- * Copy shape per action type:
- *   subject     — email subject line
- *   heading     — <h1> at the top of the card
- *   body        — main paragraph(s); array = one <p> per entry
- *   action      — CTA button label (omitted for code-based emails)
- *   footerNote  — small print under the CTA (e.g. "if you didn't request this…")
- *
- * `{{email}}` is interpolated at render time (used by the email-change templates).
- */
 export const COPY = {
   pt: {
     common: {
@@ -203,10 +172,6 @@ export const COPY = {
   },
 };
 
-/**
- * Resolve a locale string (possibly `pt-BR`, `ES`, null, or something unsupported)
- * down to one of SUPPORTED_LOCALES, falling back to `pt`.
- */
 export function resolveLocale(raw) {
   if (!raw || typeof raw !== 'string') return FALLBACK_LOCALE;
   const base = raw.toLowerCase().split(/[-_]/)[0];

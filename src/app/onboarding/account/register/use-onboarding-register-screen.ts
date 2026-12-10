@@ -52,7 +52,6 @@ export default function useOnboardingRegisterScreen() {
     appleLoginMutation.mutate(undefined, {
       onSuccess: goToWelcome,
       onError: (error) => {
-        // ERR_REQUEST_CANCELED = user dismissed the Apple sheet; swallow it like Google's cancel.
         if (error instanceof Error && 'code' in error && error.code === 'ERR_REQUEST_CANCELED') {
           return;
         }

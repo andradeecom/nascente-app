@@ -29,15 +29,6 @@ type ButtonProps = CustomPressableProps & {
   fullWidth?: boolean;
 };
 
-/**
- * Convert a `style` prop (possibly a Unistyles `styles.X`, an array, or a plain
- * object) into a truly plain style object safe to pass to a Reanimated-based
- * component (`pressto`'s `PressableScale`). Unistyles' Babel plugin adds a
- * `unistyles_<hash>` marker key (the C++ binding) to processed styles; on a
- * non-Unistyles surface that marker stays `{}` and Reanimated rejects it, so we
- * copy only the real style keys, recursing through arrays. `StyleSheet.flatten`
- * can't be used here — it keeps the marker. See CLAUDE.md → Reanimated + Unistyles.
- */
 function toPlainStyle(input: unknown): ViewStyle {
   if (!input) return {};
   if (Array.isArray(input)) {
@@ -65,9 +56,6 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  // Not wrapped with withUnistyles: PressableScale (pressto) is Reanimated-based,
-  // and forcing it to re-render on every theme tick would trip Reanimated's strict-mode
-  // "reading value during render" warning. Read theme name reactively and derive plain styles instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 
@@ -106,19 +94,6 @@ export function Button({
     ...(disabled && { opacity: 0.5 }),
   };
 
-  // `PressableScale` (pressto) is Reanimated-based. Under Reanimated 4.5 +
-  // Unistyles 3.1 (Expo 57 / RN 0.86), handing it a Unistyles-processed
-  // `styles.X` — which many callers pass as `style` (e.g. `ProLockCard`'s
-  // `styles.cta`) — throws `[Reanimated] Invalid value for "unistyles_<hash>":
-  // an empty object is not a valid style value`: Unistyles' Babel plugin injects
-  // a `unistyles_<hash>` marker prop (the C++ ShadowNode binding) onto the style
-  // object, and since `PressableScale` isn't a Unistyles surface that marker is
-  // never bound, so it stays `{}` and Reanimated's validator rejects it.
-  // `StyleSheet.flatten` does NOT help — it preserves the marker. We instead
-  // strip it to a truly plain object via `toPlainStyle`. `containerStyle` is
-  // already plain; the caller `style` is the one that may carry the marker.
-  // Button re-derives on `themeName` (subscription above), so themed caller
-  // overrides still refresh on a theme switch. See CLAUDE.md → Reanimated + Unistyles.
   const plainStyle = { ...containerStyle, ...toPlainStyle(style) };
 
   return (

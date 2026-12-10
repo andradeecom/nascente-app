@@ -4,15 +4,6 @@ import type { SyncResult } from './types';
 
 const UPSERT_CHUNK = 500;
 
-/**
- * Sync the reading-progress store (`readChapters` + `readDays`) for a user.
- * Unlike the study tools this is a **pure append-only set-union**: a chapter once
- * read / a day once active is never edited or removed, so there are no tombstones,
- * no last-write-wins, and no per-row timestamps — the table's PK
- * `(user_id, kind, value)` does the dedupe and `on conflict do nothing` makes the
- * push idempotent. The store is device-global, so a guest's accumulated progress
- * unions up to the account here on first sign-in.
- */
 export async function syncReadingProgress(userId: string): Promise<SyncResult> {
   let pushed = 0;
   let pulled = 0;
@@ -33,7 +24,6 @@ export async function syncReadingProgress(userId: string): Promise<SyncResult> {
   return { pushed, pulled, errored };
 }
 
-/** Insert every local chapter/day (insert-or-ignore — re-sending an existing row is a no-op). */
 async function pushProgress(userId: string): Promise<number> {
   const { readChapters, readDays } = useReadingProgressStore.getState();
   const rows = [
@@ -54,7 +44,6 @@ async function pushProgress(userId: string): Promise<number> {
   return pushed;
 }
 
-/** Pull all rows for the user and union them into the local store (never removes). */
 async function pullProgress(userId: string): Promise<number> {
   const { data, error } = await supabase.from('user_reading_progress').select('kind,value').eq('user_id', userId);
   if (error) throw error;

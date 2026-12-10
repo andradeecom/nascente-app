@@ -9,11 +9,6 @@ type BackButtonProps = {
   onPress?: () => void;
 };
 
-/**
- * Floating top-left back chevron for screens that center their own content (e.g.
- * the auth screens) and don't use the titled ScreenHeader. Renders nothing when
- * there's no history to pop, so it never shows as a dead control on a root route.
- */
 export function BackButton({ onPress }: BackButtonProps) {
   const router = useRouter();
 

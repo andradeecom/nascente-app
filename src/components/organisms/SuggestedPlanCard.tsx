@@ -10,12 +10,9 @@ const ThemedCalendarDays = withUnistyles(CalendarDays, (theme) => ({ color: them
 
 type SuggestedPlanCardProps = {
   plan: SuggestedReadingPlan;
-  /** Localized cadence + duration meta, e.g. "30 dias · diário". */
   meta: string;
-  /** "Começar" button label. */
   startLabel: string;
   onStart?: () => void;
-  /** Tapping the card body (not the button) opens the plan detail/preview. */
   onPress?: () => void;
   loading?: boolean;
 };

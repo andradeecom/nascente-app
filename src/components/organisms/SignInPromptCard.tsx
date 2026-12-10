@@ -13,14 +13,7 @@ type SignInPromptCardProps = {
   onPress: () => void;
 };
 
-/**
- * Tappable card prompting a guest to sign in / create an account to unlock a
- * gated feature. The whole card is the CTA (no separate button) — see the Plans
- * tab for usage. Reusable for other account-gated surfaces.
- */
 export function SignInPromptCard({ icon: Icon, title, description, actionLabel, onPress }: SignInPromptCardProps) {
-  // Icon is a caller-supplied component, so it can't be wrapped with withUnistyles at
-  // module scope. Read theme name reactively and pass the color as a plain prop instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 

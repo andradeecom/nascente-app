@@ -11,12 +11,6 @@ import { useTranslate } from '@/i18n';
 
 const ThemedExternalLink = withUnistyles(ExternalLink, (theme) => ({ color: theme.colors.semantic.accent }));
 
-/**
- * Credits / attribution screen. Lists every bundled translation with its license
- * + source. Required because some bundled translations are CC-BY / CC-BY-SA,
- * which obligate attribution. Data-driven by `TRANSLATION_CREDITS` so enabling a
- * new translation automatically surfaces (and credits) it here.
- */
 export default function CreditsScreen() {
   const translate = useTranslate();
 
@@ -64,16 +58,7 @@ type CreditLinkProps = {
 
 function CreditLink({ label, url }: CreditLinkProps) {
   return (
-    <PressableScale
-      // Plain (non-Unistyles) object — `PressableScale` (pressto) is
-      // Reanimated-based and a Unistyles `styles.X` trips the "empty
-      // object is not a valid style value" error (the `unistyles_<hash>`
-      // marker never binds on a non-Unistyles surface). `StyleSheet.flatten`
-      // does NOT help (keeps the marker); use a plain object. See
-      // CLAUDE.md → Reanimated + Unistyles.
-      style={linkRow}
-      onPress={() => Linking.openURL(url)}
-    >
+    <PressableScale style={linkRow} onPress={() => Linking.openURL(url)}>
       <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
         {label}
       </Text>
@@ -98,10 +83,7 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-// Plain (non-Unistyles) object — this sits on a `PressableScale` (Reanimated);
-// a Unistyles `styles.X` there trips the "empty object" error (see the
-// PressableScale note above). Spacing tokens are theme-independent, so a plain
-// object loses nothing.
+// Plain object: a Unistyles style on PressableScale throws.
 const linkRow = {
   flexDirection: 'row',
   alignItems: 'center',

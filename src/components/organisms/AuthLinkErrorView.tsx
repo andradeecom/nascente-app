@@ -12,12 +12,6 @@ type AuthLinkErrorViewProps = {
   onAction: () => void;
 };
 
-/**
- * Shared "this link is expired/invalid" screen for Supabase auth-callback deep
- * links (signup confirmation, password reset) that failed — e.g. `otp_expired`
- * on a stale or already-used link. Callers (confirm-email, reset-password) own
- * the copy + recovery action (resend confirmation vs. request a new reset link).
- */
 export function AuthLinkErrorView({ title, description, actionLabel, onAction }: AuthLinkErrorViewProps) {
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);

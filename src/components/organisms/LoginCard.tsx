@@ -122,7 +122,6 @@ export function LoginCard({
         <Divider label={t('login.or')} />
         <View style={styles.socialButtons}>
           <SocialButton provider={PROVIDERS.Google} onPress={onLoginWithGoogle} />
-          {/* Sign in with Apple is iOS-native only (expo-apple-authentication throws on Android). */}
           {Platform.OS === 'ios' && <SocialButton provider={PROVIDERS.Apple} onPress={onLoginWithApple} />}
         </View>
       </Card.Footer>

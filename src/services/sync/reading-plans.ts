@@ -11,28 +11,9 @@ const PUSH_CHUNK = 500;
 const PULL_PAGE = 1000;
 const ENROLLMENTS_CURSOR = 'plan-enrollments';
 
-/**
- * Offline-first sync for reading plans, layered on the same engine as the study
- * tools + reading-progress (the local Zustand stores are the source of truth;
- * Supabase is the sync target). Three concerns, run in dependency order from
- * `syncAll`: catalog (pull-only) → enrollments (status-merge LWW) → completions
- * (append-only union). Enrollments push before completions because a completion
- * row FK-references its enrollment, which must exist server-side first.
- */
-
-/**
- * One-way pull of the plan catalog into the device-global store: the curated
- * public plans (owner_id null) **and** the signed-in user's own AI-generated
- * plans (owner_id = uid), so a user's private plans survive a reinstall. RLS
- * already restricts the own-plans set to the caller. Passing both to
- * `replaceCatalog` refreshes curated + own together (own-plans not returned are
- * still preserved by the store, e.g. an offline-generated one not yet pushed —
- * though today generation is online-only). `userId` null = curated only.
- */
 export async function syncPlanCatalog(userId?: string): Promise<SyncResult> {
   try {
     let query = supabase.from('reading_plans').select('*').order('created_at', { ascending: true });
-    // Public plans, plus the user's own if signed in.
     query = userId ? query.or(`owner_id.is.null,owner_id.eq.${userId}`) : query.is('owner_id', null);
     const { data: plans, error: plansError } = await query;
     if (plansError) throw plansError;
@@ -59,7 +40,6 @@ async function fetchCatalogDays(planIds: string[]) {
   return data ?? [];
 }
 
-/** Push dirty enrollments (status-merge LWW), then pull changed ones via a cursor. */
 export async function syncEnrollments(userId: string): Promise<SyncResult> {
   let pushed = 0;
   let pulled = 0;
@@ -91,8 +71,6 @@ async function pushEnrollments(userId: string): Promise<number> {
   for (let i = 0; i < enrollments.length; i += PUSH_CHUNK) {
     const batch = enrollments.slice(i, i + PUSH_CHUNK);
     const payload = batch.map((e) => {
-      // Send the derived current_day/status/completed_at so the server row is
-      // self-consistent for any non-app reader; locally these stay derived.
       const total = catalog.plans[e.planId]?.total_days ?? 0;
       const done = completedDaysFor(completions, userId, e.id);
       const status = deriveStatus(e, done.size, total);
@@ -113,8 +91,6 @@ async function pushEnrollments(userId: string): Promise<number> {
       .upsert(payload, { onConflict: 'id' })
       .select('plan_id,updated_at');
     if (error) {
-      // The active-plan-cap trigger may reject a stale offline overshoot; leave
-      // the row dirty (retried) and surface the error so the cycle reports it.
       throw error;
     }
 
@@ -174,11 +150,6 @@ async function pullEnrollments(userId: string): Promise<number> {
   return pulled;
 }
 
-/**
- * Append-only completion sync (clone of reading-progress): push the whole local
- * set with `on conflict do nothing`, pull all rows and union them in. No cursor,
- * no tombstones — a completed day is permanent and the union is idempotent.
- */
 export async function syncPlanCompletions(userId: string): Promise<SyncResult> {
   let pushed = 0;
   let pulled = 0;

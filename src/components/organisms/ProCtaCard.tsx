@@ -6,15 +6,10 @@ import { PressableCard } from '../molecules';
 type ProCtaCardProps = {
   title: string;
   description: string;
-  /** Badge text, e.g. "PRO". */
   badgeLabel: string;
   onPress: () => void;
 };
 
-/**
- * Pro-upsell nudge card on the Home tab — shown only to signed-in non-Pro users
- * (gated upstream via `showProCta`). The whole card is the CTA, opening the paywall.
- */
 export function ProCtaCard({ title, description, badgeLabel, onPress }: ProCtaCardProps) {
   return (
     <PressableCard style={styles.proCard} onPress={onPress} accessibilityRole="button">

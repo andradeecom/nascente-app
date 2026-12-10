@@ -22,8 +22,6 @@ const RAY_INNER = 48;
 const RAY_OUTER = 100;
 const PULSE_DURATION = 2600;
 
-// Precompute the sunburst ray endpoints once — the lines are static; only the
-// wrapping Animated.View rotates/pulses, keeping the work off the UI thread.
 const RAYS = Array.from({ length: RAY_COUNT }, (_, i) => {
   const angle = (i * 2 * Math.PI) / RAY_COUNT;
   const cos = Math.cos(angle);
@@ -36,7 +34,6 @@ const RAYS = Array.from({ length: RAY_COUNT }, (_, i) => {
   };
 });
 
-// Scattered stars (fractions of SUN_BOX) that twinkle on staggered delays.
 const STARS = [
   { top: 0.16, left: 0.14, size: 4, delay: 0 },
   { top: 0.28, left: 0.84, size: 3, delay: 500 },
@@ -108,8 +105,6 @@ export function AnimatedSun() {
       <Animated.View style={[sunLayer, raysStyle]}>
         <Svg width={SUN_SIZE} height={SUN_SIZE} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
           <Defs>
-            {/* One gradient per ray, aligned to the ray's direction (userSpaceOnUse),
-                so each line fades from accent at the center to transparent at the tip. */}
             {RAYS.map((r, i) => (
               <LinearGradient
                 key={i}
@@ -153,12 +148,6 @@ export function AnimatedSun() {
   );
 }
 
-// Plain (non-Unistyles) object — this static layer sits on an `Animated.View`
-// (the rotating sunburst) and a plain `View`. Merging a Unistyles `styles.X`
-// into an `Animated.*` style array trips Reanimated 4.5's "empty object is not a
-// valid style value" (the Unistyles array entry resolves to {} before the
-// ShadowNode binding populates). Keep it a plain object. See SplashScreen's
-// `flexFill` + CLAUDE.md → Reanimated + Unistyles.
 const sunLayer = {
   position: 'absolute',
   width: SUN_SIZE,

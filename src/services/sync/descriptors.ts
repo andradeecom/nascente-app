@@ -6,13 +6,6 @@ import type { Bookmark, Highlight, HighlightColor, Note } from '@/types/study';
 import type { TranslationId } from '@/types/bible';
 import type { CollectionDescriptor, RemoteRow } from './types';
 
-/**
- * One descriptor per study collection, wiring its local store + Supabase table
- * to the generic engine. `toRemote` omits `updated_at` so the server trigger
- * stamps it authoritatively; `fromRemote` maps snake_case → the local record
- * with `dirty: false` (pulled rows are already on the server).
- */
-
 export const highlightsSync: CollectionDescriptor<Highlight> = {
   name: 'highlights',
   table: 'highlights',

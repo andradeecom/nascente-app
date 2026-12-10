@@ -5,7 +5,6 @@ type BrandIconProps = {
   color?: string;
 };
 
-/** Google's official four-color "G" mark. Color is fixed by brand guidelines, not themed. */
 export function GoogleIcon({ size = 18 }: BrandIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -26,7 +25,6 @@ export function GoogleIcon({ size = 18 }: BrandIconProps) {
   );
 }
 
-/** Apple's logo glyph. Fully themeable — `color` should follow the caller's icon color token. */
 export function AppleIcon({ size = 18, color = '#000000' }: BrandIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 384 512">

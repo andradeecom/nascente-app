@@ -10,8 +10,6 @@ export default function useOnboardingAccountScreen() {
     router.push('/onboarding/account/register');
   };
 
-  // "Usar sem conta" — the guest path. Capturing the choice here is what makes the
-  // guest-first bet measurable (how many people decline an account up front).
   const handleSkip = () => {
     capture('onboarding_step_completed', { step: 'account', step_index: 4 });
     capture('onboarding_account_choice', { choice: 'guest' });

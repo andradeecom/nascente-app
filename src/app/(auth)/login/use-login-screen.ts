@@ -10,14 +10,6 @@ export default function useLoginScreen() {
   const appleLoginMutation = useAppleLogin();
   const mockLogin = useMockLogin();
 
-  // This screen is reached from settings (guest sign-in), pushed on top of the
-  // (tabs) stack. Auth no longer swaps the navigator, so dismiss the pushed auth
-  // screens to return to settings (origin) where the profile card now shows the user.
-  // `dismissTo` (not `dismissAll`) because login/register both live inside the
-  // (auth) group's own nested Stack — `dismissAll`'s POP_TO_TOP targets whichever
-  // stack is currently focused, so navigating login <-> register only pops within
-  // the nested (auth) stack instead of all the way back to (tabs). `dismissTo`
-  // targets the actual route, regardless of nesting depth.
   const goToApp = () => {
     if (router.canDismiss()) {
       router.dismissTo('/(tabs)/settings');
@@ -63,8 +55,6 @@ export default function useLoginScreen() {
     appleLoginMutation.mutate(undefined, {
       onSuccess: goToApp,
       onError: (error) => {
-        // Apple surfaces a user cancel as code ERR_REQUEST_CANCELED — swallow it
-        // (no error toast) the same way the Google flow ignores its cancel case.
         if (error instanceof Error && 'code' in error && error.code === 'ERR_REQUEST_CANCELED') {
           return;
         }

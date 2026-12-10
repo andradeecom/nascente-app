@@ -8,7 +8,6 @@ import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
 
 const ThemedCheck = withUnistyles(Check, (theme) => ({ color: theme.colors.semantic.accent }));
 
-/** A billing offer rendered as a selectable row. */
 export type PaywallOffer = {
   cycle: ProBillingCycle;
   label: string;
@@ -27,15 +26,12 @@ type PaywallProps = {
   onSelectCycle: (cycle: ProBillingCycle) => void;
   featuresTitle: string;
   features: string[];
-  /** Bottom CTA label (already includes the selected price). */
   ctaLabel: string;
-  /** Disable the CTA + restore while a purchase/restore is in flight. */
   subscribing?: boolean;
   finePrint: string;
   restoreLabel: string;
   termsLabel: string;
   privacyLabel: string;
-  /** Accessible label for the close (X) button. */
   closeLabel: string;
   onSubscribe: () => void;
   onRestore: () => void;
@@ -44,12 +40,6 @@ type PaywallProps = {
   onClose: () => void;
 };
 
-/**
- * Pro paywall screen UI (presentation only — no billing). A green hero header
- * (overline + title + subtitle + close), the billing-cycle picker, the full
- * feature list, and a pinned bottom CTA with fine print + restore/legal footer.
- * Wired by `src/app/paywall/` to the RevenueCat purchase flow.
- */
 export function Paywall({
   overline,
   title,
@@ -75,7 +65,6 @@ export function Paywall({
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* ── Hero ──────────────────────────────────────────────────────── */}
         <View style={styles.hero}>
           <View style={styles.heroTopRow}>
             <View style={styles.brandRow}>
@@ -103,7 +92,6 @@ export function Paywall({
           </Text>
         </View>
 
-        {/* ── Billing cycle picker ──────────────────────────────────────── */}
         <View style={styles.body}>
           <View style={styles.offers}>
             {offers.map((offer) => (
@@ -120,7 +108,6 @@ export function Paywall({
             ))}
           </View>
 
-          {/* ── Feature list ────────────────────────────────────────────── */}
           <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.featuresTitle}>
             {featuresTitle}
           </Text>
@@ -139,7 +126,6 @@ export function Paywall({
         </View>
       </ScrollView>
 
-      {/* ── Pinned CTA footer ───────────────────────────────────────────── */}
       <View style={styles.footer}>
         <Button
           variant={BUTTON_VARIANTS.Primary}
@@ -188,7 +174,6 @@ const styles = StyleSheet.create((theme) => ({
   scroll: {
     paddingBottom: theme.spacing[6],
   },
-  // ── Hero ──────────────────────────────────────────────────────────────
   hero: {
     backgroundColor: theme.colors.semantic.accent,
     paddingTop: theme.spacing[8],
@@ -206,8 +191,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     gap: theme.spacing[2],
   },
-  // Hero sits on the accent fill in every theme, so its text/icons are a fixed
-  // light tone rather than a theme token (which could be dark on a dark accent).
   heroText: {
     color: '#FFFFFF',
   },
@@ -229,7 +212,6 @@ const styles = StyleSheet.create((theme) => ({
   heroSubtitle: {
     color: 'rgba(255,255,255,0.85)',
   },
-  // ── Body ──────────────────────────────────────────────────────────────
   body: {
     paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[6],
@@ -261,7 +243,6 @@ const styles = StyleSheet.create((theme) => ({
   featureText: {
     flex: 1,
   },
-  // ── Footer ────────────────────────────────────────────────────────────
   footer: {
     paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[4],

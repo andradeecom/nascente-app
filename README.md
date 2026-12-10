@@ -16,7 +16,7 @@ Public-domain and freely licensed translations ship bundled in SQLite for zero-n
 
 ## Getting started
 
-Requires Node `>= 24.17.0` (pinned in `.nvmrc`) and pnpm `11.18.0` (pinned via `packageManager` in `package.json`).
+Requires the Node version pinned in `.nvmrc` and the pnpm version pinned via `packageManager` in `package.json`.
 
 ```bash
 pnpm install

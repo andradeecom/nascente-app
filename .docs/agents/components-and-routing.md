@@ -1,41 +1,75 @@
 # Components, routing & navigation
 
-Detailed agent notes split out of `nascente-app/CLAUDE.md`. Read when working in this area. Paths are relative to `nascente-app/`. Cross-references like "see the X section" point to sibling files in this folder (`.docs/agents/`). A bare `.docs/<file>` usually means the repo-root product docs (`../.docs/`). The exceptions are `ota-updates.md` and `release-runbook.md`, which live in `nascente-app/.docs/`.
-
-## Path aliases
-
-`@/*` maps to `src/*`, `@/assets/*` maps to `assets/*` (see `tsconfig.json`). Always import via `@/...`, never relative paths across top-level folders.
+Agent notes for `nascente-app/`. Read before changing components, routes or screens.
 
 ## Component layers (atomic design)
 
-`src/components/` is split into `atoms/`, `molecules/`, `organisms/`, each with a barrel `index.ts` that re-exports named exports. When adding a component, add it to the matching folder's `index.ts`.
+`src/components/{atoms,molecules,organisms}/`. Each folder has an `index.ts` barrel with named re-exports. Add new components there.
 
-- **atoms**: primitive UI (`Text`, `Button`, `Input`, `Divider`, `Avatar`, `SafeAreaView`) — own their style variants (e.g. `Button` has `variant`/`size` props mapped to `StyleSheet.create` lookups). `SafeAreaView` is a thin `withUnistyles(...)` wrapper over `react-native-safe-area-context`'s so themed backgrounds stay theme-reactive — see the Styling section. **Prefer `Button` (`variant={BUTTON_VARIANTS.Ghost}`, `icon`/`iconPosition`) over raw `Pressable`/`TouchableOpacity` for tappable actions with an icon+label** — beyond consistency, this avoids the nested-pressable gesture bug where wrapping a whole `PressableCard`/`PressableScale` around inner `Pressable`s causes the outer gesture to swallow inner taps (the inner action never fires). When an action row has 2+ items, build them as an object array (`{ key, onPress, label, icon }[]`) and `.map()` to `Button`s rather than hand-writing each one (see `VerseActionSheet`, `VerseOfTheDayCard`).
-- **molecules**: small compositions of atoms (e.g. `InputField`, `SocialButton`, `SettingsRow`, `OnboardingStepHeader`, `BackButton`, `AppModal`). `BackButton` is a floating top-left chevron that renders `null` when `router.canGoBack()` is false — used on the auth screens (which center their own content and don't use the titled `ScreenHeader`). `AppModal` is the **reusable dismissable dialog shell** — a centered card over a dimmed backdrop (RN `Modal`, fade), dismissable via backdrop tap + an optional close (X); takes arbitrary `children` with `showClose`/`dismissOnBackdrop` toggles. Use it for any centered dialog (confirm/info/upsell); for the slide-up sheet style use a gorhom bottom sheet instead (see `VerseActionSheet`). **`AppModal` wraps its content in its own `GestureHandlerRootView`** — mandatory because RN `Modal` renders in a separate native view hierarchy the app-root `GestureHandlerRootView` (in `_layout.tsx`) can't reach, so gesture-handler-based pressables inside it get **no touches** without one. Since `Button` is `pressto`'s `PressableScale` (gesture-handler-based), any `Button` inside a `Modal` is dead without this — the symptom is a `Button` (e.g. NoteEditorModal's Save) doing nothing while plain RN `Pressable`s in the same modal (backdrop/close-X) still work. Don't put a `Button` (or any GH pressable) inside a bare RN `Modal`; route it through `AppModal`. `AppModal` also wraps its card in `react-native-keyboard-controller`'s `KeyboardAvoidingView` so a modal with a focused field (e.g. `NoteEditorModal`) lifts above the keyboard. `KeyboardAwareScreen` is the **reusable keyboard-aware scroll body** (wraps rn-keyboard-controller's `KeyboardAwareScrollView` with the app's shared defaults: `keyboardShouldPersistTaps="handled"`, `keyboardDismissMode="interactive"`, `bottomOffset`, `flex`). Use it instead of hand-rolling `KeyboardAvoidingView` + `ScrollView` + `Platform` branching for any scrollable screen with inputs — pass `contentContainerStyle` for the screen's own centering/padding. All auth screens (root + onboarding copies) and the AI-plan generator use it; the six auth screens were migrated off their duplicated `KeyboardAvoidingView` blocks. **Requires the root `KeyboardProvider`** (mounted in `src/app/_layout.tsx`, just inside `GestureHandlerRootView`). `react-native-keyboard-controller` is a **native module** — needs `pod install` + a native rebuild (not Expo Go), like RevenueCat/Google-Signin. `SegmentedControl` is a generic segmented control (`segments`/`value`/`onChange`, generic over the key type) — used to filter the Study tab and toggle the `AiExplainSheet` mode. It is now backed by **Expo UI**'s community drop-in (`@expo/ui/community/segmented-control`: native SwiftUI segmented `Picker` on iOS / Jetpack Compose on Android), keeping the same generic API; it no longer uses Reanimated. See "Expo UI" below. `Slider` (atom) is likewise backed by Expo UI's universal `Slider` (`@expo/ui`) — same step-index API (`steps`/`value`/`onChange`). `Switch` (atom, `src/components/atoms/Switch.tsx`) is a native toggle backed by Expo UI's **universal `Switch`** (`@expo/ui`, SwiftUI `Toggle` on iOS / Material `Switch` on Android); unlike the `community/*` drop-ins used by `Slider`/`SegmentedControl` it does **not** self-wrap in a `<Host>`, so the atom wraps it (once, at the boundary) with `matchContents` + theme-driven `colorScheme`/`seedColor` (the accent tint) — used for the profile screen's view/edit mode switch in the header. See "Expo UI" below.
-- **organisms**: screen-level sections composed from atoms/molecules (e.g. `LoginCard`, `RegisterCard`, `ScreenHeader`, `ActivePlanCard`, `SuggestedPlanCard`, `SignInPromptCard`, `VerseActionSheet`, `UpsellModal`, `NoteEditorModal`). The three auth cards (`LoginCard`, `RegisterCard`, `ForgotPasswordCard`) render their outer surface as the `Card` molecule (`src/components/molecules/Card.tsx`) rather than a bare `View` — same reuse-first rule as everywhere else in the design system: prefer the shared `Card`/`PressableCard` surface over a new one-off styled `View` unless a card truly needs bespoke chrome. `Card`'s own default padding/radius (`spacing[5]`/`radius['2xl']`) is overridden via the `style` prop to match these cards' larger `spacing[6]`/`radius.xl` spec (auth cards are visually denser than the default card, and drop `Card`'s default `shadows.lg` in favor of the override style already carrying it, so no double-shadow). Only `Card`'s root is used — not `.Header`/`.Body`/`.Footer` — since these cards have a single flat vertical `gap` layout with a text header block + form + divider + socials, not the header/body/footer split. `RegisterCard` additionally renders a terms-of-service/privacy-policy footer row (tappable `Text`s → `Linking.openURL`, same `EXPO_PUBLIC_TERMS_URL`/`EXPO_PUBLIC_PRIVACY_URL` env-var pattern as the paywall's legal footer in `Paywall.tsx`) since account creation is the point that implies agreeing to those terms; `LoginCard`/`ForgotPasswordCard` don't need one. (The older `LoginFooter` organism with static, non-tappable `login.privacyPolicy`/`termsOfService` text is unrelated template leftover, not wired to any URL — don't confuse it with this pattern.) `SignInPromptCard` is the reusable account-gate card (whole card is the CTA) — legacy under the Pro-gated model; `ProLockCard` is its Pro-tier sibling (same shape, accent icon badge + title + description + a `pro`-variant CTA button) used on the Study tab, Plans tab, and Home plans-slot to gate Pro-only surfaces (taps → `/paywall`). `VerseActionSheet` is the **multi-action verse sheet** opened from a verse tap in the Reader — a real native gesture sheet via `@gorhom/bottom-sheet` (driven by a `visible` prop → `expand()`/`close()` on a ref; requires the `GestureHandlerRootView` mounted at the app root in `src/app/_layout.tsx`). It hosts all per-verse study actions: highlight color picker, bookmark toggle, and a note action. See Reader + Study tools. **All `@gorhom/bottom-sheet` organisms** (`VerseActionSheet`, `AiExplainSheet`, `ChapterSummarySheet`, `AiDevotionalSheet`) additionally force-close via `useFocusEffect(() => () => sheetRef.current?.close())` from `expo-router` — the sheet is screen-local UI and must not stay mounted-open when the user navigates to another tab/screen. Apply this to any new bottom sheet. See also the Styling section's `@gorhom/bottom-sheet` reactivity note for the theme-color pitfall these same components hit. `UpsellModal` is the **reusable Pro-upsell dialog** (composes `AppModal`: accent icon badge + title + description + `pro`-variant CTA) shown at tier-gated moments — currently the active-plan cap on the Plans tab/detail (see Reading plans). `NoteEditorModal` is the **verse-note editor** (composes `AppModal`: multiline field + save/delete), opened from the sheet's note action (see Study tools).
+- **atoms:** primitives such as `Text`, `Button`, `Input`, `Divider`, `Avatar`, `ProBadge`, `SafeAreaView`, `Slider`, `Switch`, `BrandIcons` and `TabIcons`.
+  - Atoms own their style variants, e.g. `Button` takes `variant` (`BUTTON_VARIANTS`: Primary, Ghost, Destructive, Pro, …) and `size`.
+  - `TabIcons` is exported but not used by the tab bar, which uses native SF/Material symbols.
+  - `Picker.tsx` only exports the `PickerOption` type.
+- **molecules:** small compositions such as `Card`/`PressableCard`, `InputField`, `SocialButton`, `SettingsGroup`, `SettingsRow`, `OnboardingStepHeader`, `BackButton`, `AppModal`, `KeyboardAwareScreen`, `SegmentedControl`, `ChapterNavBar`, `ThemePreviewCard`, `LanguageOption`, `TranslationOption` and `PlanOption`.
+- **organisms:** screen sections such as the auth cards, `ScreenHeader`, plan cards, `ProLockCard`, `VerseActionSheet`, the AI sheets, `UpsellModal`, `NoteEditorModal`, `PlanDayCompleteModal`, `ChangePasswordModal`, `Paywall`, `StudyCard` and `StudyEmptyState`.
+- **Screens** (`src/app/**`) hold the logic (handlers, mutations) and leave presentation to organisms.
 
-Screens (`src/app/**`) compose organisms/atoms directly; they hold screen logic (handlers, mutations) and delegate presentation to organisms.
+### Reuse rules
+
+- **Tappable icon+label actions use `Button`**, not raw `Pressable`/`TouchableOpacity`. For example, use `variant={BUTTON_VARIANTS.Ghost}` with `icon`/`iconPosition`.
+  - Wrapping a `PressableCard`/`PressableScale` around inner pressables makes the outer gesture swallow inner taps.
+  - For two or more actions, build an array (`{ key, onPress, label, icon }[]`) and `.map()` it to `Button`s (see `VerseActionSheet`, `VerseOfTheDayCard`).
+- **Use the `Card`/`PressableCard` molecules** for surfaces instead of one-off styled `View`s. The auth cards use `Card` and override its padding, radius and shadow via `style`.
+- **`AppModal`** (molecule) is the shell for every centered dialog: a dimmed backdrop, an optional close X, and the `showClose`/`dismissOnBackdrop` props.
+  - It wraps its content in its own `GestureHandlerRootView`. An RN `Modal` renders outside the root gesture-handler view, so gesture-handler pressables inside it, including every `Button` (pressto `PressableScale`), get no touches. **Never put a `Button` inside a bare RN `Modal`.**
+  - It also wraps the card in keyboard-controller's `KeyboardAvoidingView`.
+  - `UpsellModal`, `NoteEditorModal`, `PlanDayCompleteModal`, `ChangePasswordModal` and the confirm dialogs are all built on it.
+- **Slide-up sheets use `@gorhom/bottom-sheet`** (see `VerseActionSheet`, `AiExplainSheet`, `ChapterSummarySheet`, `AiDevotionalSheet`, `AiPrayerSheet`).
+  - They open and close from a `visible` prop that calls `expand()`/`close()` on a ref.
+  - Every sheet must force-close on blur with `useFocusEffect(() => () => sheetRef.current?.close())`.
+  - They need the root `GestureHandlerRootView` in `src/app/_layout.tsx`.
+- **`KeyboardAwareScreen`** (molecule) wraps keyboard-controller's `KeyboardAwareScrollView` with `keyboardShouldPersistTaps="handled"`, `keyboardDismissMode="interactive"` and `bottomOffset={24}`.
+  - Use it for any scrollable screen with inputs. It needs the root `KeyboardProvider`.
+- **`BackButton`** is a floating chevron that renders `null` when `router.canGoBack()` is false. The auth screens use it.
+- **`ScreenHeader`** (back chevron, centered title, optional `right` slot) is the header for every in-app screen. Stacks set `headerShown: false`, because the native nav header isn't a Unistyles surface.
+- **Pro gating:**
+  - `ProLockCard` is the Pro-lock card. Drive its CTA from `useProGate().openPro(source)` and pass `requiresAccount` to its `hint`.
+  - `SignInPromptCard` is legacy.
+  - `ProCtaCard` is kept but not rendered.
+- `LoginFooter` renders static, non-tappable privacy/terms/support captions on the login screen. Only `RegisterCard` (and the paywall) link to the terms and privacy URLs (`EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`).
+- `Button` does not forward refs. Attach measurement refs (tour targets) to a wrapping `View`.
+
+## Root layout & navigation
+
+- **`src/app/_layout.tsx`:**
+  - Sets the initial i18n locale from `getLocales()`.
+  - Calls `configureRevenueCat()` and `configurePostHog()` at module scope.
+  - Holds the native splash.
+  - Nests the providers: `GestureHandlerRootView` → `SafeAreaProvider` → `KeyboardProvider` → pressto `PressablesConfig` → `QueryClientProvider` → `PostHogProvider` (`autocapture={false}`) → `PostHogErrorBoundary` → `TourGuideProvider` → `RootNavigator` + toast + `TourGuideOverlay`.
+  - The toast lives in its own `ToastWithInsets` component, so async safe-area updates don't re-render the root during mount.
+- **`src/navigator/root-navigator.tsx`:**
+  - Runs `useHydrate()` (auth, theme and onboarding stores), `useSync()`, `useAnalytics()` and `useOtaUpdate(splashDone)`.
+  - Renders `null` until hydration finishes, then the animated `SplashScreen`, then a single `Stack`.
+  - **There is one `Stack` with two `Stack.Protected` groups.** One is gated on `shouldShowOnboarding` (`FORCE_ONBOARDING || !hasCompleted`) and shows `onboarding`. The other shows `(tabs)`, `(auth)` and `paywall` (a modal). Swapping whole Stack trees confused Expo Router's persisted state.
+  - Auth never swaps the navigator, so guests reach `(tabs)` and screens navigate explicitly after sign-in.
+  - Wraps everything in `ThemeProvider` (dark → `DarkTheme`, else `DefaultTheme`) so native screen backgrounds follow the app theme.
+- **Tabs** (`src/app/(tabs)/_layout.tsx`): `NativeTabs`, in the order home (`index.tsx`), reader, plans, study, settings. See `styling.md` → Native tabs.
 
 ## Route folders with co-located logic
 
-When a screen's handlers/mutations grow beyond trivial, convert the route file into a folder so the logic can be extracted to a hook without leaving `src/app/`: `src/app/login.tsx` → `src/app/login/index.tsx` (the route, UI-only) + `src/app/login/use-login-screen.ts` (the extracted hook). Expo Router resolves `login/index.tsx` to the same `/login` route, so nothing else (e.g. `Stack.Screen name="login"` guards in `_layout.tsx`) needs to change. Use this pattern instead of growing `src/hooks/` with screen-specific hooks that aren't reused elsewhere — only promote a hook to `src/hooks/` if more than one screen needs it.
+- Once a screen has real logic, turn `foo.tsx` into `foo/index.tsx` (UI only) plus `foo/use-foo-screen.ts` (the hook). Both use default exports.
+- Move a hook to `src/hooks/` only when more than one screen uses it.
+- **`(tabs)` registers every file directly inside it as a tab.** For that reason:
+  - Home's logic lives in `src/hooks/use-home-screen.ts`.
+  - `reader/`, `plans/`, `study/` and `settings/` each have a nested `Stack` `_layout.tsx`, so their hooks and sub-routes (`plans/[planId]/`, `plans/create/`, `settings/profile/`, `settings/credits.tsx`, `settings/text-size.tsx`) are safe.
+  - The `(auth)` and `onboarding` folders sit under a Stack and are unaffected.
 
-Both the route file and its co-located hook use **default export** in this pattern — the hook is exempted from the named-export convention below because it's screen-private, not a shared module imported by name from elsewhere.
+## Onboarding
 
-**Caveat under `(tabs)`:** the `(tabs)` Tabs navigator auto-registers _every_ file directly in its folder as a screen, so a co-located hook placed directly under it would render as a phantom tab. Two ways to suppress it: (1) for a single file, register it with `href: null` in `(tabs)/_layout.tsx` — lightest; (2) give the tab a nested `_layout.tsx` with a `Stack`, which scopes route scanning away from the Tabs navigator so co-located `use-*-screen.ts` files (and sub-routes like `plans/[planId]/`) never become tabs. **Current layout:** the Home tab is the only bare file (`(tabs)/index.tsx`); its logic lives in `src/hooks/use-home-screen.ts` (outside `(tabs)/`) to avoid the phantom. `reader/`, `plans/`, and `settings/` each have a nested `Stack` `_layout.tsx`, so their co-located hooks and sub-routes are safe. Folders nested under a `Stack` (the `(auth)` group's `login/`, `register/`, `forgot-password/`, `reset-password/`, `confirm-email/`, and the `onboarding/*` folders) don't hit this at all.
+Route `src/app/onboarding/` is mounted only while onboarding isn't complete (`useOnboardingStore.hasCompleted`). Each step is a route folder with its own hook, and most steps use `OnboardingStepHeader` (progress dots + back).
 
-## Navigation headers
+`index.tsx` language (1) → `translation/` (2) → `preferences/` (3) → `account/` (4) → [`account/register` | `account/login` | `account/forgot-password`] → `welcome/` → app
 
-The app does **not** use React Navigation's built-in headers — stacks set `headerShown: false` (e.g. `src/app/(tabs)/settings/_layout.tsx`) and screens render the custom `ScreenHeader` organism (`src/components/organisms/ScreenHeader.tsx`: themed back chevron + centered title, top safe-area, and an optional `right` slot for a top-right action — e.g. the profile screen's mode-toggle `Switch` — which falls back to a spacer that keeps the title centered) instead. This keeps headers fully theme-reactive (the native nav header isn't a Unistyles surface) and consistent with the design system. Build new in-screen headers with `ScreenHeader`, not navigator `options.title`/`headerShown`.
-
-## Onboarding flow
-
-First-run flow under `src/app/onboarding/` (gated by the `shouldShowOnboarding` guard; `hasCompleted` lives in `useOnboardingStore`, `src/stores/onboarding.ts`). Each step is a route-folder with a co-located `use-*-screen.ts` hook, and most steps use `OnboardingStepHeader` (progress dots + back). Sequence:
-
-`language (1) → translation (2) → preferences (3) → account (4) → [register | login | forgot-password] → welcome → app`
-
-- **account** (`onboarding/account/`) — "Sincronize seus dados": **Criar conta** → pushes the onboarding `register`; **Usar sem conta** → pushes `welcome` (guest). Caption notes an account can be created later in settings.
-- **account/register, account/login, account/forgot-password** — reuse the same `RegisterCard` / `LoginCard` / `ForgotPasswordCard` organisms as the root auth screens, but their hooks redirect to `/onboarding/welcome` on success (existing-account users can cross-link register ⇄ login, and login → forgot-password, all within the onboarding stack since the root `/login` etc. aren't mounted during onboarding).
-- **welcome** (`onboarding/welcome/`) — final celebratory screen (animated "sun" sunburst via `react-native-reanimated` + `react-native-svg`, twinkling stars, pulsing button glow). **Começar a ler** → `complete()` + `router.replace('/(tabs)')`; **Explorar planos de leitura** → `complete()` + `/(tabs)/plans`.
-
-`complete()` is called only at the welcome CTA, so the onboarding stack stays mounted through account/register/welcome without a premature guard switch.
+- **account:** "Criar conta" pushes the onboarding register screen. "Usar sem conta" pushes `welcome` as a guest.
+- **account/{register,login,forgot-password}:** reuse the root auth cards, but their hooks redirect to `/onboarding/welcome` (see `auth.md` → two parallel copies).
+- **welcome:** an animated sunburst (`AnimatedSun`, `ShineButton`). Its single CTA calls `complete()` and then `router.replace('/(tabs)')`. `complete()` runs only here, so the onboarding stack stays mounted until the end.

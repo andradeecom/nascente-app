@@ -290,7 +290,7 @@ Consequence: any change to native inputs (dependencies with native code, `app.js
 
 **Verified 2026-10-18 with the first OTA deploy.** The binary's fingerprint is computed on **macOS**: locally and on the `macos-26` runner in `release-ios.yml`. `ota-ios.yml` builds and deploys on **Linux** (`ubuntu-latest`). On the first deploy, the Linux runner computed the same iOS fingerprint as the v1.1.0 binary (`7c71857c…`): the `doctor` preflight passed, and the update was delivered to the TestFlight device. **The OTA deploy therefore stays on Linux.**
 
-The safety net stays in place: the `doctor` preflight compares the fingerprint computed on the runner with the committed `fingerprint.json` (computed on macOS). If a future dependency or toolchain change makes autolinking output differ between OSes, the deploy fails before anything is uploaded, instead of shipping a bundle no device can receive. If that ever happens on a source without native changes, move the `ota-ios.yml` deploy job to `macos-26`.
+The safety net stays in place: the `doctor` preflight compares the fingerprint computed on the runner with the committed `fingerprint.json` (computed on macOS). If a future dependency or toolchain change makes autolinking output differ between OSes, the deploy fails before anything is uploaded, instead of shipping a bundle no device can receive. If that ever happens on a source without native changes, move the `ota-ios.yml` deploy job to a macOS runner (`xcode-27`).
 
 ## Bundle signing
 

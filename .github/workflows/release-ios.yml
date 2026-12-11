@@ -48,11 +48,11 @@ jobs:
 
   release:
     needs: verify
-    # macOS is required for Xcode. Expo SDK 57 requires Xcode 26.4+ (macos-15
-    # only ships Xcode 16.x, which fails compiling expo-modules-jsi). The image
-    # and the Xcode version below are both pinned so a runner update does not
-    # silently change the build; revisit deliberately on SDK upgrades.
-    runs-on: macos-26
+    # macOS is required for Xcode. Apple requires the iOS 27 SDK (Xcode 27+) for
+    # App Store Connect uploads from April 2027 (ITMS-90725), so this uses the
+    # `xcode-27` runner image. The Xcode major below is selected explicitly so a
+    # runner update does not silently change the build; revisit deliberately.
+    runs-on: xcode-27
     timeout-minutes: 60
     # Secrets (App Store Connect key, EXPO_PUBLIC_*, OTA signing) live in the
     # protected `production` environment.
@@ -67,7 +67,11 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i 'iphoneos'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6

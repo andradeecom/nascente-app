@@ -28,8 +28,17 @@ describe('Bible translation registry', () => {
     });
   });
 
-  it('keeps RV1909 as the Spanish default', () => {
-    expect(defaultTranslationForLocale('es')).toBe('RV1909');
+  it('uses NTBT as the Spanish default', () => {
+    expect(defaultTranslationForLocale('es')).toBe('NTBT');
+  });
+
+  it('defaults pt and en to BibliaLivre and WEB', () => {
+    expect(defaultTranslationForLocale('pt-BR')).toBe('BibliaLivre');
+    expect(defaultTranslationForLocale('en')).toBe('WEB');
+  });
+
+  it('currently offers every translation for free', () => {
+    expect(Object.values(TRANSLATIONS).every((translation) => translation.tier === 'free')).toBe(true);
   });
 
   it('carries the required BibliaTodo attribution', () => {

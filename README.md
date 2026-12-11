@@ -52,7 +52,7 @@ supabase/
 
 iOS ships through GitHub Actions: Fastlane builds for TestFlight/App Store, and [Hot Updater](https://hot-updater.dev) on dedicated Cloudflare infrastructure handles signed over-the-air JS updates. Android is deferred.
 
-- **[Release runbook](.docs/release-runbook.md)**: step-by-step guides for deploying an OTA update, shipping a TestFlight build, submitting to the App Store, and rolling back.
+- **Release runbook**: kept private by the maintainers. Contact us if you need access.
 - **[OTA updates: architecture & decisions](.docs/ota-updates.md)**: why Hot Updater + Cloudflare, the fingerprint/signing model, rollout policy, quotas, and the current implementation.
 
 | Workflow                            | Does                                                               |

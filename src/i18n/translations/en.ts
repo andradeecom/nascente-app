@@ -143,7 +143,7 @@ const en = {
     explore: 'Explore',
     noActivePlans: 'No active plans',
     proTitle: 'Discover Nascente Pro',
-    proDescription: 'More translations, AI study tools, and priority sync.',
+    proDescription: 'AI study tools, highlights, notes, reading plans, and sync.',
   },
   profile: {
     proBadge: 'PRO',
@@ -359,7 +359,7 @@ const en = {
     },
     translation: {
       title: 'Choose your translation',
-      subtitle: 'Start with a free translation. More translations on Pro.',
+      subtitle: 'Pick the translation you want to start with. All are free, and you can switch anytime.',
       continueButton: 'Continue',
       availableOffline: 'Available',
       proBadge: 'Pro',
@@ -430,7 +430,6 @@ const en = {
       highlights: 'Unlimited highlights — all colors and custom labels',
       notes: 'Unlimited notes',
       plans: 'Up to 50 active plans + custom plan builder',
-      translations: 'More Bible translations — all offline and ready to read',
       ai: 'AI study tools — explain passages, chapter summaries, devotionals, generated plans',
       sync: 'Priority sync across devices',
     },

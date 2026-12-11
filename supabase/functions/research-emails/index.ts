@@ -46,12 +46,19 @@ function adminClient() {
 }
 
 const SITE_URL = 'https://nascente.app';
-const CORS = {
-  'Access-Control-Allow-Origin': SITE_URL,
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+const ALLOWED_ORIGINS = [SITE_URL, 'https://www.nascente.app'];
+
+function corsHeaders(req) {
+  const origin = req.headers.get('origin');
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : SITE_URL,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
 
 async function handleUnsubscribe(req, url) {
+  const CORS = corsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method === 'GET') return Response.redirect(`${SITE_URL}/pt/unsubscribe${url.search}`, 302);
 

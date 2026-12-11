@@ -3,7 +3,7 @@
 Status: **Implemented, iOS — infrastructure live, v1.1.0 (build 2) on TestFlight, first signed OTA delivered to the QA device. Pending: rollback/incident drills and App Store release of v1.1.0.**  
 Last reviewed: **2026-10-18**  
 Linear project: [Integrate OTA Updates](https://linear.app/nascente/project/integrate-ota-updates-9e81f4ad8603/overview)  
-Operational how-to (deploy an OTA, TestFlight release, App Store submission, rollback): [`release-runbook.md`](./release-runbook.md)
+Operational how-to (deploy an OTA, TestFlight release, App Store submission, rollback): `release-runbook.md` (local only, not in the repo)
 
 This document records the decisions and architecture. For step-by-step procedures, use the runbook.
 

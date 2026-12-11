@@ -12,7 +12,7 @@
  * We deliberately have NO component/screen project: this app's UI is Unistyles 3
  * + Reanimated 4 + native `@expo/ui` views, which is a mocking swamp with poor
  * signal. Screen-level flows are covered by Maestro against the real native
- * stack instead. See `.docs/` and CLAUDE.md.
+ * stack instead. See `.docs/` and AGENTS.md.
  */
 
 /**

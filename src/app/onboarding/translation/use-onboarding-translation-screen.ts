@@ -34,14 +34,9 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
           description: 'Tradução livre e de leitura acessível',
           size: '5 MB',
         },
-      ],
-    },
-    {
-      sectionKey: 'pro',
-      items: [
         {
           key: 'almeida1911',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'Almeida',
           title: 'Almeida 1911',
           description: 'Tradução clássica em domínio público',
@@ -49,7 +44,7 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
         },
         {
           key: 'onbv',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'ONBV',
           title: 'Nova Bíblia Viva',
           description: 'Linguagem moderna e acessível',
@@ -63,6 +58,14 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
       sectionKey: 'free',
       items: [
         {
+          key: 'ntbt',
+          tier: TRANSLATION_TIER.Available,
+          translationId: 'NTBT',
+          title: 'Nueva Traducción BibliaTodo',
+          description: 'Traducción contemporánea en español claro',
+          size: '5 MB',
+        },
+        {
           key: 'rv1909',
           tier: TRANSLATION_TIER.Available,
           translationId: 'RV1909',
@@ -71,21 +74,8 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
           size: '5 MB',
         },
         {
-          key: 'ntbt',
-          tier: TRANSLATION_TIER.Available,
-          translationId: 'NTBT',
-          title: 'Nueva Traducción BibliaTodo',
-          description: 'Traducción contemporánea en español claro',
-          size: '5 MB',
-        },
-      ],
-    },
-    {
-      sectionKey: 'pro',
-      items: [
-        {
           key: 'onbves',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'ONBVes',
           title: 'Nueva Biblia Viva',
           description: 'Lenguaje moderno y accesible',
@@ -93,7 +83,7 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
         },
         {
           key: 'sse',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'SSE',
           title: 'Sagradas Escrituras 1569',
           description: 'Traducción histórica de dominio público',
@@ -114,14 +104,9 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
           description: 'Modern public-domain English',
           size: '5 MB',
         },
-      ],
-    },
-    {
-      sectionKey: 'pro',
-      items: [
         {
           key: 'kjv',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'KJV',
           title: 'King James Version',
           description: 'Classic public-domain translation',
@@ -129,7 +114,7 @@ const CATALOG: Record<Locales, OnboardingTranslationSection[]> = {
         },
         {
           key: 'asv',
-          tier: TRANSLATION_TIER.Pro,
+          tier: TRANSLATION_TIER.Available,
           translationId: 'ASV',
           title: 'American Standard Version',
           description: 'Precise public-domain classic',

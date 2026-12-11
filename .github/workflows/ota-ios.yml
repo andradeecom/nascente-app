@@ -1,7 +1,7 @@
 name: OTA iOS
 
 # Signed OTA delivery via Hot Updater → Cloudflare Worker/D1/R2
-# (see .docs/ota-updates.md, step-by-step in .docs/release-runbook.md).
+# (see .docs/ota-updates.md; the step-by-step runbook is private).
 # iOS only — Android is deferred.
 #
 # Manual trigger only: an OTA rewrites what installed apps run, so publishing

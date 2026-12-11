@@ -144,7 +144,7 @@ const es = {
     explore: 'Explorar',
     noActivePlans: 'Ningún plan activo',
     proTitle: 'Conoce Nascente Pro',
-    proDescription: 'Más traducciones, estudio con IA y sincronización prioritaria.',
+    proDescription: 'Estudio con IA, resaltados, notas, planes de lectura y sincronización.',
   },
   profile: {
     proBadge: 'PRO',
@@ -360,7 +360,7 @@ const es = {
     },
     translation: {
       title: 'Elige tu traducción',
-      subtitle: 'Empieza con una traducción gratuita. Más traducciones en Pro.',
+      subtitle: 'Elige la traducción con la que quieres empezar. Todas son gratuitas y puedes cambiar cuando quieras.',
       continueButton: 'Continuar',
       availableOffline: 'Disponible',
       proBadge: 'Pro',
@@ -431,7 +431,6 @@ const es = {
       highlights: 'Destacados ilimitados — todos los colores y etiquetas personalizadas',
       notes: 'Notas ilimitadas',
       plans: 'Hasta 50 planes activos + creador de planes personalizado',
-      translations: 'Más traducciones de la Biblia — todas offline y listas para usar',
       ai: 'Herramientas de estudio con IA — explicaciones de pasajes, resúmenes de capítulos, devocionales, planes generados',
       sync: 'Sincronización prioritaria entre dispositivos',
     },

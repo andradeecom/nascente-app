@@ -66,7 +66,6 @@ export default function usePaywallScreen() {
     () => [
       translate('paywall.features.ai'),
       translate('paywall.features.plans'),
-      translate('paywall.features.translations'),
       translate('paywall.features.sync'),
       translate('paywall.features.highlights'),
       translate('paywall.features.notes'),

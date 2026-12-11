@@ -76,3 +76,7 @@ keys/private-key.pem
 # hot-updater
 .hot-updater/output
 .hot-updater/log
+
+# Agent topic docs: local only (contain product/monetization details; repo is public)
+.docs/agents/
+.docs/release-runbook.md

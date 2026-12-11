@@ -81,7 +81,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'Almeida',
     label: 'Almeida 1911',
     lang: 'pt',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'Almeida.db',
     booksTable: 'Almeida_books',
     versesTable: 'Almeida_verses',
@@ -90,7 +90,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'ONBV',
     label: 'Open Nova Bíblia Viva (Biblica)',
     lang: 'pt',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'ONBV.db',
     booksTable: 'ONBV_books',
     versesTable: 'ONBV_verses',
@@ -99,7 +99,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'ONBVes',
     label: 'Open Nueva Biblia Viva (Biblica)',
     lang: 'es',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'ONBVes.db',
     booksTable: 'ONBVes_books',
     versesTable: 'ONBVes_verses',
@@ -108,7 +108,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'KJV',
     label: 'KJV',
     lang: 'en',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'KJV.db',
     booksTable: 'KJV_books',
     versesTable: 'KJV_verses',
@@ -117,7 +117,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'SSE',
     label: 'Sagradas Escrituras 1569',
     lang: 'es',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'SSE.db',
     booksTable: 'SSE_books',
     versesTable: 'SSE_verses',
@@ -126,7 +126,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
     id: 'ASV',
     label: 'American Standard Version',
     lang: 'en',
-    tier: 'pro',
+    tier: 'free',
     dbFile: 'ASV.db',
     booksTable: 'ASV_books',
     versesTable: 'ASV_verses',
@@ -234,6 +234,6 @@ export const TRANSLATION_CREDITS: TranslationCredit[] = [
 
 export function defaultTranslationForLocale(locale: string): TranslationId {
   if (locale.startsWith('pt')) return 'BibliaLivre';
-  if (locale.startsWith('es')) return 'RV1909';
+  if (locale.startsWith('es')) return 'NTBT';
   return 'WEB';
 }

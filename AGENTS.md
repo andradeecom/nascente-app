@@ -1,8 +1,8 @@
-# CLAUDE.md — nascente-app
+# AGENTS.md — nascente-app
 
-Expo + React Native + TypeScript app for **Nascente**, an offline-first Bible app. Product context lives in `../CLAUDE.md` and `../.docs/`. Package manager: **pnpm**. Node version: `.nvmrc`.
+Expo + React Native + TypeScript app for **Nascente**, an offline-first Bible app. Product context lives in `../AGENTS.md` and `../.docs/`. Package manager: **pnpm**. Node version: `.nvmrc`.
 
-This file holds the rules that apply to every change. Detailed notes for each subsystem live in **`.docs/agents/`** (see [Topic docs](#topic-docs)). Read the relevant one before you change that area.
+This file holds the rules that apply to every change. Detailed notes for each subsystem live in **`.docs/agents/`** (see [Topic docs](#topic-docs)). Read the relevant one before you change that area. These topic docs and `../.docs/` are maintained privately and are not in the public repository; contact the maintainers if you need them.
 
 ## Commands
 
@@ -24,7 +24,7 @@ pnpm clean:project         # scripts/clean-project.sh
 
 ## Product model you must respect
 
-- **Free reading, Pro for everything else** (see `../.docs/monetization-strategy.md`). Reading and search in the free translations are free. Highlights, notes, bookmarks, reading plans, AI tools and the Pro translations are **Pro**.
+- **Free reading, Pro for everything else** (see `../.docs/monetization-strategy.md`). Reading, search and every bundled translation are free (the `tier` field on `TRANSLATIONS` stays so a translation can be Pro again). Highlights, notes, bookmarks, reading plans and AI tools are **Pro**.
 - **Guest-first.** An account is optional. A free account only adds sync of reading progress and streak; it unlocks no features.
 - **Gate features with `useIsPro()`**, which is true if RevenueCat says Pro or `profiles.tier === 'pro'`. Use `useTier()` only for the numeric `ACTIVE_PLAN_LIMIT`, because it has to match the DB trigger.
 - **Every upsell goes through `useProGate().openPro(source)`** (`src/hooks/use-profile.ts`). Never call `router.push('/paywall')` directly. `openPro` sends guests to `/register`, since Pro requires an account, and it records the `pro_gate_hit` analytics event. Wrap it at call sites (`() => openPro('x')`) so the press event isn't passed in as `source`.

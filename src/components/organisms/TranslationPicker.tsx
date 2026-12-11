@@ -5,6 +5,7 @@ import { SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/ato
 import { useTranslate } from '@/i18n';
 import { useIsPro } from '@/hooks/use-profile';
 import { hapticSelect } from '@/lib/haptics';
+import { useLocaleStore } from '@/stores/locale';
 import { FREE_TRANSLATIONS, PRO_TRANSLATIONS, type TranslationId, type TranslationMeta } from '@/types/bible';
 
 const ThemedX = withUnistyles(X, (theme) => ({ color: theme.colors.semantic.textSecondary }));
@@ -25,10 +26,12 @@ export function TranslationPicker({ visible, currentId, onSelect, onUpsell, onCl
   const translate = useTranslate();
   const isPro = useIsPro();
 
+  const locale = useLocaleStore((s) => s.locale) ?? 'pt';
+
   const sections: Section[] = [
-    { tier: 'free', data: FREE_TRANSLATIONS },
-    { tier: 'pro', data: PRO_TRANSLATIONS },
-  ];
+    { tier: 'free', data: FREE_TRANSLATIONS.filter((t) => t.lang === locale) },
+    { tier: 'pro', data: PRO_TRANSLATIONS.filter((t) => t.lang === locale) },
+  ].filter((section): section is Section => section.data.length > 0);
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>

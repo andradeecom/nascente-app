@@ -9,8 +9,6 @@ import { AppModal, SegmentedControl, type Segment } from '@/components/molecules
 import { ProLockCard, StudyCard, StudyEmptyState } from '@/components/organisms';
 import useStudyScreen, { type StudyFilter, type StudyItem } from './use-study-screen';
 
-// Per-tool icons (match the reader's VerseActionSheet: bookmark + note-pen; the
-// highlighter mirrors the color-picker highlight action).
 const EMPTY_ICON: Record<'highlights' | 'notes' | 'bookmarks', LucideIcon> = {
   highlights: Highlighter,
   notes: NotebookPen,
@@ -50,7 +48,6 @@ export default function StudyScreen() {
   }, [filter]);
 
   const segments: Segment<StudyFilter>[] = [
-    // { key: 'all', label: translate('study.filters.all') }, // IGNORE --- This filter is not currently used, but we may want to add it back in the future.
     { key: 'highlights', label: translate('study.filters.highlights') },
     { key: 'notes', label: translate('study.filters.notes') },
     { key: 'bookmarks', label: translate('study.filters.bookmarks') },
@@ -74,8 +71,6 @@ export default function StudyScreen() {
     );
   }
 
-  // The segmented control only offers highlights/notes/bookmarks, so `filter` is
-  // always one of those here (never 'all') — pick the matching tool icon/copy.
   const emptyFilter = filter === 'all' ? 'highlights' : filter;
 
   const listEmpty = isLoading ? (

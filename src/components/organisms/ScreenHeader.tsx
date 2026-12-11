@@ -8,14 +8,8 @@ const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({ color: theme.
 
 type ScreenHeaderProps = {
   title: string;
-  /** Hide the back button (e.g. for a root screen that still wants the header). */
   showBack?: boolean;
   onBack?: () => void;
-  /**
-   * Optional content pinned to the top-right of the header (e.g. a mode toggle).
-   * Sits in the slot that otherwise holds an invisible spacer mirroring the back
-   * button, so the centered title stays centered.
-   */
   right?: React.ReactNode;
 };
 
@@ -37,7 +31,6 @@ export function ScreenHeader({ title, showBack = true, onBack, right }: ScreenHe
           {title}
         </Text>
       </View>
-      {/* Right slot; falls back to a spacer mirroring the back button so the title stays centered. */}
       <View style={styles.right}>{right}</View>
     </View>
   );

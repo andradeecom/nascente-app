@@ -83,7 +83,6 @@ describe('verseIndexAtOffset', () => {
       { index: 0, y: 0, height: 100 },
       { index: 4, y: 400, height: 100 },
     ];
-    // y=250 is inside the unmeasured gap; nearest measured row wins.
     expect(verseIndexAtOffset(sparse, 250)).toBe(0);
     expect(verseIndexAtOffset(sparse, 350)).toBe(4);
   });

@@ -14,10 +14,6 @@ type StudyCardProps = {
 };
 
 export function StudyCard({ item, onPress }: StudyCardProps) {
-  // Not wrapped with withUnistyles: PressableScale (pressto) is Reanimated-based,
-  // and forcing it to re-render on every theme tick (which withUnistyles would do)
-  // trips Reanimated's strict-mode "reading value during render" warning even
-  // while off-screen. Read theme name reactively and derive plain styles instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
   const cardStyle = {
@@ -47,12 +43,6 @@ export function StudyCard({ item, onPress }: StudyCardProps) {
         </Text>
         {item.type === 'note' ? (
           <>
-            {/*
-              A note body rendered as `Text` is NOT covered by the replay config's
-              `maskAllTextInputs` (that only masks `TextInput`s), so the Study list
-              would otherwise show users' private notes in recordings. Mask it
-              explicitly — same reasoning as `NoteEditorModal`.
-            */}
             <PostHogMaskView>
               <Text variant={TEXT_VARIANTS.Callout} numberOfLines={3}>
                 {item.body}

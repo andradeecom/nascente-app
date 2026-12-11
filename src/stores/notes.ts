@@ -12,20 +12,11 @@ import {
   softDeleteAllForUser,
 } from '@/services/sync/store-helpers';
 
-/**
- * Local-first note storage, persisted on-device and keyed per user+verse so
- * multiple accounts on one device never see each other's notes (filter by the
- * current user id in selectors). Account-gated in the UI. Changes sync to
- * Supabase (`notes` table) via `src/services/sync/`: `remove` is a soft-delete
- * tombstone, writes mark the row `dirty`, and the engine reconciles via the
- * `applyPulled`/`markSynced` actions. Mirrors `src/stores/highlights.ts`.
- */
 type NoteInput = {
   userId: string;
   bookId: number;
   chapter: number;
   verse: number;
-  /** End of a ranged note (inclusive); null/absent = single-verse note. */
   verseEnd?: number | null;
   body: string;
   translationId: TranslationId;
@@ -36,12 +27,9 @@ type NotesState = {
   hasHydrated: boolean;
   setNote: (input: NoteInput) => void;
   removeNote: (userId: string, bookId: number, chapter: number, verse: number) => void;
-  /** Soft-delete every note for the user (bulk tombstone; the delete syncs). */
   clearAllNotes: (userId: string) => void;
-  /** Hard-remove every row for the user (tombstones included) — account deletion only. */
   purgeUser: (userId: string) => void;
   setHasHydrated: (value: boolean) => void;
-  // Sync engine seams (src/services/sync). Never set `dirty`.
   applyPulled: (key: string, incoming: Note) => void;
   applyPulledMany: (rows: { key: string; incoming: Note }[]) => void;
   markSynced: (key: string, pushedUpdatedAt: string, serverUpdatedAt: string) => void;
@@ -67,7 +55,7 @@ export const useNotesStore = create<NotesState>()(
             translationId,
             createdAt: existing?.createdAt ?? now,
             updatedAt: now,
-            deletedAt: null, // writing un-tombstones
+            deletedAt: null,
             dirty: true,
             syncedAt: existing?.syncedAt ?? null,
           };
@@ -79,7 +67,6 @@ export const useNotesStore = create<NotesState>()(
           const existing = state.byKey[key];
           if (!existing || existing.deletedAt) return state;
           const now = new Date().toISOString();
-          // Soft delete: keep the row as a tombstone so the delete syncs across devices.
           const next: Note = { ...existing, deletedAt: now, updatedAt: now, dirty: true };
           return { byKey: { ...state.byKey, [key]: next } };
         }),

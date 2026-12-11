@@ -21,7 +21,7 @@ jobs:
   submit:
     # deliver only talks to the App Store Connect API — no Xcode needed, but
     # fastlane's iOS actions are only supported on macOS.
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 20
     environment: production
     permissions:

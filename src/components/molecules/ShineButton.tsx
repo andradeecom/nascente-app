@@ -19,15 +19,10 @@ type ShineButtonProps = {
   onPress: () => void;
 };
 
-const SHINE_BAND = 120; // width of the moving highlight
-const SHINE_SWEEP = 1100; // time for one left-to-right pass
-const SHINE_GAP = 2600; // pause between passes so it never feels busy
+const SHINE_BAND = 120;
+const SHINE_SWEEP = 1100;
+const SHINE_GAP = 2600;
 
-/**
- * A Large primary Button with a soft diagonal highlight that sweeps from left
- * to right on a slow, paused loop. The sheen is a skewed SVG gradient clipped to
- * the button's rounded corners; `pointerEvents="none"` keeps presses working.
- */
 export function ShineButton({ label, onPress }: ShineButtonProps) {
   const [box, setBox] = useState({ width: 0, height: 0 });
   const progress = useSharedValue(0);
@@ -53,7 +48,6 @@ export function ShineButton({ label, onPress }: ShineButtonProps) {
     setBox({ width, height });
   };
 
-  // Overscan the band vertically so the skewed edges still cover the corners.
   const bandHeight = box.height * 1.8;
 
   return (
@@ -81,11 +75,6 @@ export function ShineButton({ label, onPress }: ShineButtonProps) {
   );
 }
 
-// Plain (non-Unistyles) object — this sits on an `Animated.View`. Merging a
-// Unistyles `styles.X` into an `Animated.*` style array trips Reanimated 4.5's
-// "empty object is not a valid style value" (the entry resolves to {} before the
-// ShadowNode binding populates). See SplashScreen's `flexFill` + CLAUDE.md →
-// Reanimated + Unistyles.
 const shineBand = {
   position: 'absolute',
   left: 0,

@@ -14,16 +14,7 @@ type StudyEmptyStateProps = {
   onPress: () => void;
 };
 
-/**
- * Empty-state card for a Study-tab filter with no items yet (highlights / notes /
- * bookmarks). Same icon-badge + title + description + CTA shape as `ProLockCard`,
- * but a static `Card` with an outlined (Secondary) CTA — the wall here isn't a
- * gate, it's a "nothing here yet, go make one" nudge back to the reader.
- */
 export function StudyEmptyState({ icon: Icon, title, description, ctaLabel, onPress }: StudyEmptyStateProps) {
-  // Icon is a caller-supplied component, so it can't be wrapped with withUnistyles
-  // at module scope. Read the theme name reactively and pass the color as a plain
-  // prop instead (same pattern as ProLockCard).
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 

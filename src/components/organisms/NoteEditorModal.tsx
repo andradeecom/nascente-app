@@ -11,22 +11,14 @@ import { BUTTON_VARIANTS } from '../atoms/Button';
 
 type NoteEditorModalProps = {
   visible: boolean;
-  /** Reference label, e.g. "João 3:16". */
   reference: string;
-  /** Existing note body, or '' for a new note. */
   initialBody: string;
   onSave: (body: string) => void;
-  /** Delete the note (only shown when editing an existing note). */
   onDelete: () => void;
   hasExistingNote: boolean;
   onClose: () => void;
 };
 
-/**
- * Centered note editor dialog (built on `AppModal`): a multiline field + save,
- * plus delete when editing an existing note. Opened from the `VerseActionSheet`
- * Note action in the Reader.
- */
 export function NoteEditorModal({
   visible,
   reference,
@@ -37,14 +29,10 @@ export function NoteEditorModal({
   onClose,
 }: NoteEditorModalProps) {
   const translate = useTranslate();
-  // The parent remounts this via a `key` tied to the target verse, so the field
-  // initializes from `initialBody` without a reset effect.
   const [body, setBody] = useState(initialBody);
 
   const trimmed = body.trim();
 
-  // placeholderTextColor and the delete icon's color are plain props read once at
-  // mount, not Unistyles-processed style values — read theme name reactively instead.
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 
@@ -58,12 +46,6 @@ export function NoteEditorModal({
           {reference}
         </Text>
 
-        {/*
-          Hidden from session replay. `maskAllTextInputs` is already on globally,
-          but a note is the most personal content in the app (private reflections
-          on scripture), so the guarantee shouldn't rest on a global flag someone
-          could later flip. Masking here is explicit and local to the risk.
-        */}
         <PostHogMaskView>
           <TextInput
             value={body}

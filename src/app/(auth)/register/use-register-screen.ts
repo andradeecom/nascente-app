@@ -11,15 +11,6 @@ export default function useRegisterScreen() {
   const appleLoginMutation = useAppleLogin();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
-  // Reached from settings (guest sign-up) or a Pro gate, pushed on top of the
-  // (tabs) stack. Auth no longer swaps the navigator, so dismiss back to settings
-  // on success. Deliberately does NOT route on to the paywall for a Pro-gate
-  // origin — account and purchase are separate flows (see CLAUDE.md).
-  // `dismissTo` (not `dismissAll`) because login/register both live inside the
-  // (auth) group's own nested Stack — `dismissAll`'s POP_TO_TOP targets whichever
-  // stack is currently focused, so navigating register <-> login only pops within
-  // the nested (auth) stack instead of all the way back to (tabs). `dismissTo`
-  // targets the actual route, regardless of nesting depth.
   const goToApp = () => {
     if (router.canDismiss()) {
       router.dismissTo('/(tabs)/settings');
@@ -67,7 +58,6 @@ export default function useRegisterScreen() {
     appleLoginMutation.mutate(undefined, {
       onSuccess: goToApp,
       onError: (error) => {
-        // ERR_REQUEST_CANCELED = user dismissed the Apple sheet; swallow it like Google's cancel.
         if (error instanceof Error && 'code' in error && error.code === 'ERR_REQUEST_CANCELED') {
           return;
         }

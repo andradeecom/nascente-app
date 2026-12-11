@@ -1,21 +1,6 @@
 import { identifyRevenueCat, resetRevenueCat } from '@/lib/revenuecat';
 import { identifyUser, resetIdentity } from '@/lib/posthog';
 
-/**
- * `syncRevenueCatIdentity` / `syncPostHogIdentity` — the two identity seams in
- * `src/stores/auth.ts`.
- *
- * Their synchronous `last*UserId` guard is the whole point: `onAuthStateChange`
- * re-fires on every token refresh with the same user, and RevenueCat's
- * `Purchases.logOut()` **throws** ("the current user is anonymous") if it runs
- * twice for one sign-out. An async `isAnonymous()` pre-check cannot fix that —
- * the check and the call aren't atomic (RevenueCat/purchases-flutter#934) — so
- * these tests pin the dedupe behaviour that does.
- *
- * Module state (`lastRevenueCatUserId`) persists across tests, so each test uses
- * `jest.isolateModules` to get a fresh copy rather than leaking guard state.
- */
-
 jest.mock('@/lib/revenuecat', () => ({
   identifyRevenueCat: jest.fn().mockResolvedValue(undefined),
   resetRevenueCat: jest.fn().mockResolvedValue(undefined),
@@ -23,12 +8,6 @@ jest.mock('@/lib/revenuecat', () => ({
 
 type AuthModule = typeof import('../auth');
 
-/**
- * Load a pristine copy of the auth store module (resets the identity guards).
- * `require` is required here, not a style choice: `jest.isolateModules` needs a
- * synchronous re-import inside its callback to hand back a fresh registry entry,
- * which a static `import` (hoisted, evaluated once) cannot provide.
- */
 function freshAuthModule(): AuthModule {
   let mod!: AuthModule;
   jest.isolateModules(() => {
@@ -46,8 +25,6 @@ describe('syncRevenueCatIdentity', () => {
   });
 
   it('does NOT re-identify on repeated calls with the same user', () => {
-    // A token refresh re-fires onAuthStateChange with the same user; without the
-    // guard this would issue a redundant logIn per refresh.
     const { syncRevenueCatIdentity } = freshAuthModule();
 
     syncRevenueCatIdentity('user-1');
@@ -68,8 +45,6 @@ describe('syncRevenueCatIdentity', () => {
   });
 
   it('resets exactly ONCE on sign-out, even when called repeatedly', () => {
-    // The critical case: `useLogout` and the auth listener can both fire for one
-    // sign-out. A second `Purchases.logOut()` throws, so this must dedupe.
     const { syncRevenueCatIdentity } = freshAuthModule();
 
     syncRevenueCatIdentity('user-1');
@@ -80,8 +55,6 @@ describe('syncRevenueCatIdentity', () => {
   });
 
   it('does not reset when no user was ever identified', () => {
-    // A guest launch: the listener fires with a null session. Calling logOut on
-    // an already-anonymous user is exactly the throwing case.
     freshAuthModule().syncRevenueCatIdentity(null);
 
     expect(resetRevenueCat).not.toHaveBeenCalled();
@@ -101,7 +74,7 @@ describe('syncRevenueCatIdentity', () => {
     (identifyRevenueCat as jest.Mock).mockRejectedValueOnce(new Error('network'));
 
     expect(() => freshAuthModule().syncRevenueCatIdentity('user-1')).not.toThrow();
-    await Promise.resolve(); // let the rejected promise settle unhandled-free
+    await Promise.resolve();
   });
 });
 
@@ -127,7 +100,6 @@ describe('syncPostHogIdentity', () => {
   });
 
   it('uses its own guard, independent of the RevenueCat one', () => {
-    // Two separate module-level guards; driving one must not suppress the other.
     const { syncRevenueCatIdentity, syncPostHogIdentity } = freshAuthModule();
 
     syncRevenueCatIdentity('user-1');
@@ -138,8 +110,6 @@ describe('syncPostHogIdentity', () => {
   });
 
   it('sends the same distinct id to both, so revenue and product events join', () => {
-    // The Supabase auth.users.id is deliberately the id for PostHog, RevenueCat's
-    // app_user_id, and the Edge Functions' $ai_generation — one person, one id.
     const { syncRevenueCatIdentity, syncPostHogIdentity } = freshAuthModule();
 
     syncRevenueCatIdentity('user-1');

@@ -6,7 +6,6 @@ import type { ActiveReadingPlan } from '@/types/reading-plans';
 
 type ActivePlanCardProps = {
   plan: ActiveReadingPlan;
-  /** Label prefix for the next reading, e.g. "Próxima". */
   nextLabel: string;
   onPress?: () => void;
 };

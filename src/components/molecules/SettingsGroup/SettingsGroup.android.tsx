@@ -16,28 +16,6 @@ import { hapticSelect } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
 import type { SettingsGroupProps, SettingsPickerItem } from './SettingsGroup.types';
 
-/**
- * Android: the settings body as a native grouped list built from **themed
- * Compose primitives** (not the universal `FieldGroup`/`Picker`, both of which
- * are hardcoded to Material colors — `surfaceContainer` rows and a purple/blue
- * `TextField`-style picker anchor — and ignore our theme, clashing with sepia
- * and going invisible-on-dark since Compose `Text` defaults to a fixed color
- * rather than following the app theme).
- *
- * The container is a `Column` filled with `bgSecondary`; each section is a
- * rounded `Column` card filled with `bgPrimary`. **Every `Text` gets an explicit
- * themed `color`** (`textPrimary`/`textSecondary`) — Compose does not inherit
- * Unistyles' text color, so omitting it left text unreadable in dark. Picker
- * rows are hand-built from `DropdownMenu`/`DropdownMenuItem` (both support
- * color overrides) instead of the universal `Picker`, so the value pill and
- * popup are fully themed. Nav rows are a clickable `Row` with label + trailing
- * value + `'›'` chevron.
- *
- * One `<Host>` wraps everything (Compose views share a host); `colorScheme`
- * comes from the app theme.
- *
- * Native module → requires a dev/standalone build (not Expo Go).
- */
 export function SettingsGroup({ sections }: SettingsGroupProps) {
   const themeName = useThemeStore((s) => s.theme);
   const { colors } = UnistylesRuntime.getTheme(themeName);

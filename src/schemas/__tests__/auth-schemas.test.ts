@@ -4,13 +4,6 @@ import { createProfileSchema } from '../profile';
 import { createRegisterSchema } from '../register';
 import { createResetPasswordSchema } from '../reset-password';
 
-/**
- * The auth form schemas. Each is a *factory* (not a static export) so validation
- * messages are built against the current i18n locale — the tests below assert on
- * which field failed and how many issues were raised, never on message text,
- * which is locale-dependent and would make these brittle.
- */
-
 const validRegister = {
   firstName: 'Eduardo',
   lastName: 'Andrade',
@@ -19,12 +12,6 @@ const validRegister = {
   confirmPassword: 'secret123',
 };
 
-/**
- * The distinct field paths that failed, for order-independent assertions.
- * Deduped because one field can raise several issues at once — an empty email
- * fails both `min(1)` and `email()` — and the tests care about *which* fields
- * are invalid, not how many rules each one broke.
- */
 function failedPaths(result: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }): string[] {
   if (result.success) return [];
   return [...new Set(result.error!.issues.map((i) => i.path.join('.')))].sort();
@@ -69,9 +56,6 @@ describe('createRegisterSchema', () => {
   });
 
   it('rejects a mismatched confirmPassword, blaming the confirm field', () => {
-    // The refinement sets `path: ['confirmPassword']` so RHF shows the error on
-    // the second field rather than the first — if that path regresses, the user
-    // sees the error under the wrong input.
     const result = schema.safeParse({ ...validRegister, confirmPassword: 'different' });
 
     expect(failedPaths(result)).toEqual(['confirmPassword']);
@@ -86,8 +70,6 @@ describe('createRegisterSchema', () => {
   });
 
   it('does not run the match refinement when a base field already failed', () => {
-    // Zod short-circuits `.refine` on the object when the shape fails, so a too-short
-    // password reports only the length issue — not a confusing extra mismatch error.
     const result = schema.safeParse({ ...validRegister, password: '123', confirmPassword: '123' });
 
     expect(failedPaths(result)).toEqual(['password']);
@@ -108,7 +90,6 @@ describe('createResetPasswordSchema', () => {
   });
 
   it('enforces the same 6-character minimum as registration', () => {
-    // Divergence here would let a reset set a password the register form rejects.
     expect(failedPaths(schema.safeParse({ password: '12345', confirmPassword: '12345' }))).toContain('password');
   });
 });
@@ -144,8 +125,6 @@ describe('createProfileSchema', () => {
 
 describe('schema factories', () => {
   it('return a fresh instance per call so messages track the current locale', () => {
-    // If these became static module-level exports, validation messages would
-    // freeze at the locale that was active at import time.
     expect(createLoginSchema()).not.toBe(createLoginSchema());
   });
 });

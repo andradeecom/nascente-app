@@ -1,12 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { AiPlanGenerateError, type AiPlanGenerateRequest, type AiPlanPreview } from '@/types/ai-plan';
 
-/**
- * Calls the ai-plan-generate Edge Function to generate a plan PREVIEW (not saved).
- * Mirrors services/ai.ts's structured-error extraction. The generation itself
- * counts against the user's monthly quota (charged server-side), even if the
- * user later discards the preview.
- */
 export async function callAiPlanGenerate(request: AiPlanGenerateRequest): Promise<AiPlanPreview> {
   const { data, error } = await supabase.functions.invoke<AiPlanPreview>('ai-plan-generate', {
     body: request,

@@ -7,13 +7,6 @@ import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useThemeStore } from '@/stores/theme';
 import { useTranslate } from '@/i18n';
 
-/**
- * Catch-all for any URL expo-router can't match — a mistyped in-app link, or a
- * deep link (custom scheme) with no matching route. Supabase auth-callback links
- * (signup confirm, password reset) resolve on their own screens instead — see
- * `src/lib/auth-link.ts` — this is only for links that don't reach a route at all.
- * Replaces expo-router's default unmatched-route page.
- */
 export default function NotFoundScreen() {
   const t = useTranslate();
   const themeName = useThemeStore((s) => s.theme);

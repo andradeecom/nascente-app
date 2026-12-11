@@ -4,13 +4,9 @@ import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 
 type PlanOptionProps = {
   label: string;
-  /** Right-aligned headline price, e.g. "US$ 39,99". */
   price: string;
-  /** Price period suffix, e.g. "/ano". */
   period: string;
-  /** Sub-label under the title, e.g. "≈ US$ 3,33 por mês". */
   caption: string;
-  /** Optional savings badge next to the label, e.g. "Economize 33%". */
   badge?: string;
   selected: boolean;
   onSelect: () => void;

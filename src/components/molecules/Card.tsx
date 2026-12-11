@@ -21,7 +21,6 @@ function CardRoot({ style, ...props }: ViewProps) {
   return <View style={[styles.card, style]} {...props} />;
 }
 
-/** Static, non-tappable card surface. */
 export const Card = Object.assign(CardRoot, sections);
 
 type PressableScaleProps = Omit<React.ComponentProps<typeof PressableScale>, 'style' | 'children'>;
@@ -35,11 +34,6 @@ function PressableCardRoot({ style, children, ...pressableProps }: PressableCard
   );
 }
 
-/**
- * Tappable card — wraps the minimal `Card` surface in `PressableScale` (press-scale
- * animation). Press props (`onPress`, `accessibilityRole`, …) go to the pressable;
- * `style` overrides the inner `Card` surface. Shares `.Header`/`.Body`/`.Footer` with `Card`.
- */
 export const PressableCard = Object.assign(PressableCardRoot, sections);
 
 const styles = StyleSheet.create((theme) => ({

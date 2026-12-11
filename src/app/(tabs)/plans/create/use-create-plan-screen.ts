@@ -16,13 +16,6 @@ import { isPlanLimitError } from '@/types/subscription';
 
 const DEFAULT_DAYS = 7;
 
-/**
- * Auto-grow bounds for the topic input. The field starts at ~2 lines and grows
- * with the typed content up to 4 lines, after which it scrolls internally.
- * These must stay in sync with the input's `lineHeight` (22) and its vertical
- * padding (theme.spacing[5] = 20px top + bottom) in the screen's styles, so a
- * line count of N ≈ 40 + N * 22.
- */
 const TOPIC_INPUT_LINE_HEIGHT = 22;
 const TOPIC_INPUT_VERTICAL_PADDING = 40;
 const TOPIC_INPUT_MIN_HEIGHT = TOPIC_INPUT_VERTICAL_PADDING + TOPIC_INPUT_LINE_HEIGHT * 2;
@@ -30,10 +23,8 @@ const TOPIC_INPUT_MAX_HEIGHT = TOPIC_INPUT_VERTICAL_PADDING + TOPIC_INPUT_LINE_H
 
 type Step = 'input' | 'preview';
 
-/** A preview day with its display label already resolved for rendering. */
 export type PreviewDayVm = { day: number; label: string };
 
-/** A plain informational dialog (no Pro CTA) — out-of-credits or active-plan-cap. */
 type Notice = { title: string; message: string };
 
 export default function useCreatePlanScreen() {
@@ -67,8 +58,6 @@ export default function useCreatePlanScreen() {
     try {
       const result = await generate.mutateAsync({ topic: trimmed, days });
 
-      // Resolve localized book names once (from the user's current translation)
-      // so the preview shows "João 3-5", not raw ids.
       const bookIds = [...new Set(result.days.map((d) => d.book_id))];
       const nameByBook: Record<number, string> = {};
       await Promise.all(
@@ -86,8 +75,6 @@ export default function useCreatePlanScreen() {
       setStep('preview');
     } catch (error) {
       if (isAiPlanQuotaError(error)) {
-        // Out of AI credits for this cycle. No "buy more" product yet (V2), so
-        // just inform + show when the quota resets.
         const remaining = daysUntilReset(error.resetAt);
         setNotice({
           title: translate('aiPlan.quota.title'),
@@ -110,12 +97,9 @@ export default function useCreatePlanScreen() {
     try {
       const plan = await save.mutateAsync(preview);
       Toast.show({ type: 'success', text1: translate('aiPlan.saved') });
-      // Replace so the back button from the plan doesn't return to the generator.
       router.replace(`/(tabs)/plans/${plan.id}`);
     } catch (error) {
       if (isPlanLimitError(error)) {
-        // Already Pro (the whole tab is Pro-gated) and at the 50 active-plan cap —
-        // there's nothing to upsell, so inform them to remove a plan first.
         setNotice({
           title: translate('aiPlan.planCap.title'),
           message: translate('aiPlan.planCap.message', { count: error.limit }),

@@ -1,4 +1,3 @@
-/** A labeled inline menu-picker row (e.g. Language, Theme). */
 export type SettingsPickerItem = {
   type: 'picker';
   key: string;
@@ -8,12 +7,10 @@ export type SettingsPickerItem = {
   onValueChange: (value: string) => void;
 };
 
-/** A tappable row that navigates / acts, showing an optional trailing value + chevron. */
 export type SettingsNavItem = {
   type: 'nav';
   key: string;
   label: string;
-  /** Optional right-aligned value shown before the chevron (e.g. "16 pt"). */
   value?: string;
   onPress: () => void;
 };
@@ -26,6 +23,5 @@ export type SettingsGroupSection = {
 };
 
 export type SettingsGroupProps = {
-  /** One or more native grouped sections rendered inside a single Form/list. */
   sections: SettingsGroupSection[];
 };

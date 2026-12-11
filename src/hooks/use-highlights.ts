@@ -4,7 +4,6 @@ import { useHighlightsStore } from '@/stores/highlights';
 import type { Highlight, HighlightColor } from '@/types/study';
 import type { TranslationId } from '@/types/bible';
 
-/** All highlights belonging to the signed-in user (empty for guests). */
 export function useCurrentUserHighlights(): Highlight[] {
   const userId = useAuthStore((s) => s.user?.id);
   const byKey = useHighlightsStore((s) => s.byKey);
@@ -14,7 +13,6 @@ export function useCurrentUserHighlights(): Highlight[] {
   );
 }
 
-/** verse → color map for one chapter, for fast lookup while rendering the Reader. */
 export function useChapterHighlights(bookId: number, chapter: number): Record<number, HighlightColor> {
   const highlights = useCurrentUserHighlights();
   return useMemo(() => {
@@ -26,7 +24,6 @@ export function useChapterHighlights(bookId: number, chapter: number): Record<nu
   }, [highlights, bookId, chapter]);
 }
 
-/** Add/update or remove a highlight for the current user (no-op for guests). */
 export function useHighlightActions(translationId: TranslationId) {
   const userId = useAuthStore((s) => s.user?.id);
   const setHL = useHighlightsStore((s) => s.setHighlight);
@@ -43,7 +40,6 @@ export function useHighlightActions(translationId: TranslationId) {
     [userId, translationId, setHL]
   );
 
-  /** Apply one color to every verse in the range (multi-verse selection). */
   const setHighlightRange = useCallback(
     (bookId: number, chapter: number, verses: number[], color: HighlightColor) => {
       if (!userId) return;
@@ -60,7 +56,6 @@ export function useHighlightActions(translationId: TranslationId) {
     [userId, removeHL]
   );
 
-  /** Soft-delete the highlight on every verse in the range. */
   const removeHighlightRange = useCallback(
     (bookId: number, chapter: number, verses: number[]) => {
       if (!userId) return;

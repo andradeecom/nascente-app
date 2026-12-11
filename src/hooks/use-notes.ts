@@ -4,7 +4,6 @@ import { useNotesStore } from '@/stores/notes';
 import type { Note } from '@/types/study';
 import type { TranslationId } from '@/types/bible';
 
-/** All notes belonging to the signed-in user (empty for guests). */
 export function useCurrentUserNotes(): Note[] {
   const userId = useAuthStore((s) => s.user?.id);
   const byKey = useNotesStore((s) => s.byKey);
@@ -14,7 +13,6 @@ export function useCurrentUserNotes(): Note[] {
   );
 }
 
-/** verse → note map for one chapter, so the action sheet shows add vs. edit. */
 export function useChapterNotes(bookId: number, chapter: number): Record<number, Note> {
   const notes = useCurrentUserNotes();
   return useMemo(() => {
@@ -26,7 +24,6 @@ export function useChapterNotes(bookId: number, chapter: number): Record<number,
   }, [notes, bookId, chapter]);
 }
 
-/** Add/update or remove a note for the current user (no-ops for guests). */
 export function useNoteActions(translationId: TranslationId) {
   const userId = useAuthStore((s) => s.user?.id);
   const set = useNotesStore((s) => s.setNote);

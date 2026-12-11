@@ -18,15 +18,10 @@ import { useTier, useProGate } from '@/hooks/use-profile';
 import { ACTIVE_PLAN_LIMIT, isPlanLimitError } from '@/types/subscription';
 import type { PlanCadence, PlanDayGroup, ReadingPlan } from '@/types/reading-plans';
 
-// Mirror the cadence → typed key map used by the Plans list (literal-union safe).
 const cadenceKey: Record<PlanCadence, 'plans.cadence.daily'> = {
   daily: 'plans.cadence.daily',
 };
 
-/**
- * Screen-private logic for Plan detail. Loads the plan + days + enrollment, and
- * wires start / open-reading / mark-complete / remove. Presentation in index.tsx.
- */
 export default function usePlanDetailScreen() {
   const translate = useTranslate();
   const router = useRouter();
@@ -40,14 +35,9 @@ export default function usePlanDetailScreen() {
   const tier = useTier();
   const { openPro } = useProGate();
 
-  // Pull cross-device changes on focus, then refetch the (stale) detail + active
-  // list — React Query doesn't refetch on focus in RN, and returning here (e.g.
-  // from the Reader after marking a day) must reflect fresh progress.
   useSyncOnFocus();
   useRefetchOnFocus(detail, activePlans);
 
-  // Free/Pro active-plan cap — same gate as the Plans list, applied to the
-  // preview-mode "Começar" CTA here, via the shared upsell modal.
   const activeLimit = ACTIVE_PLAN_LIMIT[tier];
   const atActiveLimit = (activePlans.data?.length ?? 0) >= activeLimit;
 
@@ -55,7 +45,6 @@ export default function usePlanDetailScreen() {
   const openLimitModal = useCallback(() => setLimitModalVisible(true), []);
   const closeLimitModal = useCallback(() => setLimitModalVisible(false), []);
 
-  // Pro upsell CTA — dismiss the cap modal and open the paywall.
   const handleUpsellCta = useCallback(() => {
     setLimitModalVisible(false);
     openPro('plans_tab');
@@ -100,8 +89,6 @@ export default function usePlanDetailScreen() {
       if (day.bookId && day.chapter) {
         useReaderStore.getState().setPosition(day.bookId, day.chapter);
 
-        // Enrolled + not-yet-done → hand the Reader a session so it can offer to
-        // finish (and auto-complete) the day at the end of its last chapter.
         if (enrollment && plan && !day.completed) {
           usePlanReadingStore.getState().startSession({
             userPlanId: enrollment.id,
@@ -118,9 +105,6 @@ export default function usePlanDetailScreen() {
     [router, enrollment, plan]
   );
 
-  // Interim manual trigger. The same mutation will be called automatically from
-  // the Reader once it can detect "finished the day's passage" (see
-  // .docs/plans-progress-tracking.md §3.3). Completion is one-way.
   const handleToggleComplete = useCallback(
     (day: PlanDayGroup) => {
       if (!enrollment || !plan || day.completed || markComplete.isPending) return;

@@ -10,8 +10,6 @@ const DEFAULT_LOCALE: Locales = 'pt';
 export default function useOnboardingScreen() {
   const router = useRouter();
 
-  // This is the first onboarding screen, so its mount is the funnel's entry point.
-  // Empty deps: fires once per mount of the flow, not on every language tap.
   useEffect(() => {
     capture('onboarding_started');
   }, []);
@@ -21,8 +19,6 @@ export default function useOnboardingScreen() {
     return LOCALE_OPTIONS.includes(current as Locales) ? (current as Locales) : DEFAULT_LOCALE;
   });
 
-  // Ensure the store/i18n actually reflect what the screen shows as selected,
-  // even if the user proceeds without tapping any option.
   useEffect(() => {
     const current = useLocaleStore.getState().locale;
     if (current !== selected) {

@@ -21,7 +21,6 @@ export default function SettingsScreen() {
     currentTextSizeLabel,
     handleProfilePress,
     handleTextSizePress,
-    // handleNotifications,
     handleCreditsPress,
     handleSupportPress,
   } = useSettingsScreen();
@@ -60,7 +59,6 @@ export default function SettingsScreen() {
           value: currentTextSizeLabel,
           onPress: handleTextSizePress,
         },
-        // { type: 'nav', key: 'notifications', label: translate('settings.notifications'), onPress: handleNotifications },
         { type: 'nav', key: 'credits', label: translate('settings.credits.row'), onPress: handleCreditsPress },
         { type: 'nav', key: 'support', label: translate('settings.support'), onPress: handleSupportPress },
       ],
@@ -81,7 +79,6 @@ export default function SettingsScreen() {
         />
       </View>
 
-      {/* Native grouped list (SwiftUI Form / Compose) fills the rest of the screen. */}
       <SettingsGroup sections={sections} />
     </SafeAreaView>
   );

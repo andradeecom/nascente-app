@@ -7,8 +7,6 @@ export async function callAiGenerate(request: AiGenerateRequest): Promise<AiGene
   });
 
   if (error) {
-    // Supabase wraps non-2xx as a FunctionsHttpError with a `context` containing the body.
-    // Try to extract the structured error code the Edge Function returns.
     const raw = (error as unknown as { context?: { json?: () => Promise<{ error?: string; message?: string }> } })
       .context;
     if (raw?.json) {

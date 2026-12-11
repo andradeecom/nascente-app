@@ -17,7 +17,6 @@ type Props = {
   visible: boolean;
   currentId: TranslationId;
   onSelect: (id: TranslationId) => void;
-  /** Called when a guest/free user taps a Pro-gated translation. Routes to the paywall. */
   onUpsell: () => void;
   onClose: () => void;
 };
@@ -56,7 +55,6 @@ export function TranslationPicker({ visible, currentId, onSelect, onUpsell, onCl
             </View>
           )}
           renderItem={({ item, section }) => {
-            // Pro rows are locked unless the user has Pro; tapping a locked row upsells.
             const locked = section.tier === 'pro' && !isPro;
             return (
               <Pressable

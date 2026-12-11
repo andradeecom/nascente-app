@@ -33,31 +33,21 @@ export type TimeOfDay = 'morning' | 'noon' | 'night';
 type WelcomeHeaderProps = {
   greeting: string;
   subtitle: string;
-  /** Which scene to render. Drives the sky/celestial-body/animation set. */
   timeOfDay: TimeOfDay;
 };
 
-// The card is rendered at a fixed aspect so the SVG scene composes predictably;
-// width is driven by the parent (flexes to the content column), height derived.
 const SCENE_WIDTH = 400;
 const SCENE_HEIGHT = 200;
 const CARD_HEIGHT = 168;
-
-// ── Scene palettes ──────────────────────────────────────────────────────────
-// The scene is its own little world: it does NOT read the app's semantic text
-// colors (the copy sits on a colored sky, not the app background). The palette
-// varies by app theme (light / sepia / dark) so the card blends with each —
-// matching the three rows in the design mocks. The greeting copy is always white
-// (it sits fully over the dark front hill), so it isn't part of the palette.
 
 type ScenePalette = {
   skyTop: string;
   skyBottom: string;
   hillBack: string;
   hillFront: string;
-  body: string; // sun / moon fill
+  body: string;
   bodyGlow: string;
-  cloud: string; // also the star color at night
+  cloud: string;
 };
 
 type SceneKind = 'light' | 'sepia' | 'dark';
@@ -68,7 +58,6 @@ function sceneKind(themeName: string): SceneKind {
   return 'light';
 }
 
-// [themeKind][timeOfDay] → palette. Kept as data so the render stays declarative.
 const PALETTES: Record<SceneKind, Record<TimeOfDay, ScenePalette>> = {
   light: {
     morning: {
@@ -159,9 +148,6 @@ const PALETTES: Record<SceneKind, Record<TimeOfDay, ScenePalette>> = {
   },
 };
 
-// Horizontal center of the celestial body per time-of-day (matches the mocks:
-// sun rises on the left in the morning, climbs to center at noon, moon sits
-// upper-right at night).
 const BODY_X: Record<TimeOfDay, number> = {
   morning: 96,
   noon: 200,
@@ -170,8 +156,6 @@ const BODY_X: Record<TimeOfDay, number> = {
 const BODY_Y = 60;
 const BODY_R = 26;
 
-// Scattered stars (in scene coords), each twinkling on a staggered delay. Only
-// shown at night.
 const STARS = [
   { x: 42, y: 44, r: 1.6, delay: 0 },
   { x: 96, y: 30, r: 1.2, delay: 600 },
@@ -186,26 +170,13 @@ const STARS = [
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// Crescent moon as a single filled shape: the outer arc is a full circle of
-// radius r; the inner arc is a larger circle offset up-left, so subtracting it
-// (via the path's opposing sweep) leaves a clean crescent — no second disc
-// cutout, so nothing but the sky shows through the "dark" side.
 function crescentPath(cx: number, cy: number, r: number) {
   const top = `${cx} ${cy - r}`;
   const bottom = `${cx} ${cy + r}`;
-  const innerR = r * 1.35; // larger → thinner crescent
-  return [
-    `M ${top}`,
-    // Outer (lit) edge: right-hand semicircle sweeping down.
-    `A ${r} ${r} 0 1 1 ${bottom}`,
-    // Inner (terminator) edge: arc back up, bulging left to carve the crescent.
-    `A ${innerR} ${innerR} 0 0 0 ${top}`,
-    'Z',
-  ].join(' ');
+  const innerR = r * 1.35;
+  return [`M ${top}`, `A ${r} ${r} 0 1 1 ${bottom}`, `A ${innerR} ${innerR} 0 0 0 ${top}`, 'Z'].join(' ');
 }
 
-// A single twinkling star — a slow opacity fade in/out on a staggered delay,
-// driven on the UI thread (no React re-render per frame).
 function TwinkleStar({ x, y, r, delay, color }: { x: number; y: number; r: number; delay: number; color: string }) {
   const opacity = useSharedValue(0.2);
 
@@ -228,9 +199,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
   const isNight = timeOfDay === 'night';
   const bodyX = BODY_X[timeOfDay];
 
-  // The sun/moon (and its glow) gently bobs up and down. One shared value drives
-  // the whole celestial group via a wrapping Animated.View so it stays on the UI
-  // thread; the SVG itself is static.
   const bob = useSharedValue(0);
   useEffect(() => {
     bob.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
@@ -243,7 +211,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
 
   return (
     <Card style={styles.card}>
-      {/* Sky + hills + stars: the static backdrop. */}
       <Svg
         width="100%"
         height="100%"
@@ -256,8 +223,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
             <Stop offset="0" stopColor={palette.skyTop} />
             <Stop offset="1" stopColor={palette.skyBottom} />
           </LinearGradient>
-          {/* Real gaussian blur so the day clouds read as soft haze, not hard
-              ellipses. Generous region so the blur isn't clipped at the edges. */}
           <Filter id="cloudBlur" x="-50%" y="-50%" width="200%" height="200%">
             <FeGaussianBlur stdDeviation="9" />
           </Filter>
@@ -265,8 +230,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
 
         <Rect x="0" y="0" width={SCENE_WIDTH} height={SCENE_HEIGHT} fill="url(#sky)" />
 
-        {/* Soft blurred clouds (day only) — each is a couple of overlapping
-            ellipses run through the blur filter so they melt into the sky. */}
         {!isNight && (
           <>
             <G filter="url(#cloudBlur)" opacity={0.7}>
@@ -284,9 +247,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
         {isNight &&
           STARS.map((s, i) => <TwinkleStar key={i} x={s.x} y={s.y} r={s.r} delay={s.delay} color={palette.cloud} />)}
 
-        {/* Back + front rolling hills. The front hill crests high on the LEFT
-            (the text side) and slopes down to the right, so the greeting copy
-            always sits fully over green — guaranteed contrast for white text. */}
         <Path
           d={`M0 ${SCENE_HEIGHT} L0 116 C 70 108, 150 128, 230 122 S 360 104, ${SCENE_WIDTH} 118 L${SCENE_WIDTH} ${SCENE_HEIGHT} Z`}
           fill={palette.hillBack}
@@ -297,7 +257,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
         />
       </Svg>
 
-      {/* Celestial body layer — bobs on the UI thread over the static scene. */}
       <Animated.View style={[sceneFill, bobStyle]} pointerEvents="none">
         <Svg
           width="100%"
@@ -322,8 +281,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
         </Svg>
       </Animated.View>
 
-      {/* Greeting copy, bottom-left over the front hill — always white for
-          contrast on every scene, with a soft shadow to lift it off the green. */}
       <View style={styles.copy} pointerEvents="none">
         <Animated.Text style={titleText}>{greeting}</Animated.Text>
         <Animated.Text style={subtitleText}>{subtitle}</Animated.Text>
@@ -332,9 +289,6 @@ export function WelcomeHeader({ greeting, subtitle, timeOfDay }: WelcomeHeaderPr
   );
 }
 
-// Plain (non-Unistyles) objects — these sit on `Animated.*` surfaces / SVG
-// layers where a Unistyles `styles.X` would trip Reanimated 4.5's "empty object
-// is not a valid style value". See CLAUDE.md → Reanimated + Unistyles, AnimatedSun.
 const sceneFill = {
   ...StyleSheet.absoluteFillObject,
 } as const;
@@ -363,9 +317,6 @@ const subtitleText = {
 } as const;
 
 const styles = StyleSheet.create((theme) => ({
-  // Reuse the shared `Card` surface (bg + radius['2xl'] + shadows.lg) but strip
-  // its padding/gap since the SVG scene fills the card edge-to-edge, and clip the
-  // scene to the rounded corners.
   card: {
     height: CARD_HEIGHT,
     padding: 0,

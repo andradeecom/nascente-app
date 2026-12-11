@@ -22,7 +22,6 @@ type RegisterCardProps = {
   onRegisterWithGoogle: () => void;
   onRegisterWithApple: () => void;
   isLoading?: boolean;
-  /** True once signUp succeeded but email confirmation is still pending. */
   needsConfirmation?: boolean;
   submittedEmail?: string;
 };
@@ -197,7 +196,6 @@ export function RegisterCard({
 
         <View style={styles.socialButtons}>
           <SocialButton provider={PROVIDERS.Google} onPress={onRegisterWithGoogle} />
-          {/* Sign in with Apple is iOS-native only (expo-apple-authentication throws on Android). */}
           {Platform.OS === 'ios' && <SocialButton provider={PROVIDERS.Apple} onPress={onRegisterWithApple} />}
         </View>
 

@@ -10,31 +10,6 @@ import {
   extractUsageFromInteraction,
 } from '../_shared/gemini-interactions.ts';
 
-/**
- * AI reading-plan generator — user-keyed, metered, Pro-only.
- *
- * Unlike ai-generate (scripture-keyed, shared-cached, returns one string), this
- * takes a free-text topic + duration and returns a STRUCTURED plan (title,
- * description, per-day book/chapter refs). It does NOT persist anything — the
- * client shows a preview and, only on explicit confirm, inserts the plan itself
- * (RLS-scoped owner insert; see the app's use-ai-plan-generate hook). Generation
- * is what costs tokens, so the quota is charged HERE, at generation time —
- * a preview the user discards still counts.
- *
- * Flow:
- *   1. Parse + validate { topic, days, locale }
- *   2. Verify JWT, check profiles.tier === 'pro'
- *   3. Check the per-user AI-plan quota (ai_plan_usage, 10 / 30-day cycle) AND
- *      the global dollar cost ceiling (ai_usage) — reject if either is hit
- *   4. Call Gemini asking for strict JSON
- *   5. Parse + VALIDATE every day's book_id (1–66) and chapters against the
- *      canonical chapter-count table — reject if the model hallucinated a ref
- *   6. Increment BOTH counters (ai_plan_usage count + ai_usage dollar cost)
- *   7. Return the validated plan preview (NOT saved) → { title, description, days }
- *
- * Secrets: GOOGLE_GEMINI_API_KEY, plus the auto-injected SUPABASE_* keys.
- */
-
 const GEMINI_MODEL = 'gemini-3.8-flash';
 
 const LOCALES = ['en', 'es', 'pt'];
@@ -42,13 +17,9 @@ const MIN_DAYS = 3;
 const MAX_DAYS = 40;
 const MAX_TOPIC_LENGTH = 200;
 
-const MONTHLY_COST_CEILING_USD = 1.5; // .docs/ai-features.md §3
-const AI_PLAN_LIMIT = 10; // .docs/ai-features.md §3 — 10 AI plans per cycle
+const MONTHLY_COST_CEILING_USD = 1.5;
+const AI_PLAN_LIMIT = 10;
 
-// Canonical chapter counts for the 66-book Protestant canon, indexed by book_id
-// (1 = Genesis … 66 = Revelation). Used to reject any hallucinated book/chapter
-// the model returns. This mirrors the bundled SQLite data (book_id is stable
-// across all bundled translations).
 const CHAPTER_COUNTS = [
   50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9,
   1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1,
@@ -57,9 +28,6 @@ const CHAPTER_COUNTS = [
 
 const CYCLE_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
 
-// Start date (YYYY-MM-DD) of the current 30-day cycle anchored to proSince
-// (profiles.pro_since). Same logic as ai-generate's currentCycleStart — keep in
-// sync. Falls back to the calendar month if proSince is missing.
 function currentCycleStart(proSince) {
   if (!proSince) {
     const monthStart = new Date();
@@ -72,8 +40,6 @@ function currentCycleStart(proSince) {
   return new Date(anchor + cyclesElapsed * CYCLE_LENGTH_MS).toISOString().slice(0, 10);
 }
 
-// When the current cycle resets (its start + 30 days), as a YYYY-MM-DD string.
-// Sent on quota-reached responses so the app can show "resets in N days".
 function cycleResetAt(cycleStart) {
   return new Date(new Date(`${cycleStart}T00:00:00Z`).getTime() + CYCLE_LENGTH_MS).toISOString().slice(0, 10);
 }
@@ -113,7 +79,6 @@ Deno.serve(async (req) => {
 async function handleRequest(req) {
   if (req.method !== 'POST') return json({ error: 'METHOD_NOT_ALLOWED' }, 405);
 
-  // 1. Parse + validate body
   let body;
   try {
     body = await req.json();
@@ -135,7 +100,6 @@ async function handleRequest(req) {
     return json({ error: 'BAD_REQUEST', message: 'Missing or invalid fields' }, 400);
   }
 
-  // 2. Verify JWT + Pro tier
   const authHeader = req.headers.get('Authorization');
   if (!authHeader) return json({ error: 'NOT_AUTHENTICATED' }, 401);
 
@@ -155,7 +119,6 @@ async function handleRequest(req) {
   const adminClient = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
   const cycleKey = currentCycleStart(profile.pro_since);
 
-  // 3a. Per-feature AI-plan quota (10 / cycle)
   const { data: planUsage } = await adminClient
     .from('ai_plan_usage')
     .select('plan_count')
@@ -175,7 +138,6 @@ async function handleRequest(req) {
     );
   }
 
-  // 3b. Global dollar cost ceiling (shared backstop with ai-generate)
   const { data: usage } = await adminClient
     .from('ai_usage')
     .select('cost_usd')
@@ -187,7 +149,6 @@ async function handleRequest(req) {
     return json({ error: 'COST_CEILING_REACHED', message: 'Monthly AI usage limit reached', resetAt: cycleResetAt(cycleKey) }, 429);
   }
 
-  // 4. Call Gemini
   const geminiKey = Deno.env.get('GOOGLE_GEMINI_API_KEY');
   if (!geminiKey) {
     console.error('GOOGLE_GEMINI_API_KEY not set');
@@ -198,16 +159,10 @@ async function handleRequest(req) {
   let inputTokens = null;
   let outputTokens = null;
 
-  // AI observability — see ../_shared/posthog.ts. `prompt_type: 'plan_generate'`
-  // separates the plan generator from the scripture-keyed tools in ai-generate, so
-  // cost can be attributed per feature. The topic itself is never sent (free-text
-  // user input); only the requested day count.
   const posthog = createPostHog();
   const startedAt = Date.now();
   const aiContext = { distinctId: user.id, model: GEMINI_MODEL, promptType: 'plan_generate', locale };
 
-  // Every failure path below is a real generation attempt that may have burned
-  // tokens, so each reports rather than vanishing into a console.error.
   const failGeneration = async (error) => {
     captureAiGeneration(posthog, {
       ...aiContext,
@@ -300,15 +255,12 @@ async function handleRequest(req) {
     return json({ error: 'GEMINI_ERROR', message: 'AI generation failed' }, 503);
   }
 
-  // 5. Validate the structured plan
   const validated = validatePlan(parsed, days);
   if (!validated) {
     await failGeneration('Invalid plan structure');
     return json({ error: 'GEMINI_ERROR', message: 'AI returned an invalid plan' }, 503);
   }
 
-  // Success — the generation happened and is metered, regardless of whether the
-  // user later saves the previewed plan (see `ai_plan_generated` in the app).
   captureAiGeneration(posthog, {
     ...aiContext,
     inputTokens,
@@ -316,7 +268,6 @@ async function handleRequest(req) {
     latencySeconds: (Date.now() - startedAt) / 1000,
   });
 
-  // 6. Charge both counters (generation cost is real even if the user discards the preview)
   const callCost = calculateGeminiCost(inputTokens, outputTokens);
   const [planUsageResult, costUsageResult] = await Promise.all([
     adminClient.rpc('increment_ai_plan_usage', { p_user_id: user.id, p_cycle_start: cycleKey }),
@@ -325,8 +276,6 @@ async function handleRequest(req) {
   if (planUsageResult.error) console.error('ai_plan_usage increment failed', planUsageResult.error);
   if (costUsageResult.error) console.error('ai_usage increment failed', costUsageResult.error);
 
-  // 7. Return the validated preview (NOT persisted). Flush first — the isolate is
-  // frozen after the response, so buffered events would be dropped silently.
   await flushPostHog(posthog);
   return json({
     title: validated.title,
@@ -336,15 +285,12 @@ async function handleRequest(req) {
   });
 }
 
-// Returns a cleaned { title, description, days } or null if the plan is invalid.
 function validatePlan(parsed, expectedDays) {
   if (!parsed || typeof parsed !== 'object') return null;
   const title = typeof parsed.title === 'string' ? parsed.title.trim() : '';
   const description = typeof parsed.description === 'string' ? parsed.description.trim() : '';
   if (!title || !Array.isArray(parsed.days) || parsed.days.length === 0) return null;
 
-  // Tolerate the model returning a slightly-off count, but require it be close and
-  // renumber sequentially so `day` is always 1..N contiguous.
   if (Math.abs(parsed.days.length - expectedDays) > 2) return null;
 
   const days = [];

@@ -20,33 +20,19 @@ const UniTrash2 = withUnistyles(Trash2, (theme) => ({ color: theme.colors.semant
 
 type Props = {
   visible: boolean;
-  /** Reference label, e.g. "João 3:16". */
   reference: string;
-  /**
-   * Color checkmark on the picker — set when every selected verse shares one
-   * color (a single verse's color, or a uniformly-highlighted range). Null on
-   * mixed/unhighlighted selections.
-   */
   currentColor: HighlightColor | null;
-  /**
-   * Whether the "Remove highlight" row shows. Decoupled from `currentColor`
-   * because a mixed-color range has no single checkmark but IS removable.
-   */
   showRemove: boolean;
   onPick: (color: HighlightColor) => void;
   onRemove: () => void;
   onClose: () => void;
-  /** Whether this verse is bookmarked. */
   isBookmarked: boolean;
   onToggleBookmark: () => void;
-  /** Whether this verse already has a note (changes the action label). */
   hasNote: boolean;
   onOpenNote: () => void;
   onExplain: () => void;
   onPray: () => void;
-  /** Ref to the wrapper around the Explain button, for the first-time AI tour spotlight (see `src/lib/ai-features-tour.ts`). */
   explainTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
-  /** Ref to the wrapper around the Prayer button, for the first-time AI tour spotlight. */
   prayerTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
@@ -70,14 +56,6 @@ export function VerseActionSheet({
   const translate = useTranslate();
   const sheetRef = useRef<BottomSheet>(null);
 
-  // BottomSheet is not wrapped with withUnistyles: gorhom's internals read
-  // Reanimated shared values (animatedIndex/animatedPosition) during their own
-  // render, and forcing this component to re-render on every theme tick (which
-  // withUnistyles would do) trips Reanimated's strict-mode "reading value during
-  // render" warning even while the sheet is closed/off-screen. Instead we read
-  // the theme name reactively (a plain Zustand string, not a shared-value proxy)
-  // and derive plain style objects — cheap, and doesn't force BottomSheet's
-  // internal re-render machinery.
   const themeName = useThemeStore((s) => s.theme);
   const { colors, radius } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
@@ -87,8 +65,6 @@ export function VerseActionSheet({
   };
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
 
-  // Drive the imperative sheet from the declarative `visible` prop so the
-  // Reader keeps its existing show/hide contract.
   useEffect(() => {
     if (visible) {
       sheetRef.current?.expand();
@@ -97,8 +73,6 @@ export function VerseActionSheet({
     }
   }, [visible]);
 
-  // Force-close on screen blur (tab switch / navigation away) — the sheet is
-  // screen-local UI and shouldn't stay mounted-open over an unrelated screen.
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -107,7 +81,6 @@ export function VerseActionSheet({
     }, [])
   );
 
-  // Fire onClose when the sheet settles closed (covers swipe-down and backdrop tap).
   const handleChange = useCallback(
     (index: number) => {
       if (index === -1 && visible) {
@@ -207,11 +180,6 @@ export function VerseActionSheet({
 
         <View style={styles.actions}>
           {actions.map((action) =>
-            // `Button` doesn't forward refs (it's pressto's PressableScale, a
-            // function component) — the tour library needs a ref to a real host
-            // component to measure via `measureInWindow`, so the layout style
-            // (`styles.action`) moves to a wrapping View that carries the ref,
-            // and the Button itself just fills it.
             action.targetRef ? (
               <View key={action.key} ref={action.targetRef} style={styles.action}>
                 <Button
@@ -291,8 +259,6 @@ const styles = StyleSheet.create((theme) => ({
     width: '46%',
     height: 48,
   },
-  // For an action wrapped in a ref-carrying View (see the tour-guide target
-  // refs above) — the View owns the `action` size, this just fills it.
   actionFill: {
     width: '100%',
     height: '100%',

@@ -4,6 +4,7 @@ const en = {
     share: 'Share',
     backgroundColors: 'Background colors',
     error: 'Could not export the image.',
+    unavailable: 'Sharing is not available on this device.',
     loadError: 'Could not load this passage. Go back and try again.',
     tooLong: 'This passage does not fit on the card.',
     forest: 'Forest',

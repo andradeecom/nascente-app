@@ -4,6 +4,7 @@ const pt = {
     share: 'Compartilhar',
     backgroundColors: 'Cores de fundo',
     error: 'Não foi possível exportar a imagem.',
+    unavailable: 'Compartilhar não está disponível neste dispositivo.',
     loadError: 'Não foi possível carregar a passagem. Volte e tente novamente.',
     tooLong: 'Esta passagem não cabe no cartão.',
     forest: 'Floresta',

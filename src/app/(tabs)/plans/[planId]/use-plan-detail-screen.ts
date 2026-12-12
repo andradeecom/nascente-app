@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -36,6 +36,10 @@ export default function usePlanDetailScreen() {
   const archivePlan = useArchivePlan();
   const tier = useTier();
   const isPro = useIsPro();
+  const isProRef = useRef(isPro);
+  useLayoutEffect(() => {
+    isProRef.current = isPro;
+  }, [isPro]);
   const { openPro, requiresAccount } = useProGate();
 
   useSyncOnFocus();
@@ -131,8 +135,10 @@ export default function usePlanDetailScreen() {
       {
         text: translate('plans.remove.confirm'),
         style: 'destructive',
-        onPress: () =>
-          archivePlan.mutate({ userPlanId: enrollment.id, planId: plan.id }, { onSuccess: () => router.back() }),
+        onPress: () => {
+          if (!isProRef.current) return;
+          archivePlan.mutate({ userPlanId: enrollment.id, planId: plan.id }, { onSuccess: () => router.back() });
+        },
       },
     ]);
   }, [enrollment, plan, archivePlan, router, translate]);

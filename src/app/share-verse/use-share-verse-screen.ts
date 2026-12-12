@@ -32,7 +32,7 @@ export default function useShareVerseScreen() {
   } | null>(null);
   const [layoutCard, setLayoutCard] = useState<NonNullable<ReturnType<typeof buildShareCard>> | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sharingAvailable, setSharingAvailable] = useState(false);
+  const [sharingAvailable, setSharingAvailable] = useState<boolean | null>(Platform.OS === 'web' ? false : null);
   const busyRef = useRef(false);
   const presetChosen = useRef(false);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
@@ -40,7 +40,7 @@ export default function useShareVerseScreen() {
   const loadState = !requestKey ? 'error' : loaded?.key !== requestKey ? 'loading' : card ? 'ready' : 'error';
   const fits = !!card && fitResult?.card === card && fitResult.fits;
   const laidOut = !!card && layoutCard === card;
-  const canShare = sharingAvailable && !!card && fits && laidOut && !busy;
+  const canShare = sharingAvailable === true && !!card && fits && laidOut && !busy;
   const current = useRef<{ key: string | null; card: typeof card; fits: boolean; laidOut: boolean; mounted: boolean }>({
     key: null,
     card: null,
@@ -177,6 +177,7 @@ export default function useShareVerseScreen() {
     setLaidOut,
     busy,
     canShare,
+    sharingAvailable,
     loadState,
     requestKey,
     share: run,

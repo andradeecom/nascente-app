@@ -30,6 +30,7 @@ export default function ShareVerseScreen() {
     setLaidOut,
     busy,
     canShare,
+    sharingAvailable,
     loadState,
     share,
     requestKey,
@@ -89,6 +90,11 @@ export default function ShareVerseScreen() {
             style={styles.shareButton}
             icon={<ShareIcon size={20} />}
           />
+          {sharingAvailable === false ? (
+            <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary} style={styles.heading}>
+              {translate('verseShare.unavailable')}
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>

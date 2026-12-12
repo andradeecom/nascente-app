@@ -233,6 +233,7 @@ export function VerseActionSheet({
             <Text variant={TEXT_VARIANTS.Caption}>{translate('study.proRequired')}</Text>
           </View>
         ) : null}
+        <View style={styles.divider} />
         {shareActions.map((action) => (
           <Button
             key={action.key}

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useGenerateAiPlan, useSaveAiPlan } from '@/hooks/use-ai-plan-generate';
+import { useGenerateAiPlan, useSaveAiPlan } from '@/hooks';
 import { useReaderStore } from '@/stores/reader';
 import { getBookName } from '@/services/bible';
 import { useTranslate } from '@/i18n';

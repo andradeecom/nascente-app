@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { useAppleLogin, useGoogleLogin, useRegister } from '@/hooks/use-auth';
+import { useAppleLogin, useGoogleLogin, useRegister } from '@/hooks';
 import { translate } from '@/i18n';
 import Toast from 'react-native-toast-message';
 

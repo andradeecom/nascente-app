@@ -12,7 +12,7 @@ import {
   ActivePlansSection,
   ProLockCard,
 } from '@/components/organisms';
-import { useHomeScreen } from '@/hooks/use-home-screen';
+import { useHomeScreen } from '@/hooks';
 
 export default function HomeScreen() {
   const {

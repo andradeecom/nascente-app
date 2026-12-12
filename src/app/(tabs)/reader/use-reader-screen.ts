@@ -4,21 +4,28 @@ import { useIsFocused, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTourPersistence } from '@wrack/react-native-tour-guide';
-import { useVerses, useBookName } from '@/hooks/use-bible';
+import {
+  useVerses,
+  useBookName,
+  useIsPro,
+  useProGate,
+  useMarkPlanDayComplete,
+  useChapterHighlights,
+  useHighlightActions,
+  useChapterBookmarks,
+  useBookmarkActions,
+  useChapterNotes,
+  useNoteActions,
+  useSyncOnFocus,
+  useAiGenerate,
+} from '@/hooks';
 import { hapticSelect, hapticConfirm, hapticSuccess, hapticWarning } from '@/lib/haptics';
 import { useReaderStore } from '@/stores/reader';
 import { usePlanReadingStore } from '@/stores/plan-reading';
 import { computeStreak, useReadingProgressStore } from '@/stores/reading-progress';
-import { useIsPro, useProGate } from '@/hooks/use-profile';
-import { useMarkPlanDayComplete } from '@/hooks/use-reading-plans';
-import { useChapterHighlights, useHighlightActions } from '@/hooks/use-highlights';
-import { useChapterBookmarks, useBookmarkActions } from '@/hooks/use-bookmarks';
-import { useChapterNotes, useNoteActions } from '@/hooks/use-notes';
-import { useSyncOnFocus } from '@/hooks/use-sync';
 import { useTranslate } from '@/i18n';
 import { getMaxChapter } from '@/services/bible';
 import { useLocaleStore } from '@/stores/locale';
-import { useAiGenerate } from '@/hooks/use-ai-generate';
 import { maybeRequestReview } from '@/lib/review-prompt';
 import { capture } from '@/lib/posthog';
 import { normalizeShareSelection } from '@/lib/verse-share';

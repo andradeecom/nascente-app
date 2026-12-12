@@ -4,7 +4,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { Search, X } from 'lucide-react-native';
 import { Input, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { useBooks, useChapters } from '@/hooks/use-bible';
+import { useBooks, useChapters } from '@/hooks';
 import { useTranslate } from '@/i18n';
 import { filterBooks } from '@/lib/book-search';
 import type { TranslationId, Book } from '@/types/bible';

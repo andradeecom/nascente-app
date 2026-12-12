@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { useTranslate } from '@/i18n';
-import { useProOfferings, revenueCatKeys } from '@/hooks/use-revenuecat';
+import { useProOfferings, revenueCatKeys } from '@/hooks';
 import { isProActive, isUserCancelledError, purchasePackage, restorePurchases } from '@/lib/revenuecat';
 import { capture } from '@/lib/posthog';
 import { useAuthStore } from '@/stores/auth';

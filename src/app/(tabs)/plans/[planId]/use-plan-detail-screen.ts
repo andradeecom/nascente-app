@@ -11,10 +11,11 @@ import {
   useMarkPlanDayComplete,
   usePlanDetail,
   useStartPlan,
-} from '@/hooks/use-reading-plans';
-import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
-import { useSyncOnFocus } from '@/hooks/use-sync';
-import { useTier, useProGate } from '@/hooks/use-profile';
+  useRefetchOnFocus,
+  useSyncOnFocus,
+  useTier,
+  useProGate,
+} from '@/hooks';
 import { ACTIVE_PLAN_LIMIT, isPlanLimitError } from '@/types/subscription';
 import type { PlanCadence, PlanDayGroup, ReadingPlan } from '@/types/reading-plans';
 

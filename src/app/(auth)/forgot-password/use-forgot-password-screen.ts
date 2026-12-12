@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForgotPassword } from '@/hooks/use-auth';
+import { useForgotPassword } from '@/hooks';
 import { translate } from '@/i18n';
 import Toast from 'react-native-toast-message';
 

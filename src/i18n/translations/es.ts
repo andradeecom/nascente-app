@@ -1,4 +1,19 @@
 const es = {
+  verseShare: {
+    title: 'Compartir versículo',
+    share: 'Compartir',
+    backgroundColors: 'Colores de fondo',
+    error: 'No se pudo exportar la imagen.',
+    unavailable: 'Compartir no está disponible en este dispositivo.',
+    loadError: 'No se pudo cargar el pasaje. Vuelve atrás e inténtalo de nuevo.',
+    tooLong: 'Este pasaje no cabe en la tarjeta.',
+    forest: 'Bosque',
+    sage: 'Salvia',
+    mist: 'Niebla',
+    paper: 'Papel',
+    parchment: 'Pergamino',
+    night: 'Noche',
+  },
   common: {
     welcome: 'Bienvenido, {{name}}!',
     loading: 'Cargando...',
@@ -213,6 +228,8 @@ const es = {
     settings: 'Ajustes',
   },
   study: {
+    proRequired: 'Requiere Pro',
+    shareHint: 'Selecciona de 1 a 3 versículos consecutivos para compartir.',
     title: 'Estudio',
     highlightVerse: 'Resaltar versículo',
     removeHighlight: 'Quitar resaltado',
@@ -475,24 +492,6 @@ const es = {
       subtitle: 'Oración',
       loading: 'Preparando tu oración…',
       error: 'No se pudo cargar la oración. Inténtalo de nuevo.',
-    },
-  },
-  aiTour: {
-    explain: {
-      title: 'Pregúntale a la IA sobre este versículo',
-      description: 'Toca aquí para obtener una explicación clara de cualquier versículo o pasaje, justo donde lees.',
-    },
-    prayer: {
-      title: 'Convierte un versículo en oración',
-      description: 'La IA puede convertir este pasaje en una breve oración guiada para tu reflexión.',
-    },
-    devotional: {
-      title: 'Obtén un devocional diario',
-      description: 'Convierte el versículo del día en una breve reflexión devocional, impulsada por IA.',
-    },
-    chapterSummary: {
-      title: 'Resume este capítulo',
-      description: 'Obtén un resumen con IA de todo el capítulo antes de sumergirte en los versículos.',
     },
   },
   aiPlan: {

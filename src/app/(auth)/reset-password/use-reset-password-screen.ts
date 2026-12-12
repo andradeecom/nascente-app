@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useResetPassword } from '@/hooks/use-auth';
+import { useResetPassword } from '@/hooks';
 import { resolveAuthLink, type AuthLinkParams } from '@/lib/auth-link';
 import { translate } from '@/i18n';
 

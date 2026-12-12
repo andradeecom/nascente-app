@@ -1,4 +1,4 @@
-import { useAppleLogin, useGoogleLogin, useLogin, useMockLogin } from '@/hooks/use-auth';
+import { useAppleLogin, useGoogleLogin, useLogin, useMockLogin } from '@/hooks';
 import { translate } from '@/i18n';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';

@@ -1,11 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { useCurrentUserHighlights, useHighlightActions } from '@/hooks/use-highlights';
-import { useCurrentUserBookmarks, useBookmarkActions } from '@/hooks/use-bookmarks';
-import { useCurrentUserNotes, useNoteActions } from '@/hooks/use-notes';
-import { useSyncOnFocus } from '@/hooks/use-sync';
-import { useIsPro, useProGate } from '@/hooks/use-profile';
+import {
+  useCurrentUserHighlights,
+  useHighlightActions,
+  useCurrentUserBookmarks,
+  useBookmarkActions,
+  useCurrentUserNotes,
+  useNoteActions,
+  useSyncOnFocus,
+  useIsPro,
+  useProGate,
+} from '@/hooks';
 import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
 import { useTranslate } from '@/i18n';

@@ -1,0 +1,13 @@
+# Fixture: dedicated English guest simulator/emulator, updated Nascente already running.
+# Before this file: Reader is on bundled WEB Genesis 1, verse 1 visible, no tour/modal.
+# Pass VERSE_TEXT as a unique, safe Maestro regex matching the visible verse 1 text.
+# Verse 1 must have no bookmark or note. Do not enter credentials or submit.
+appId: com.andradee.nascenteapp
+---
+- tapOn: "${VERSE_TEXT}"
+- assertVisible: "Pro required"
+- assertVisible: "^Add bookmark$"
+- assertVisible: "^Add note$"
+- tapOn: "^Add bookmark$"
+- assertVisible: "^Create Account$"
+- assertVisible: "^Start your reading journey$"

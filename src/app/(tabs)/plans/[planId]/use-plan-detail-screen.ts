@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,10 +11,12 @@ import {
   useMarkPlanDayComplete,
   usePlanDetail,
   useStartPlan,
-} from '@/hooks/use-reading-plans';
-import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
-import { useSyncOnFocus } from '@/hooks/use-sync';
-import { useTier, useProGate } from '@/hooks/use-profile';
+  useRefetchOnFocus,
+  useSyncOnFocus,
+  useTier,
+  useIsPro,
+  useProGate,
+} from '@/hooks';
 import { ACTIVE_PLAN_LIMIT, isPlanLimitError } from '@/types/subscription';
 import type { PlanCadence, PlanDayGroup, ReadingPlan } from '@/types/reading-plans';
 
@@ -33,7 +35,12 @@ export default function usePlanDetailScreen() {
   const markComplete = useMarkPlanDayComplete();
   const archivePlan = useArchivePlan();
   const tier = useTier();
-  const { openPro } = useProGate();
+  const isPro = useIsPro();
+  const isProRef = useRef(isPro);
+  useLayoutEffect(() => {
+    isProRef.current = isPro;
+  }, [isPro]);
+  const { openPro, requiresAccount } = useProGate();
 
   useSyncOnFocus();
   useRefetchOnFocus(detail, activePlans);
@@ -49,6 +56,8 @@ export default function usePlanDetailScreen() {
     setLimitModalVisible(false);
     openPro('plans_tab');
   }, [openPro]);
+
+  const handleUpgrade = useCallback(() => openPro('plans_tab'), [openPro]);
 
   const plan = detail.data?.plan ?? null;
   const days = detail.data?.days ?? [];
@@ -126,8 +135,10 @@ export default function usePlanDetailScreen() {
       {
         text: translate('plans.remove.confirm'),
         style: 'destructive',
-        onPress: () =>
-          archivePlan.mutate({ userPlanId: enrollment.id, planId: plan.id }, { onSuccess: () => router.back() }),
+        onPress: () => {
+          if (!isProRef.current) return;
+          archivePlan.mutate({ userPlanId: enrollment.id, planId: plan.id }, { onSuccess: () => router.back() });
+        },
       },
     ]);
   }, [enrollment, plan, archivePlan, router, translate]);
@@ -136,6 +147,9 @@ export default function usePlanDetailScreen() {
 
   return {
     translate,
+    isPro,
+    proRequiresAccount: requiresAccount,
+    handleUpgrade,
     plan,
     days,
     isEnrolled,

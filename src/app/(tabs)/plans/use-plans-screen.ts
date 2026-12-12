@@ -1,10 +1,16 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useActivePlans, useStartPlan, useSuggestedPlans } from '@/hooks/use-reading-plans';
-import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
-import { useSyncOnFocus } from '@/hooks/use-sync';
-import { useTier, useIsPro, useProGate } from '@/hooks/use-profile';
+import {
+  useActivePlans,
+  useStartPlan,
+  useSuggestedPlans,
+  useRefetchOnFocus,
+  useSyncOnFocus,
+  useTier,
+  useIsPro,
+  useProGate,
+} from '@/hooks';
 import { useAuthStore } from '@/stores/auth';
 import { useTranslate } from '@/i18n';
 import { ACTIVE_PLAN_LIMIT, isPlanLimitError } from '@/types/subscription';

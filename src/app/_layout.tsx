@@ -7,7 +7,6 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { QueryClientProvider } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { PressablesConfig } from 'pressto';
-import { TourGuideProvider, TourGuideOverlay } from '@wrack/react-native-tour-guide';
 import { PostHogProvider, PostHogErrorBoundary } from 'posthog-react-native';
 import { queryClient } from '@/lib/query-client';
 import { configureRevenueCat } from '@/lib/revenuecat';
@@ -38,11 +37,8 @@ export default function RootLayout() {
             <QueryClientProvider client={queryClient}>
               <PostHogProvider client={getPostHogClient() ?? undefined} autocapture={false}>
                 <PostHogErrorBoundary>
-                  <TourGuideProvider>
-                    <RootNavigator />
-                    <ToastWithInsets />
-                    <TourGuideOverlay />
-                  </TourGuideProvider>
+                  <RootNavigator />
+                  <ToastWithInsets />
                 </PostHogErrorBoundary>
               </PostHogProvider>
             </QueryClientProvider>

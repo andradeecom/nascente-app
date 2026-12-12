@@ -15,10 +15,9 @@ type ChapterNavBarProps = {
   onPrev: () => void;
   onNext: () => void;
   onSummary?: () => void;
-  summaryTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
-export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary, summaryTargetRef }: ChapterNavBarProps) {
+export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary }: ChapterNavBarProps) {
   const translate = useTranslate();
 
   return (
@@ -31,16 +30,14 @@ export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary, su
       </Pressable>
 
       {onSummary ? (
-        <View ref={summaryTargetRef}>
-          <Button
-            onPress={onSummary}
-            label={`${bookName} ${chapter}`}
-            icon={<ThemedSparkles size={16} strokeWidth={1.5} />}
-            iconPosition="right"
-            variant={BUTTON_VARIANTS.Ghost}
-            size={BUTTON_SIZES.Medium}
-          />
-        </View>
+        <Button
+          onPress={onSummary}
+          label={`${bookName} ${chapter}`}
+          icon={<ThemedSparkles size={16} strokeWidth={1.5} />}
+          iconPosition="right"
+          variant={BUTTON_VARIANTS.Ghost}
+          size={BUTTON_SIZES.Medium}
+        />
       ) : (
         <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
           {bookName} {chapter}

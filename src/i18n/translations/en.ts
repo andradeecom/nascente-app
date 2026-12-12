@@ -1,4 +1,19 @@
 const en = {
+  verseShare: {
+    title: 'Share verse',
+    share: 'Share',
+    backgroundColors: 'Background colors',
+    error: 'Could not export the image.',
+    unavailable: 'Sharing is not available on this device.',
+    loadError: 'Could not load this passage. Go back and try again.',
+    tooLong: 'This passage does not fit on the card.',
+    forest: 'Forest',
+    sage: 'Sage',
+    mist: 'Mist',
+    paper: 'Paper',
+    parchment: 'Parchment',
+    night: 'Night',
+  },
   common: {
     welcome: 'Welcome, {{name}}!',
     loading: 'Loading...',
@@ -212,6 +227,8 @@ const en = {
     settings: 'Settings',
   },
   study: {
+    proRequired: 'Pro required',
+    shareHint: 'Select 1–3 consecutive verses to share.',
     title: 'Study',
     highlightVerse: 'Highlight verse',
     removeHighlight: 'Remove highlight',
@@ -474,24 +491,6 @@ const en = {
       subtitle: 'Prayer prompt',
       loading: 'Preparing your prayer…',
       error: 'Could not load the prayer prompt. Please try again.',
-    },
-  },
-  aiTour: {
-    explain: {
-      title: 'Ask AI about this verse',
-      description: 'Tap here for a clear explanation of any verse or passage, right where you read it.',
-    },
-    prayer: {
-      title: 'Turn a verse into a prayer',
-      description: 'AI can turn this passage into a short prayer prompt to guide your reflection.',
-    },
-    devotional: {
-      title: 'Get a daily devotional',
-      description: 'Turn the verse of the day into a short devotional reflection, powered by AI.',
-    },
-    chapterSummary: {
-      title: 'Summarize this chapter',
-      description: 'Get an AI summary of the whole chapter before you dive into the verses.',
     },
   },
   aiPlan: {

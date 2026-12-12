@@ -1,4 +1,19 @@
 const pt = {
+  verseShare: {
+    title: 'Compartilhar versículo',
+    share: 'Compartilhar',
+    backgroundColors: 'Cores de fundo',
+    error: 'Não foi possível exportar a imagem.',
+    unavailable: 'Compartilhar não está disponível neste dispositivo.',
+    loadError: 'Não foi possível carregar a passagem. Volte e tente novamente.',
+    tooLong: 'Esta passagem não cabe no cartão.',
+    forest: 'Floresta',
+    sage: 'Sálvia',
+    mist: 'Névoa',
+    paper: 'Papel',
+    parchment: 'Pergaminho',
+    night: 'Noite',
+  },
   common: {
     welcome: 'Bem-vindo, {{name}}!',
     loading: 'Carregando...',
@@ -213,6 +228,8 @@ const pt = {
     settings: 'Ajustes',
   },
   study: {
+    proRequired: 'Requer Pro',
+    shareHint: 'Selecione de 1 a 3 versículos consecutivos para compartilhar.',
     title: 'Estudo',
     highlightVerse: 'Destacar versículo',
     removeHighlight: 'Remover destaque',
@@ -475,24 +492,6 @@ const pt = {
       subtitle: 'Oração',
       loading: 'Preparando sua oração…',
       error: 'Não foi possível carregar a oração. Tente novamente.',
-    },
-  },
-  aiTour: {
-    explain: {
-      title: 'Pergunte à IA sobre este versículo',
-      description: 'Toque aqui para obter uma explicação clara de qualquer versículo ou passagem, onde estiver lendo.',
-    },
-    prayer: {
-      title: 'Transforme um versículo em oração',
-      description: 'A IA pode transformar esta passagem numa oração breve para guiar a sua reflexão.',
-    },
-    devotional: {
-      title: 'Receba um devocional diário',
-      description: 'Transforme o versículo do dia numa breve reflexão devocional, com ajuda da IA.',
-    },
-    chapterSummary: {
-      title: 'Resuma este capítulo',
-      description: 'Obtenha um resumo do capítulo inteiro com IA antes de mergulhar nos versículos.',
     },
   },
   aiPlan: {

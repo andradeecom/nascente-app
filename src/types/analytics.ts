@@ -1,5 +1,15 @@
 export type ProGateSource =
-  'chapter_summary' | 'translation_picker' | 'study_tab' | 'plans_tab' | 'home_plans' | 'home_devotional';
+  | 'chapter_summary'
+  | 'translation_picker'
+  | 'study_tab'
+  | 'plans_tab'
+  | 'home_plans'
+  | 'home_devotional'
+  | 'reader_verse_highlight'
+  | 'reader_verse_bookmark'
+  | 'reader_verse_note'
+  | 'reader_verse_explain'
+  | 'reader_verse_prayer';
 
 export type PlanCompletionSource = 'reader' | 'detail';
 
@@ -8,6 +18,17 @@ export type StudyItemType = 'highlight' | 'note' | 'bookmark';
 export type OnboardingStep = 'language' | 'translation' | 'preferences' | 'account';
 
 export type AnalyticsEventMap = {
+  verse_share_opened: { source: 'reader' | 'verse_of_the_day'; book_id: number; chapter: number; verse_count: number };
+  verse_share_preset_changed: { preset: 'forest' | 'sage' | 'mist' | 'paper' | 'parchment' | 'night' };
+  verse_share_sheet_opened: {
+    source: 'reader' | 'verse_of_the_day';
+    preset: 'forest' | 'sage' | 'mist' | 'paper' | 'parchment' | 'night';
+    verse_count: number;
+  };
+  verse_share_failed: {
+    action: 'share';
+    reason: 'capture_failed' | 'unavailable' | 'unknown';
+  };
   onboarding_started: Record<string, never>;
   onboarding_step_completed: { step: OnboardingStep; step_index: number };
   onboarding_account_choice: { choice: 'register' | 'guest' };

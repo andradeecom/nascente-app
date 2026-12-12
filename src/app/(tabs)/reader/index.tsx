@@ -54,6 +54,8 @@ export default function ReaderScreen() {
     handlePlanCompleteContinue,
     chapterHighlights,
     selection,
+    canShare,
+    handleShare,
     dragSelection,
     selectionReference,
     selectionColor,
@@ -65,9 +67,7 @@ export default function ReaderScreen() {
     handlePickColor,
     handleRemoveHighlight,
     closeVerseSheet,
-    explainTargetRef,
-    prayerTargetRef,
-    summaryTargetRef,
+
     selectionAllBookmarked,
     handleToggleBookmark,
     selectionHasNote,
@@ -114,7 +114,6 @@ export default function ReaderScreen() {
     onListLayout,
     selecting,
   } = useVerseDragSelect({
-    isPro,
     verses,
     onSelectStart: handleDragSelectStart,
     onSelectUpdate: handleDragSelectUpdate,
@@ -148,10 +147,6 @@ export default function ReaderScreen() {
         </>
       );
 
-      if (!isPro) {
-        return <View style={[styles.verseRow, selected && styles.verseSelected]}>{content}</View>;
-      }
-
       return (
         <Pressable
           onPress={() => handleVersePress(item.verse)}
@@ -161,7 +156,7 @@ export default function ReaderScreen() {
         </Pressable>
       );
     },
-    [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, isPro, tintRange]
+    [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, tintRange]
   );
 
   const listFooter = isPlanDayEnd ? (
@@ -216,7 +211,6 @@ export default function ReaderScreen() {
         onPrev={handlePrevChapter}
         onNext={handleNextChapter}
         onSummary={isPro ? handleOpenSummary : undefined}
-        summaryTargetRef={summaryTargetRef}
       />
 
       <BookChapterPicker
@@ -238,6 +232,9 @@ export default function ReaderScreen() {
 
       <VerseActionSheet
         visible={selection != null}
+        studyLocked={!isPro}
+        canShare={canShare}
+        onShare={handleShare}
         reference={selectionReference}
         currentColor={selectionColor}
         showRemove={selectionHasHighlight}
@@ -250,8 +247,6 @@ export default function ReaderScreen() {
         onOpenNote={handleOpenNote}
         onExplain={handleOpenExplain}
         onPray={handleOpenPray}
-        explainTargetRef={explainTargetRef}
-        prayerTargetRef={prayerTargetRef}
       />
 
       <NoteEditorModal

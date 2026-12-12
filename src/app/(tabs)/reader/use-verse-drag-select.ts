@@ -11,14 +11,13 @@ const MAX_STEP = 14;
 const FAIL_DISTANCE = 15;
 
 type Params = {
-  isPro: boolean;
   verses: Verse[] | undefined;
   onSelectStart: (verse: number) => void;
   onSelectUpdate: (verse: number) => void;
   onSelectEnd: () => void;
 };
 
-export default function useVerseDragSelect({ isPro, verses, onSelectStart, onSelectUpdate, onSelectEnd }: Params) {
+export default function useVerseDragSelect({ verses, onSelectStart, onSelectUpdate, onSelectEnd }: Params) {
   const listRef = useRef<FlashListRef<Verse>>(null);
   const scrollOffsetRef = useRef(0);
   const listHeightRef = useRef(0);
@@ -104,7 +103,6 @@ export default function useVerseDragSelect({ isPro, verses, onSelectStart, onSel
   const gesture = useMemo(() => {
     const pan = Gesture.Pan()
       .runOnJS(true)
-      .enabled(isPro)
       .activateAfterLongPress(LONG_PRESS_MS)
       .maxPointers(1)
       .failOffsetY([-FAIL_DISTANCE, FAIL_DISTANCE])
@@ -114,7 +112,7 @@ export default function useVerseDragSelect({ isPro, verses, onSelectStart, onSel
       .onFinalize(handlePanFinalize);
 
     return Gesture.Simultaneous(pan, Gesture.Native());
-  }, [isPro, handlePanStart, handlePanUpdate, handlePanFinalize]);
+  }, [handlePanStart, handlePanUpdate, handlePanFinalize]);
 
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollOffsetRef.current = e.nativeEvent.contentOffset.y;

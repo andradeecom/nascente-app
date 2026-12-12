@@ -12,7 +12,7 @@ import {
   ActivePlansSection,
   ProLockCard,
 } from '@/components/organisms';
-import { useHomeScreen } from '@/hooks/use-home-screen';
+import { useHomeScreen } from '@/hooks';
 
 export default function HomeScreen() {
   const {
@@ -31,6 +31,7 @@ export default function HomeScreen() {
     activePlans,
     handleContinueReading,
     handleVerseOfTheDay,
+    handleShareVerse,
     handleExplorePlans,
     handleOpenPlan,
     handleOpenPaywall,
@@ -39,7 +40,6 @@ export default function HomeScreen() {
     devotionalContent,
     devotionalLoading,
     devotionalError,
-    devotionalTargetRef,
     handleOpenDevotional,
     closeDevotionalSheet,
     retryDevotional,
@@ -67,8 +67,8 @@ export default function HomeScreen() {
           reference={verseOfTheDay.ref}
           actionLabel={translate('home.readInContext')}
           onPress={handleVerseOfTheDay}
+          onShare={verseText ? handleShareVerse : undefined}
           onDevotional={isPro ? handleOpenDevotional : undefined}
-          devotionalTargetRef={devotionalTargetRef}
         />
 
         <ContinueReadingCard

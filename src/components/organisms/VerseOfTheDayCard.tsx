@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronRight, Sparkles } from 'lucide-react-native';
+import { ChevronRight, Share2, Sparkles } from 'lucide-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { Card } from '../molecules';
 import { useTranslate } from '@/i18n';
@@ -8,6 +8,7 @@ import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
 
 const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.accent }));
 const ThemedSparkles = withUnistyles(Sparkles, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedShare = withUnistyles(Share2, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type VerseOfTheDayCardProps = {
   title: string;
@@ -16,7 +17,7 @@ type VerseOfTheDayCardProps = {
   actionLabel: string;
   onPress: () => void;
   onDevotional?: () => void;
-  devotionalTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
+  onShare?: () => void;
 };
 
 export function VerseOfTheDayCard({
@@ -26,7 +27,7 @@ export function VerseOfTheDayCard({
   actionLabel,
   onPress,
   onDevotional,
-  devotionalTargetRef,
+  onShare,
 }: VerseOfTheDayCardProps) {
   const translate = useTranslate();
 
@@ -53,8 +54,16 @@ export function VerseOfTheDayCard({
           iconPosition="right"
         />
       </Card.Footer>
+      {onShare ? (
+        <Button
+          onPress={onShare}
+          label={translate('verseShare.share')}
+          variant={BUTTON_VARIANTS.Ghost}
+          icon={<ThemedShare size={16} />}
+        />
+      ) : null}
       {onDevotional ? (
-        <View style={styles.devotionalButtonWrapper} ref={devotionalTargetRef}>
+        <View style={styles.devotionalButtonWrapper}>
           <Button
             onPress={onDevotional}
             label={translate('ai.devotional.action')}

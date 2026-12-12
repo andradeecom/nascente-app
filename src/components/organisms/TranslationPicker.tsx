@@ -3,7 +3,7 @@ import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { Check, Lock, X } from 'lucide-react-native';
 import { SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
-import { useIsPro } from '@/hooks/use-profile';
+import { useIsPro } from '@/hooks';
 import { hapticSelect } from '@/lib/haptics';
 import { useLocaleStore } from '@/stores/locale';
 import { FREE_TRANSLATIONS, PRO_TRANSLATIONS, type TranslationId, type TranslationMeta } from '@/types/bible';

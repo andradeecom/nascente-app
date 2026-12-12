@@ -17,10 +17,20 @@ const mockVerses = [1, 2, 3, 4].map((verse) => ({ id: verse, bookId: 1, chapter:
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useIsFocused: () => false }));
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
-jest.mock('@wrack/react-native-tour-guide', () => ({ useTourPersistence: () => ({ startTour: mockNoop }) }));
-jest.mock('@/hooks/use-bible', () => ({
+jest.mock('@/hooks', () => ({
   useVerses: () => ({ data: mockVerses, isLoading: false }),
   useBookName: () => ({ data: 'Genesis' }),
+  useIsPro: () => mockIsPro,
+  useProGate: () => ({ openPro: mockGate }),
+  useMarkPlanDayComplete: () => ({ isPending: false }),
+  useChapterHighlights: () => ({}),
+  useHighlightActions: () => ({ setHighlightRange: mockSetHighlight, removeHighlightRange: mockNoop }),
+  useChapterBookmarks: () => new Set(),
+  useBookmarkActions: () => ({ toggleBookmarkRange: mockNoop }),
+  useChapterNotes: () => ({}),
+  useNoteActions: () => ({ setNote: mockSetNote, removeNote: mockRemoveNote }),
+  useSyncOnFocus: () => mockNoop(),
+  useAiGenerate: () => ({ refetch: mockRefetch }),
 }));
 jest.mock('@/lib/haptics', () => ({
   hapticSelect: jest.fn(),
@@ -36,25 +46,9 @@ jest.mock('@/stores/reading-progress', () => ({
   computeStreak: () => 0,
   useReadingProgressStore: (selector: (s: object) => unknown) => selector({ markChapterRead: mockNoop, readDays: [] }),
 }));
-jest.mock('@/hooks/use-profile', () => ({ useIsPro: () => mockIsPro, useProGate: () => ({ openPro: mockGate }) }));
-jest.mock('@/hooks/use-reading-plans', () => ({ useMarkPlanDayComplete: () => ({ isPending: false }) }));
-jest.mock('@/hooks/use-highlights', () => ({
-  useChapterHighlights: () => ({}),
-  useHighlightActions: () => ({ setHighlightRange: mockSetHighlight, removeHighlightRange: mockNoop }),
-}));
-jest.mock('@/hooks/use-bookmarks', () => ({
-  useChapterBookmarks: () => new Set(),
-  useBookmarkActions: () => ({ toggleBookmarkRange: mockNoop }),
-}));
-jest.mock('@/hooks/use-notes', () => ({
-  useChapterNotes: () => ({}),
-  useNoteActions: () => ({ setNote: mockSetNote, removeNote: mockRemoveNote }),
-}));
-jest.mock('@/hooks/use-sync', () => ({ useSyncOnFocus: () => mockNoop() }));
 jest.mock('@/i18n', () => ({ useTranslate: () => mockNoop }));
 jest.mock('@/services/bible', () => ({ getMaxChapter: mockNoop }));
 jest.mock('@/stores/locale', () => ({ useLocaleStore: () => 'en' }));
-jest.mock('@/hooks/use-ai-generate', () => ({ useAiGenerate: () => ({ refetch: mockRefetch }) }));
 jest.mock('@/lib/review-prompt', () => ({ maybeRequestReview: mockNoop }));
 jest.mock('@/lib/posthog', () => ({ capture: (...args: unknown[]) => mockCapture(...args) }));
 

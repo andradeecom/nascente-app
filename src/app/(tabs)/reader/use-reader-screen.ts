@@ -1,9 +1,6 @@
-import { type ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { type View } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTourPersistence } from '@wrack/react-native-tour-guide';
 import {
   useVerses,
   useBookName,
@@ -76,11 +73,6 @@ export default function useReaderScreen() {
   const dragRef = useRef<{ key: string; range: VerseRange } | null>(null);
   const [noteRange, setNoteRange] = useState<VerseRange | null>(null);
 
-  const explainTargetRef = useRef<ComponentRef<typeof View>>(null);
-  const prayerTargetRef = useRef<ComponentRef<typeof View>>(null);
-  const summaryTargetRef = useRef<ComponentRef<typeof View>>(null);
-  const { startTour: startAiTour } = useTourPersistence(AsyncStorage);
-
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
   const [explainRange, setExplainRange] = useState<VerseRange | null>(null);
   const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain');
@@ -94,21 +86,6 @@ export default function useReaderScreen() {
 
   const { data: verses, isLoading } = useVerses(translationId, bookId, chapter);
   const { data: bookName } = useBookName(translationId, bookId);
-
-  useEffect(() => {
-    if (!isFocused || !isPro || isLoading || !verses?.length) return;
-    startAiTour(
-      [
-        {
-          id: 'ai-chapter-summary',
-          targetRef: summaryTargetRef,
-          title: translate('aiTour.chapterSummary.title'),
-          description: translate('aiTour.chapterSummary.description'),
-        },
-      ],
-      { tourId: 'ai-features-chapter-summary', insets: { top: 0 } }
-    );
-  }, [isFocused, isPro, isLoading, verses, startAiTour, translate]);
 
   const explainPassageText = useMemo(() => buildPassageText(verses, explainRange), [verses, explainRange]);
 
@@ -208,28 +185,6 @@ export default function useReaderScreen() {
     clearSession();
     if (router.canGoBack()) router.back();
   }, [planComplete, clearSession, router]);
-
-  useEffect(() => {
-    if (selection == null || !isPro) return;
-    startAiTour(
-      [
-        {
-          id: 'ai-explain',
-          targetRef: explainTargetRef,
-          title: translate('aiTour.explain.title'),
-          description: translate('aiTour.explain.description'),
-          delayBefore: 400,
-        },
-        {
-          id: 'ai-prayer',
-          targetRef: prayerTargetRef,
-          title: translate('aiTour.prayer.title'),
-          description: translate('aiTour.prayer.description'),
-        },
-      ],
-      { tourId: 'ai-features-reader', insets: { top: 0 } }
-    );
-  }, [selection, isPro, startAiTour, translate]);
 
   const contentKey = `${translationId}:${bookId}:${chapter}`;
   const [selectionKey, setSelectionKey] = useState(contentKey);
@@ -545,9 +500,6 @@ export default function useReaderScreen() {
     handleDragSelectUpdate,
     handleDragSelectEnd,
     closeVerseSheet,
-    explainTargetRef,
-    prayerTargetRef,
-    summaryTargetRef,
     chapterHighlights,
     selectionColor,
     selectionHasHighlight,

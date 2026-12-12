@@ -1,8 +1,5 @@
-import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type View } from 'react-native';
-import { useIsFocused, useRouter } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTourPersistence } from '@wrack/react-native-tour-guide';
+import { useCallback, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslate } from '@/i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
@@ -47,7 +44,6 @@ export function useHomeScreen() {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
-  const isFocused = useIsFocused();
 
   useSyncOnFocus();
 
@@ -76,24 +72,6 @@ export function useHomeScreen() {
     }),
     [verseRef, votdBookName]
   );
-
-  const devotionalTargetRef = useRef<ComponentRef<typeof View>>(null);
-  const { startTour: startHomeAiTour } = useTourPersistence(AsyncStorage);
-
-  useEffect(() => {
-    if (!isFocused || !isPro || verseLoading || !verseText) return;
-    startHomeAiTour(
-      [
-        {
-          id: 'ai-devotional',
-          targetRef: devotionalTargetRef,
-          title: translate('aiTour.devotional.title'),
-          description: translate('aiTour.devotional.description'),
-        },
-      ],
-      { tourId: 'ai-features-home', insets: { top: 5 } }
-    );
-  }, [isFocused, isPro, verseLoading, verseText, startHomeAiTour, translate]);
 
   const [devotionalVisible, setDevotionalVisible] = useState(false);
   const devotionalQuery = useAiGenerate({
@@ -201,7 +179,7 @@ export function useHomeScreen() {
     devotionalContent: devotionalQuery.data?.content ?? null,
     devotionalLoading: devotionalQuery.isFetching,
     devotionalError: devotionalQuery.error as AiGenerateError | null,
-    devotionalTargetRef,
+
     handleOpenDevotional,
     closeDevotionalSheet,
     retryDevotional: devotionalQuery.refetch,

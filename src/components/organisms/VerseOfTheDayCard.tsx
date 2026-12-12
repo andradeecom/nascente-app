@@ -18,7 +18,6 @@ type VerseOfTheDayCardProps = {
   onPress: () => void;
   onDevotional?: () => void;
   onShare?: () => void;
-  devotionalTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 export function VerseOfTheDayCard({
@@ -29,7 +28,6 @@ export function VerseOfTheDayCard({
   onPress,
   onDevotional,
   onShare,
-  devotionalTargetRef,
 }: VerseOfTheDayCardProps) {
   const translate = useTranslate();
 
@@ -65,7 +63,7 @@ export function VerseOfTheDayCard({
         />
       ) : null}
       {onDevotional ? (
-        <View style={styles.devotionalButtonWrapper} ref={devotionalTargetRef}>
+        <View style={styles.devotionalButtonWrapper}>
           <Button
             onPress={onDevotional}
             label={translate('ai.devotional.action')}

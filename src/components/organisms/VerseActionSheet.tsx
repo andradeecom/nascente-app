@@ -47,8 +47,6 @@ type Props = {
   onOpenNote: () => void;
   onExplain: () => void;
   onPray: () => void;
-  explainTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
-  prayerTargetRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 export function VerseActionSheet({
@@ -68,8 +66,6 @@ export function VerseActionSheet({
   onOpenNote,
   onExplain,
   onPray,
-  explainTargetRef,
-  prayerTargetRef,
 }: Props) {
   const translate = useTranslate();
   const sheetRef = useRef<BottomSheet>(null);
@@ -141,14 +137,12 @@ export function VerseActionSheet({
       onPress: onExplain,
       label: translate('ai.explain.action'),
       icon: <UniSparkles size={20} strokeWidth={1.5} />,
-      targetRef: explainTargetRef,
     },
     {
       key: 'prayer',
       onPress: onPray,
       label: translate('ai.prayer.action'),
       icon: <UniHandHeart size={20} strokeWidth={1.5} />,
-      targetRef: prayerTargetRef,
     },
   ];
   const shareActions = [{ key: 'share', onPress: onShare, icon: <UniShare size={20} strokeWidth={1.5} /> }];
@@ -200,32 +194,18 @@ export function VerseActionSheet({
         <View style={styles.divider} />
 
         <View style={styles.actions}>
-          {actions.map((action) =>
-            action.targetRef ? (
-              <View key={action.key} ref={action.targetRef} style={styles.action}>
-                <Button
-                  onPress={action.onPress}
-                  label={action.label}
-                  icon={action.icon}
-                  accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
-                  variant={BUTTON_VARIANTS.Pro}
-                  size={BUTTON_SIZES.Small}
-                  style={styles.actionFill}
-                />
-              </View>
-            ) : (
-              <Button
-                key={action.key}
-                onPress={action.onPress}
-                label={action.label}
-                icon={action.icon}
-                accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
-                variant={BUTTON_VARIANTS.Pro}
-                size={BUTTON_SIZES.Small}
-                style={styles.action}
-              />
-            )
-          )}
+          {actions.map((action) => (
+            <Button
+              key={action.key}
+              onPress={action.onPress}
+              label={action.label}
+              icon={action.icon}
+              accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
+              variant={BUTTON_VARIANTS.Pro}
+              size={BUTTON_SIZES.Small}
+              style={styles.action}
+            />
+          ))}
         </View>
         {studyLocked ? (
           <View style={styles.lock}>
@@ -306,10 +286,6 @@ const styles = StyleSheet.create((theme) => ({
   action: {
     width: '46%',
     height: 48,
-  },
-  actionFill: {
-    width: '100%',
-    height: '100%',
   },
   pressed: {
     opacity: 0.6,

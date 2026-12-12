@@ -40,7 +40,6 @@ export default function HomeScreen() {
     devotionalContent,
     devotionalLoading,
     devotionalError,
-    devotionalTargetRef,
     handleOpenDevotional,
     closeDevotionalSheet,
     retryDevotional,
@@ -70,7 +69,6 @@ export default function HomeScreen() {
           onPress={handleVerseOfTheDay}
           onShare={verseText ? handleShareVerse : undefined}
           onDevotional={isPro ? handleOpenDevotional : undefined}
-          devotionalTargetRef={devotionalTargetRef}
         />
 
         <ContinueReadingCard

@@ -31,6 +31,7 @@ export default function HomeScreen() {
     activePlans,
     handleContinueReading,
     handleVerseOfTheDay,
+    handleShareVerse,
     handleExplorePlans,
     handleOpenPlan,
     handleOpenPaywall,
@@ -67,6 +68,7 @@ export default function HomeScreen() {
           reference={verseOfTheDay.ref}
           actionLabel={translate('home.readInContext')}
           onPress={handleVerseOfTheDay}
+          onShare={verseText ? handleShareVerse : undefined}
           onDevotional={isPro ? handleOpenDevotional : undefined}
           devotionalTargetRef={devotionalTargetRef}
         />

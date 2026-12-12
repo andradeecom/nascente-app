@@ -1,4 +1,18 @@
 const es = {
+  verseShare: {
+    title: 'Compartir versículo',
+    share: 'Compartir',
+    backgroundColors: 'Colores de fondo',
+    error: 'No se pudo exportar la imagen.',
+    loadError: 'No se pudo cargar el pasaje. Vuelve atrás e inténtalo de nuevo.',
+    tooLong: 'Este pasaje no cabe en la tarjeta.',
+    forest: 'Bosque',
+    sage: 'Salvia',
+    mist: 'Niebla',
+    paper: 'Papel',
+    parchment: 'Pergamino',
+    night: 'Noche',
+  },
   common: {
     welcome: 'Bienvenido, {{name}}!',
     loading: 'Cargando...',
@@ -213,6 +227,8 @@ const es = {
     settings: 'Ajustes',
   },
   study: {
+    proRequired: 'Requiere Pro',
+    shareHint: 'Selecciona de 1 a 3 versículos consecutivos para compartir.',
     title: 'Estudio',
     highlightVerse: 'Resaltar versículo',
     removeHighlight: 'Quitar resaltado',

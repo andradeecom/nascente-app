@@ -1,4 +1,4 @@
-import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -21,6 +21,7 @@ import { useLocaleStore } from '@/stores/locale';
 import { useAiGenerate } from '@/hooks/use-ai-generate';
 import { maybeRequestReview } from '@/lib/review-prompt';
 import { capture } from '@/lib/posthog';
+import { normalizeShareSelection } from '@/lib/verse-share';
 import { TRANSLATIONS, type TranslationId } from '@/types/bible';
 import type { HighlightColor } from '@/types/study';
 import type { AiGenerateError } from '@/types/ai';
@@ -50,6 +51,13 @@ export default function useReaderScreen() {
 
   const isPro = useIsPro();
   const { openPro } = useProGate();
+  const accessRef = useRef<{ isPro: boolean; openPro: typeof openPro } | null>(null);
+  useLayoutEffect(() => {
+    accessRef.current = { isPro, openPro };
+    return () => {
+      accessRef.current = null;
+    };
+  }, [isPro, openPro]);
   const chapterHighlights = useChapterHighlights(bookId, chapter);
   const { setHighlightRange, removeHighlightRange } = useHighlightActions(translationId);
   const chapterBookmarks = useChapterBookmarks(bookId, chapter);
@@ -195,7 +203,7 @@ export default function useReaderScreen() {
   }, [planComplete, clearSession, router]);
 
   useEffect(() => {
-    if (selection == null) return;
+    if (selection == null || !isPro) return;
     startAiTour(
       [
         {
@@ -214,7 +222,7 @@ export default function useReaderScreen() {
       ],
       { tourId: 'ai-features-reader', insets: { top: 0 } }
     );
-  }, [selection, startAiTour, translate]);
+  }, [selection, isPro, startAiTour, translate]);
 
   const contentKey = `${translationId}:${bookId}:${chapter}`;
   const [selectionKey, setSelectionKey] = useState(contentKey);
@@ -227,14 +235,10 @@ export default function useReaderScreen() {
     setNoteRange(null);
   }
 
-  const handleVersePress = useCallback(
-    (verse: number) => {
-      if (!isPro) return;
-      hapticSelect();
-      setSelection({ start: verse, end: verse });
-    },
-    [isPro]
-  );
+  const handleVersePress = (verse: number) => {
+    hapticSelect();
+    setSelection({ start: verse, end: verse });
+  };
 
   const setDrag = useCallback(
     (range: VerseRange | null) => {
@@ -246,12 +250,11 @@ export default function useReaderScreen() {
 
   const handleDragSelectStart = useCallback(
     (verse: number) => {
-      if (!isPro) return;
       hapticSelect();
       setSelection(null);
       setDrag({ start: verse, end: verse });
     },
-    [isPro, setDrag]
+    [setDrag]
   );
 
   const handleDragSelectUpdate = useCallback(
@@ -274,7 +277,14 @@ export default function useReaderScreen() {
 
   const handlePickColor = useCallback(
     (color: HighlightColor) => {
+      const access = accessRef.current;
+      if (!access) return;
       if (selection == null) return;
+      if (!access.isPro) {
+        setSelection(null);
+        access.openPro('reader_verse_highlight');
+        return;
+      }
       hapticConfirm();
       const verses = rangeVerses(selection);
       setHighlightRange(bookId, chapter, verses, color);
@@ -285,7 +295,14 @@ export default function useReaderScreen() {
   );
 
   const handleRemoveHighlight = useCallback(() => {
+    const access = accessRef.current;
+    if (!access) return;
     if (selection == null) return;
+    if (!access.isPro) {
+      setSelection(null);
+      access.openPro('reader_verse_highlight');
+      return;
+    }
     const verses = rangeVerses(selection);
     removeHighlightRange(bookId, chapter, verses);
     capture('highlight_removed', { book_id: bookId, chapter, verse_count: verses.length });
@@ -293,7 +310,14 @@ export default function useReaderScreen() {
   }, [selection, bookId, chapter, removeHighlightRange]);
 
   const handleToggleBookmark = useCallback(() => {
+    const access = accessRef.current;
+    if (!access) return;
     if (selection == null) return;
+    if (!access.isPro) {
+      setSelection(null);
+      access.openPro('reader_verse_bookmark');
+      return;
+    }
     hapticConfirm();
     const verses = rangeVerses(selection);
     const enabled = toggleBookmarkRange(bookId, chapter, verses);
@@ -308,7 +332,14 @@ export default function useReaderScreen() {
   const closeVerseSheet = useCallback(() => setSelection(null), []);
 
   const handleOpenNote = useCallback(() => {
+    const access = accessRef.current;
+    if (!access) return;
     if (selection == null) return;
+    if (!access.isPro) {
+      setSelection(null);
+      access.openPro('reader_verse_note');
+      return;
+    }
     setNoteRange(selection);
     setSelection(null);
   }, [selection]);
@@ -317,6 +348,8 @@ export default function useReaderScreen() {
 
   const handleSaveNote = useCallback(
     (body: string) => {
+      const access = accessRef.current;
+      if (!access?.isPro) return;
       if (noteRange == null) return;
       hapticConfirm();
       const verseEnd = noteRange.end > noteRange.start ? noteRange.end : null;
@@ -333,6 +366,8 @@ export default function useReaderScreen() {
   );
 
   const handleDeleteNote = useCallback(() => {
+    const access = accessRef.current;
+    if (!access?.isPro) return;
     if (noteRange == null) return;
     hapticWarning();
     removeNote(bookId, chapter, noteRange.start);
@@ -345,33 +380,50 @@ export default function useReaderScreen() {
   }, [noteRange, bookId, chapter, removeNote]);
 
   const handleOpenExplain = useCallback(() => {
+    const access = accessRef.current;
+    if (!access) return;
     if (selection == null) return;
+    if (!access.isPro) {
+      setSelection(null);
+      access.openPro('reader_verse_explain');
+      return;
+    }
     setExplainRange(selection);
     setExplainMode('explain');
     setSelection(null);
   }, [selection]);
 
-  const handleToggleExplainMode = useCallback((mode: 'explain' | 'explain_simple') => {
+  const handleToggleExplainMode = (mode: 'explain' | 'explain_simple') => {
+    if (!accessRef.current?.isPro) return;
     setExplainMode(mode);
-  }, []);
+  };
 
   const closeExplainSheet = useCallback(() => setExplainRange(null), []);
 
   const handleOpenPray = useCallback(() => {
+    const access = accessRef.current;
+    if (!access) return;
     if (selection == null) return;
+    if (!access.isPro) {
+      setSelection(null);
+      access.openPro('reader_verse_prayer');
+      return;
+    }
     setPrayerRange(selection);
     setSelection(null);
   }, [selection]);
 
   const closePrayerSheet = useCallback(() => setPrayerRange(null), []);
 
-  const handleOpenSummary = useCallback(() => {
-    if (!isPro) {
-      openPro('chapter_summary');
+  const handleOpenSummary = () => {
+    const access = accessRef.current;
+    if (!access) return;
+    if (!access.isPro) {
+      access.openPro('chapter_summary');
       return;
     }
     setSummaryVisible(true);
-  }, [isPro, openPro]);
+  };
 
   const closeSummarySheet = useCallback(() => setSummaryVisible(false), []);
 
@@ -429,6 +481,30 @@ export default function useReaderScreen() {
   const selectionAllBookmarked = selection != null && rangeVerses(selection).every((v) => chapterBookmarks.has(v));
   const selectionNote = selection != null ? (chapterNotes[selection.start] ?? null) : null;
   const noteForEditor = noteRange != null ? (chapterNotes[noteRange.start] ?? null) : null;
+  const shareRange = selection && normalizeShareSelection(selection.start, selection.end);
+  const canShare =
+    !!shareRange &&
+    !!verses &&
+    rangeVerses(shareRange).every(
+      (number) =>
+        verses.filter((verse) => verse.bookId === bookId && verse.chapter === chapter && verse.verse === number)
+          .length === 1
+    );
+  const handleShare = () => {
+    if (!canShare || !shareRange) return;
+    setSelection(null);
+    router.push({
+      pathname: '/share-verse',
+      params: {
+        translationId,
+        bookId: String(bookId),
+        chapter: String(chapter),
+        verseStart: String(shareRange.start),
+        verseEnd: String(shareRange.end),
+        source: 'reader',
+      },
+    });
+  };
 
   return {
     translationId,
@@ -453,6 +529,8 @@ export default function useReaderScreen() {
     planComplete,
     handlePlanCompleteContinue,
     selection,
+    canShare,
+    handleShare,
     dragSelection,
     selectionReference: selection != null ? formatRangeReference(bookName ?? '', chapter, selection) : '',
     handleVersePress,
@@ -480,7 +558,7 @@ export default function useReaderScreen() {
     handleSaveNote,
     handleDeleteNote,
     closeNoteEditor,
-    explainVisible: explainRange != null,
+    explainVisible: isPro && explainRange != null,
     explainReference: explainRange != null ? formatRangeReference(bookName ?? '', chapter, explainRange) : '',
     explainMode,
     explainContent: explainQuery.data?.content ?? null,
@@ -489,21 +567,27 @@ export default function useReaderScreen() {
     handleOpenExplain,
     handleToggleExplainMode,
     closeExplainSheet,
-    retryExplain: explainQuery.refetch,
+    retryExplain: () => {
+      if (accessRef.current?.isPro) void explainQuery.refetch();
+    },
     summaryVisible,
     summaryContent: summaryQuery.data?.content ?? null,
     summaryLoading: summaryQuery.isFetching,
     summaryError: summaryQuery.error as AiGenerateError | null,
     handleOpenSummary,
     closeSummarySheet,
-    retrySummary: summaryQuery.refetch,
-    prayerVisible: prayerRange != null,
+    retrySummary: () => {
+      if (accessRef.current?.isPro) void summaryQuery.refetch();
+    },
+    prayerVisible: isPro && prayerRange != null,
     prayerReference: prayerRange != null ? formatRangeReference(bookName ?? '', chapter, prayerRange) : '',
     prayerContent: prayerQuery.data?.content ?? null,
     prayerLoading: prayerQuery.isFetching,
     prayerError: prayerQuery.error as AiGenerateError | null,
     handleOpenPray,
     closePrayerSheet,
-    retryPrayer: prayerQuery.refetch,
+    retryPrayer: () => {
+      if (accessRef.current?.isPro) void prayerQuery.refetch();
+    },
   };
 }

@@ -135,6 +135,20 @@ export function useHomeScreen() {
     router.push('/(tabs)/reader');
   };
 
+  const handleShareVerse = () => {
+    router.push({
+      pathname: '/share-verse',
+      params: {
+        translationId,
+        bookId: String(verseRef.bookId),
+        chapter: String(verseRef.chapter),
+        verseStart: String(verseRef.verse),
+        verseEnd: String(verseRef.verse),
+        source: 'verse_of_the_day',
+      },
+    });
+  };
+
   const handleExplorePlans = () => {
     router.push('/(tabs)/plans');
   };
@@ -177,6 +191,7 @@ export function useHomeScreen() {
     activePlans,
     handleContinueReading,
     handleVerseOfTheDay,
+    handleShareVerse,
     handleExplorePlans,
     handleSignIn,
     handleOpenPlan,

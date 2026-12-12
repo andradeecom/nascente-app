@@ -1,4 +1,18 @@
 const en = {
+  verseShare: {
+    title: 'Share verse',
+    share: 'Share',
+    backgroundColors: 'Background colors',
+    error: 'Could not export the image.',
+    loadError: 'Could not load this passage. Go back and try again.',
+    tooLong: 'This passage does not fit on the card.',
+    forest: 'Forest',
+    sage: 'Sage',
+    mist: 'Mist',
+    paper: 'Paper',
+    parchment: 'Parchment',
+    night: 'Night',
+  },
   common: {
     welcome: 'Welcome, {{name}}!',
     loading: 'Loading...',
@@ -212,6 +226,8 @@ const en = {
     settings: 'Settings',
   },
   study: {
+    proRequired: 'Pro required',
+    shareHint: 'Select 1–3 consecutive verses to share.',
     title: 'Study',
     highlightVerse: 'Highlight verse',
     removeHighlight: 'Remove highlight',

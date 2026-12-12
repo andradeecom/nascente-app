@@ -3,7 +3,17 @@ import { Pressable, View, Platform } from 'react-native';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
-import { Bookmark, BookmarkCheck, Check, HandHeart, NotebookPen, Sparkles, Trash2 } from 'lucide-react-native';
+import {
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  HandHeart,
+  LockKeyhole,
+  NotebookPen,
+  Share2,
+  Sparkles,
+  Trash2,
+} from 'lucide-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useTranslate } from '@/i18n';
@@ -17,9 +27,14 @@ const UniNotebookPen = withUnistyles(NotebookPen, (theme) => ({ color: theme.col
 const UniSparkles = withUnistyles(Sparkles, (theme) => ({ color: theme.colors.semantic.textPrimary }));
 const UniHandHeart = withUnistyles(HandHeart, (theme) => ({ color: theme.colors.semantic.textPrimary }));
 const UniTrash2 = withUnistyles(Trash2, (theme) => ({ color: theme.colors.semantic.danger }));
+const UniLock = withUnistyles(LockKeyhole, (theme) => ({ color: theme.colors.semantic.accent }));
+const UniShare = withUnistyles(Share2, (theme) => ({ color: theme.colors.semantic.bgPrimary }));
 
 type Props = {
   visible: boolean;
+  studyLocked: boolean;
+  canShare: boolean;
+  onShare: () => void;
   reference: string;
   currentColor: HighlightColor | null;
   showRemove: boolean;
@@ -38,6 +53,9 @@ type Props = {
 
 export function VerseActionSheet({
   visible,
+  studyLocked,
+  canShare,
+  onShare,
   reference,
   currentColor,
   showRemove,
@@ -133,6 +151,7 @@ export function VerseActionSheet({
       targetRef: prayerTargetRef,
     },
   ];
+  const shareActions = [{ key: 'share', onPress: onShare, icon: <UniShare size={20} strokeWidth={1.5} /> }];
 
   return (
     <BottomSheet
@@ -152,6 +171,7 @@ export function VerseActionSheet({
 
         <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.label}>
           {translate('study.highlightVerse')}
+          {studyLocked ? ` · ${translate('study.proRequired')}` : ''}
         </Text>
         <View style={styles.swatches}>
           {HIGHLIGHT_COLORS.map((color) => (
@@ -161,6 +181,7 @@ export function VerseActionSheet({
               style={[styles.swatch, { backgroundColor: HIGHLIGHT_HEX[color] }]}
               accessibilityRole="button"
               accessibilityLabel={color}
+              accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
             >
               {currentColor === color ? <Check size={18} color="#1A1A1A" strokeWidth={3} /> : null}
             </Pressable>
@@ -186,6 +207,7 @@ export function VerseActionSheet({
                   onPress={action.onPress}
                   label={action.label}
                   icon={action.icon}
+                  accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
                   variant={BUTTON_VARIANTS.Pro}
                   size={BUTTON_SIZES.Small}
                   style={styles.actionFill}
@@ -197,6 +219,7 @@ export function VerseActionSheet({
                 onPress={action.onPress}
                 label={action.label}
                 icon={action.icon}
+                accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
                 variant={BUTTON_VARIANTS.Pro}
                 size={BUTTON_SIZES.Small}
                 style={styles.action}
@@ -204,6 +227,30 @@ export function VerseActionSheet({
             )
           )}
         </View>
+        {studyLocked ? (
+          <View style={styles.lock}>
+            <UniLock size={14} />
+            <Text variant={TEXT_VARIANTS.Caption}>{translate('study.proRequired')}</Text>
+          </View>
+        ) : null}
+        {shareActions.map((action) => (
+          <Button
+            key={action.key}
+            onPress={action.onPress}
+            icon={action.icon}
+            label={translate('verseShare.share')}
+            accessibilityHint={!canShare ? translate('study.shareHint') : undefined}
+            disabled={!canShare}
+            variant={BUTTON_VARIANTS.Primary}
+            size={BUTTON_SIZES.Large}
+            fullWidth
+          />
+        ))}
+        {!canShare ? (
+          <Text variant={TEXT_VARIANTS.Caption} style={styles.label}>
+            {translate('study.shareHint')}
+          </Text>
+        ) : null}
       </BottomSheetView>
     </BottomSheet>
   );
@@ -266,4 +313,5 @@ const styles = StyleSheet.create((theme) => ({
   pressed: {
     opacity: 0.6,
   },
+  lock: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: theme.spacing[1] },
 }));

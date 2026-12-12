@@ -54,6 +54,8 @@ export default function ReaderScreen() {
     handlePlanCompleteContinue,
     chapterHighlights,
     selection,
+    canShare,
+    handleShare,
     dragSelection,
     selectionReference,
     selectionColor,
@@ -114,7 +116,6 @@ export default function ReaderScreen() {
     onListLayout,
     selecting,
   } = useVerseDragSelect({
-    isPro,
     verses,
     onSelectStart: handleDragSelectStart,
     onSelectUpdate: handleDragSelectUpdate,
@@ -148,10 +149,6 @@ export default function ReaderScreen() {
         </>
       );
 
-      if (!isPro) {
-        return <View style={[styles.verseRow, selected && styles.verseSelected]}>{content}</View>;
-      }
-
       return (
         <Pressable
           onPress={() => handleVersePress(item.verse)}
@@ -161,7 +158,7 @@ export default function ReaderScreen() {
         </Pressable>
       );
     },
-    [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, isPro, tintRange]
+    [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, tintRange]
   );
 
   const listFooter = isPlanDayEnd ? (
@@ -238,6 +235,9 @@ export default function ReaderScreen() {
 
       <VerseActionSheet
         visible={selection != null}
+        studyLocked={!isPro}
+        canShare={canShare}
+        onShare={handleShare}
         reference={selectionReference}
         currentColor={selectionColor}
         showRemove={selectionHasHighlight}

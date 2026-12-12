@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useGenerateAiPlan, useSaveAiPlan } from '@/hooks';
+import { useGenerateAiPlan, useIsPro, useProGate, useSaveAiPlan } from '@/hooks';
 import { useReaderStore } from '@/stores/reader';
 import { getBookName } from '@/services/bible';
 import { useTranslate } from '@/i18n';
@@ -32,6 +32,8 @@ export default function useCreatePlanScreen() {
   const translate = useTranslate();
   const generate = useGenerateAiPlan();
   const save = useSaveAiPlan();
+  const isPro = useIsPro();
+  const { openPro, requiresAccount } = useProGate();
   const translationId = useReaderStore((s) => s.translationId);
 
   const [step, setStep] = useState<Step>('input');
@@ -53,6 +55,10 @@ export default function useCreatePlanScreen() {
   }, []);
 
   const handleGenerate = useCallback(async () => {
+    if (!isPro) {
+      openPro('plans_tab');
+      return;
+    }
     const trimmed = topic.trim();
     if (!trimmed) return;
     try {
@@ -84,7 +90,7 @@ export default function useCreatePlanScreen() {
         Toast.show({ type: 'error', text1: translate('aiPlan.errors.generateFailed') });
       }
     }
-  }, [topic, days, generate, translationId, translate]);
+  }, [topic, days, generate, translationId, translate, isPro, openPro]);
 
   const handleBackToInput = useCallback(() => {
     setStep('input');
@@ -110,8 +116,13 @@ export default function useCreatePlanScreen() {
     }
   }, [preview, save, router, translate]);
 
+  const handleUpgrade = useCallback(() => openPro('plans_tab'), [openPro]);
+
   return {
     translate,
+    isPro,
+    proRequiresAccount: requiresAccount,
+    handleUpgrade,
     step,
     topic,
     setTopic,

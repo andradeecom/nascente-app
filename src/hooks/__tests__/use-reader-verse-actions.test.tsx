@@ -184,6 +184,20 @@ test('retained note writes and AI callbacks are inert after downgrade', async ()
   expect(result.current.explainMode).toBe('explain');
 });
 
+test('open summary sheet and note editor close after downgrade', async () => {
+  mockIsPro = true;
+  const { result, rerender } = await renderHook(() => useReaderScreen());
+  await act(() => result.current.handleOpenSummary());
+  expect(result.current.summaryVisible).toBe(true);
+  await act(() => result.current.handleVersePress(1));
+  await act(() => result.current.handleOpenNote());
+  expect(result.current.noteEditorVisible).toBe(true);
+  mockIsPro = false;
+  await rerender({});
+  expect(result.current.summaryVisible).toBe(false);
+  expect(result.current.noteEditorVisible).toBe(false);
+});
+
 test.each([
   ['handleRemoveHighlight', 'reader_verse_highlight'],
   ['handleToggleBookmark', 'reader_verse_bookmark'],

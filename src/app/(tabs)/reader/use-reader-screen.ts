@@ -155,9 +155,10 @@ export default function useReaderScreen() {
     if (STREAK_MILESTONES.includes(streak)) capture('reading_streak_reached', { days: streak });
   }, [readDays]);
 
-  const isPlanDayEnd = session !== null && session.bookId === bookId && session.lastChapter === chapter;
+  const isPlanDayEnd = isPro && session !== null && session.bookId === bookId && session.lastChapter === chapter;
 
   const handleFinishPlanDay = useCallback(() => {
+    if (!accessRef.current?.isPro) return;
     if (!session || markComplete.isPending) return;
     markComplete.mutate(
       {
@@ -510,7 +511,7 @@ export default function useReaderScreen() {
     handleToggleBookmark,
     selectionHasNote: selectionNote != null,
     handleOpenNote,
-    noteEditorVisible: noteRange != null,
+    noteEditorVisible: isPro && noteRange != null,
     noteEditorReference: noteRange != null ? formatRangeReference(bookName ?? '', chapter, noteRange) : '',
     noteEditorBody: noteForEditor?.body ?? '',
     noteEditorHasExisting: noteForEditor != null,
@@ -529,7 +530,7 @@ export default function useReaderScreen() {
     retryExplain: () => {
       if (accessRef.current?.isPro) void explainQuery.refetch();
     },
-    summaryVisible,
+    summaryVisible: isPro && summaryVisible,
     summaryContent: summaryQuery.data?.content ?? null,
     summaryLoading: summaryQuery.isFetching,
     summaryError: summaryQuery.error as AiGenerateError | null,

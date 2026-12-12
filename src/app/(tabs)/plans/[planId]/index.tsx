@@ -1,8 +1,9 @@
 import { ActivityIndicator, View, type ViewStyle } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
+import { CalendarCheck } from 'lucide-react-native';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { PlanDayRow, ScreenHeader, UpsellModal } from '@/components/organisms';
+import { PlanDayRow, ProLockCard, ScreenHeader, UpsellModal } from '@/components/organisms';
 import type { PlanDayGroup } from '@/types/reading-plans';
 import usePlanDetailScreen from './use-plan-detail-screen';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
@@ -12,6 +13,9 @@ const ThemedActivityIndicator = withUnistyles(ActivityIndicator, (theme) => ({ c
 export default function PlanDetailScreen() {
   const {
     translate,
+    isPro,
+    proRequiresAccount,
+    handleUpgrade,
     plan,
     days,
     isEnrolled,
@@ -92,6 +96,24 @@ export default function PlanDetailScreen() {
     </View>
   ) : null;
 
+  if (!isPro) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title={translate('plans.detailTitle')} onBack={handleBack} />
+        <View style={styles.lockContent}>
+          <ProLockCard
+            icon={CalendarCheck}
+            title={translate('plans.proLock.title')}
+            description={translate('plans.proLock.description')}
+            ctaLabel={translate('plans.proLock.action')}
+            hint={proRequiresAccount ? translate('paywall.requiresAccount') : undefined}
+            onPress={handleUpgrade}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={plan?.title ?? translate('plans.detailTitle')} onBack={handleBack} />
@@ -145,6 +167,10 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[5],
     paddingTop: theme.spacing[2],
     paddingBottom: theme.spacing[24],
+  },
+  lockContent: {
+    paddingHorizontal: theme.spacing[5],
+    paddingTop: theme.spacing[3],
   },
   header: {
     gap: theme.spacing[5],

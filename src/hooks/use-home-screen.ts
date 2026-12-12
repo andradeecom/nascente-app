@@ -88,7 +88,6 @@ export function useHomeScreen() {
   });
 
   const timeOfDay = getTimeOfDay();
-  // const timeOfDay = 'morning' as TimeOfDay; // TODO: re-enable time-of-day greeting when the design is ready for it
   const greetingKey = GREETING_KEY[timeOfDay];
   const subtitleKey = SUBTITLE_KEY[timeOfDay];
 
@@ -175,7 +174,7 @@ export function useHomeScreen() {
     handleOpenPlan,
     handleOpenPaywall,
     proRequiresAccount: requiresAccount,
-    devotionalVisible,
+    devotionalVisible: isPro && devotionalVisible,
     devotionalContent: devotionalQuery.data?.content ?? null,
     devotionalLoading: devotionalQuery.isFetching,
     devotionalError: devotionalQuery.error as AiGenerateError | null,

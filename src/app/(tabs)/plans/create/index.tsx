@@ -1,9 +1,10 @@
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { Sparkles } from 'lucide-react-native';
 import { Button, Input, SafeAreaView, Slider, Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { AppModal, KeyboardAwareScreen } from '@/components/molecules';
-import { ScreenHeader } from '@/components/organisms';
+import { ProLockCard, ScreenHeader } from '@/components/organisms';
 import useCreatePlanScreen from './use-create-plan-screen';
 
 const EXAMPLE_KEYS = ['anxiety', 'gratitude', 'forgiveness', 'hope', 'grief'] as const;
@@ -11,6 +12,9 @@ const EXAMPLE_KEYS = ['anxiety', 'gratitude', 'forgiveness', 'hope', 'grief'] as
 export default function CreatePlanScreen() {
   const {
     translate,
+    isPro,
+    proRequiresAccount,
+    handleUpgrade,
     step,
     topic,
     setTopic,
@@ -32,6 +36,24 @@ export default function CreatePlanScreen() {
     notice,
     closeNotice,
   } = useCreatePlanScreen();
+
+  if (!isPro) {
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
+        <ScreenHeader title={translate('aiPlan.title')} />
+        <View style={styles.lockContent}>
+          <ProLockCard
+            icon={Sparkles}
+            title={translate('plans.proLock.title')}
+            description={translate('plans.proLock.description')}
+            ctaLabel={translate('plans.proLock.action')}
+            hint={proRequiresAccount ? translate('paywall.requiresAccount') : undefined}
+            onPress={handleUpgrade}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
@@ -193,6 +215,10 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[5],
     paddingTop: theme.spacing[5],
     gap: theme.spacing[8],
+  },
+  lockContent: {
+    paddingHorizontal: theme.spacing[5],
+    paddingTop: theme.spacing[3],
   },
   input: {
     textAlignVertical: 'top',

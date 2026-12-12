@@ -14,6 +14,7 @@ import {
   useRefetchOnFocus,
   useSyncOnFocus,
   useTier,
+  useIsPro,
   useProGate,
 } from '@/hooks';
 import { ACTIVE_PLAN_LIMIT, isPlanLimitError } from '@/types/subscription';
@@ -34,7 +35,8 @@ export default function usePlanDetailScreen() {
   const markComplete = useMarkPlanDayComplete();
   const archivePlan = useArchivePlan();
   const tier = useTier();
-  const { openPro } = useProGate();
+  const isPro = useIsPro();
+  const { openPro, requiresAccount } = useProGate();
 
   useSyncOnFocus();
   useRefetchOnFocus(detail, activePlans);
@@ -50,6 +52,8 @@ export default function usePlanDetailScreen() {
     setLimitModalVisible(false);
     openPro('plans_tab');
   }, [openPro]);
+
+  const handleUpgrade = useCallback(() => openPro('plans_tab'), [openPro]);
 
   const plan = detail.data?.plan ?? null;
   const days = detail.data?.days ?? [];
@@ -137,6 +141,9 @@ export default function usePlanDetailScreen() {
 
   return {
     translate,
+    isPro,
+    proRequiresAccount: requiresAccount,
+    handleUpgrade,
     plan,
     days,
     isEnrolled,

@@ -42,6 +42,7 @@ export type LocalEnrollment = {
   createdAt: string;
   status: UserPlanStatus;
   updatedAt: string;
+  restart?: boolean;
   dirty?: boolean;
   syncedAt?: string | null;
 };

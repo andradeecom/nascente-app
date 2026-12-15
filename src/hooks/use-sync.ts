@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiUserId } from '@/lib/api';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -54,15 +56,26 @@ export function useSync(): void {
       debounce = setTimeout(run, DEBOUNCE_MS);
     };
 
+    const refresh = async () => {
+      if (apiOrigin() && useAuthStore.getState().user?.id === userId) {
+        if (!apiUserId()) await useAuthStore.getState().hydrate();
+        else {
+          const { profile } = await import('@/lib/api-auth');
+          const user = await profile(userId).catch(() => null);
+          if (user && useAuthStore.getState().user?.id === userId) useAuthStore.getState().setAuth(user);
+        }
+      }
+      runDebounced();
+    };
     run();
 
     const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') runDebounced();
+      if (state === 'active') void refresh();
     });
 
     const netSub = NetInfo.addEventListener((state) => {
       const connected = state.isConnected === true;
-      if (connected && !wasConnected) runDebounced();
+      if (connected && (!wasConnected || (apiOrigin() && !apiUserId()))) void refresh();
       wasConnected = connected;
     });
 

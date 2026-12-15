@@ -1,3 +1,4 @@
+import { apiOrigin } from '@/lib/api-config';
 import { useState } from 'react';
 import { Stack, ThemeProvider, DarkTheme, DefaultTheme } from 'expo-router';
 import * as NativeSplash from 'expo-splash-screen';
@@ -33,9 +34,11 @@ export function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={!shouldShowOnboarding}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
           <Stack.Screen name="share-verse" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!shouldShowOnboarding || !!apiOrigin()}>
+          <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

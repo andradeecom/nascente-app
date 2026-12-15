@@ -29,6 +29,8 @@ const en = {
     action: 'Go to Home',
   },
   login: {
+    recoveryNotice:
+      'Already signed up with email? Tap “Forgot password” to set a new password. If you used Google or Apple, continue with the same option.',
     title: 'Welcome Back',
     subtitle: 'Sign in to your account',
     emailLabel: 'Email Address',

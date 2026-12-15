@@ -29,6 +29,8 @@ const pt = {
     action: 'Ir para o início',
   },
   login: {
+    recoveryNotice:
+      'Já usava e-mail e senha? Toque em “Esqueci minha senha” para criar uma nova. Se usava Google ou Apple, continue com a mesma opção.',
     title: 'Bem-vindo de volta',
     subtitle: 'Faça login na sua conta',
     emailLabel: 'Endereço de e-mail',

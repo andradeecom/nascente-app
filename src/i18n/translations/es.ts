@@ -29,6 +29,8 @@ const es = {
     action: 'Ir al inicio',
   },
   login: {
+    recoveryNotice:
+      '¿Ya usabas correo y contraseña? Toca “Olvidé mi contraseña” para crear una nueva. Si usabas Google o Apple, sigue con la misma opción.',
     title: 'Bienvenido de nuevo',
     subtitle: 'Inicia sesión en tu cuenta',
     emailLabel: 'Correo electrónico',

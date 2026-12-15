@@ -1,3 +1,4 @@
+import { useOnboardingStore } from '@/stores/onboarding';
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -10,17 +11,17 @@ type LinkStatus = 'resolving' | 'ready' | 'error';
 export default function useResetPasswordScreen() {
   const params = useLocalSearchParams<AuthLinkParams>();
   const [linkStatus, setLinkStatus] = useState<LinkStatus>('resolving');
-  const resetPasswordMutation = useResetPassword();
+  const resetPasswordMutation = useResetPassword(params.token);
   // A PKCE code can be exchanged only once.
   const resolvedRef = useRef(false);
 
-  const { code, error: linkError, error_code: errorCode, error_description: errorDescription } = params;
+  const { token, code, error: linkError, error_code: errorCode, error_description: errorDescription } = params;
 
   useEffect(() => {
     if (resolvedRef.current) return;
     resolvedRef.current = true;
 
-    resolveAuthLink({ code, error: linkError, error_code: errorCode, error_description: errorDescription }).then(
+    resolveAuthLink({ token, code, error: linkError, error_code: errorCode, error_description: errorDescription }).then(
       (result) => {
         setLinkStatus(result.status === 'success' ? 'ready' : 'error');
         if (result.status === 'error' && __DEV__) {
@@ -28,7 +29,7 @@ export default function useResetPasswordScreen() {
         }
       }
     );
-  }, [code, linkError, errorCode, errorDescription]);
+  }, [token, code, linkError, errorCode, errorDescription]);
 
   const handleSubmit = (password: string) => {
     resetPasswordMutation.mutate(password, {
@@ -37,7 +38,7 @@ export default function useResetPasswordScreen() {
           type: 'success',
           text1: translate('resetPassword.successTitle'),
         });
-        router.replace('/login');
+        router.replace(useOnboardingStore.getState().hasCompleted ? '/login' : '/onboarding/account/login');
       },
       onError: (error) => {
         Toast.show({

@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest, apiUserId } from '@/lib/api';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,6 +15,11 @@ type LocaleState = {
 };
 
 function syncLocaleToUserMetadata(locale: Locales) {
+  if (apiOrigin()) {
+    const owner = apiUserId();
+    if (owner) void apiRequest('/me', { method: 'PATCH', owner, body: { locale } }).catch(() => {});
+    return;
+  }
   void supabase.auth
     .getSession()
     .then(({ data }) => {

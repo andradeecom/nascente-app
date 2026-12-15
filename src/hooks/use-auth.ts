@@ -1,3 +1,5 @@
+import { useReadingProgressStore } from '@/stores/reading-progress';
+import { apiOrigin } from '@/lib/api-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AUTH_STORAGE_KEY, supabase } from '@/lib/supabase';
 import { syncPostHogIdentity, syncRevenueCatIdentity, useAuthStore } from '@/stores/auth';
@@ -30,6 +32,7 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
+      if (apiOrigin()) return (await import('@/lib/api-auth')).login(email, password);
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       return toAppUser(data.user);
@@ -49,6 +52,8 @@ export function useRegister() {
   return useMutation({
     mutationFn: async ({ email, password, firstName, lastName }: RegisterRequest) => {
       const locale = useLocaleStore.getState().locale ?? 'pt';
+      if (apiOrigin())
+        return (await import('@/lib/api-auth')).register({ email, password, firstName, lastName }, locale);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -87,6 +92,7 @@ export function useGoogleLogin() {
         throw new Error('No ID token received from Google');
       }
 
+      if (apiOrigin()) return (await import('@/lib/api-auth')).socialLogin('google', idToken);
       const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
       if (error) throw error;
       return toAppUser(data.user);
@@ -117,6 +123,12 @@ export function useAppleLogin() {
         throw new Error('No ID token received from Apple');
       }
 
+      if (apiOrigin())
+        return (await import('@/lib/api-auth')).socialLogin(
+          'apple',
+          idToken,
+          [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ')
+        );
       const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: idToken });
       if (error) throw error;
 
@@ -152,6 +164,11 @@ export function useUpdateProfile() {
       lastName: string;
       profileImageUrl?: string | null;
     }) => {
+      if (apiOrigin()) {
+        const id = useAuthStore.getState().user?.id;
+        if (!id) throw new Error('NO_SESSION');
+        return (await import('@/lib/api-auth')).profile(id, { name: (firstName + ' ' + lastName).trim() });
+      }
       const { data, error } = await supabase.auth.updateUser({
         data: { firstName, lastName, profileImageUrl },
       });
@@ -169,6 +186,7 @@ export function useForgotPassword() {
   return useMutation({
     mutationFn: async (email: string) => {
       const locale = useLocaleStore.getState().locale ?? 'pt';
+      if (apiOrigin()) return (await import('@/lib/api-auth')).requestRecovery(email, locale);
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `nascenteapp://reset-password?locale=${locale}`,
       });
@@ -177,9 +195,10 @@ export function useForgotPassword() {
   });
 }
 
-export function useResetPassword() {
+export function useResetPassword(token?: string) {
   return useMutation({
     mutationFn: async (password: string) => {
+      if (apiOrigin()) return (await import('@/lib/api-auth')).resetPassword(password, token);
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
     },
@@ -192,6 +211,11 @@ export function useMe() {
   return useQuery({
     queryKey: authKeys.me,
     queryFn: async () => {
+      if (apiOrigin()) {
+        const owner = useAuthStore.getState().user?.id;
+        if (!owner) throw new Error('NO_SESSION');
+        return (await import('@/lib/api-auth')).profile(owner);
+      }
       const { data, error } = await supabase.auth.getUser();
       if (error) throw error;
       return toAppUser(data.user);
@@ -229,7 +253,8 @@ export function useLogout() {
     if (previousUserId) useSyncMetaStore.getState().clearForUser(previousUserId);
 
     try {
-      await supabase.auth.signOut();
+      if (apiOrigin()) await (await import('@/lib/api-auth')).signOut();
+      else await supabase.auth.signOut();
     } catch {}
 
     syncRevenueCatIdentity(null);
@@ -238,6 +263,7 @@ export function useLogout() {
     syncPostHogIdentity(null);
 
     try {
+      if (apiOrigin()) return;
       const keys = await AsyncStorage.getAllKeys();
       const authKeys = keys.filter((key) => key.startsWith(AUTH_STORAGE_KEY));
       if (authKeys.length > 0) {
@@ -256,6 +282,7 @@ export function useDeleteAccount() {
       if (!userId) throw new Error('Not authenticated');
 
       await callDeleteAccount();
+      if (apiOrigin()) useReadingProgressStore.getState().switchOwner(null, true);
 
       useHighlightsStore.getState().purgeUser(userId);
       useBookmarksStore.getState().purgeUser(userId);

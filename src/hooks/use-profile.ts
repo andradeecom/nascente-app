@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest } from '@/lib/api';
 import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -21,6 +23,7 @@ export function useProfile() {
     queryKey: profileKeys.me,
     enabled: isAuthenticated && !!user,
     queryFn: async (): Promise<{ tier: AccountTier }> => {
+      if (apiOrigin()) return apiRequest<{ tier: AccountTier }>('/me/subscription', { owner: user!.id });
       const { data, error } = await supabase.from('profiles').select('tier').eq('id', user!.id).maybeSingle();
 
       if (error) throw error;

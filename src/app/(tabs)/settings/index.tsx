@@ -1,7 +1,9 @@
+import { nativeApplicationVersion, nativeBuildVersion } from 'expo-application';
+import { useDeveloperSettings } from '@/hooks/use-developer-settings';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { SafeAreaView } from '@/components/atoms';
-import { SettingsProfileCard } from '@/components/organisms';
+import { DeveloperSettings, SettingsProfileCard } from '@/components/organisms';
 import { SettingsGroup, type SettingsGroupSection } from '@/components/molecules';
 import { useAuthStore } from '@/stores/auth';
 import { useTranslate } from '@/i18n';
@@ -9,6 +11,8 @@ import useSettingsScreen from './use-settings-screen';
 
 export default function SettingsScreen() {
   const translate = useTranslate();
+  const developer = useDeveloperSettings();
+  const version = nativeApplicationVersion + (nativeBuildVersion ? ' (' + nativeBuildVersion + ')' : '');
   const user = useAuthStore((s) => s.user);
   const {
     isAuthenticated,
@@ -79,7 +83,15 @@ export default function SettingsScreen() {
         />
       </View>
 
-      <SettingsGroup sections={sections} />
+      <SettingsGroup
+        sections={sections}
+        footer={
+          nativeApplicationVersion
+            ? { label: translate('settings.version', { version }), onPress: developer.tapVersion }
+            : undefined
+        }
+      />
+      {developer.visible && <DeveloperSettings onClose={developer.close} />}
     </SafeAreaView>
   );
 }

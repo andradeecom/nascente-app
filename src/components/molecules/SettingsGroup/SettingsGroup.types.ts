@@ -24,4 +24,5 @@ export type SettingsGroupSection = {
 
 export type SettingsGroupProps = {
   sections: SettingsGroupSection[];
+  footer?: { label: string; onPress: () => void };
 };

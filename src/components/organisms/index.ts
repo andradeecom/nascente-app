@@ -7,6 +7,7 @@ export { ResetPasswordCard } from './ResetPasswordCard';
 export { ChangePasswordModal } from './ChangePasswordModal';
 export { AuthLinkErrorView } from './AuthLinkErrorView';
 export { SettingsList } from './SettingsList';
+export { DeveloperSettings } from './DeveloperSettings';
 export { SettingsProfileCard } from './SettingsProfileCard';
 export { ScreenHeader } from './ScreenHeader';
 export { ActivePlanCard } from './ActivePlanCard';

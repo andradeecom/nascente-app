@@ -1,5 +1,8 @@
-import { requestRecovery, resetPassword, login } from '@/lib/api-auth';
+import { requestRecovery, resetPassword, login, restoreSession, reconnect } from '@/lib/api-auth';
 import { apiUserId, bindSession } from '@/lib/api';
+const mockSession = jest
+  .fn()
+  .mockResolvedValue({ data: { user: { id: 'u', email: 'a@example.org', name: 'Ana Alves' } } });
 const mockReset = jest.fn().mockResolvedValue({ data: { status: true } });
 const mockRequest = jest.fn().mockResolvedValue({ data: { status: true } });
 jest.mock('better-auth/client', () => ({
@@ -8,11 +11,15 @@ jest.mock('better-auth/client', () => ({
     resetPassword: mockReset,
     signIn: { email: async () => ({ data: { user: { id: 'u' } } }) },
     getCookie: async () => 'session=x',
-    getSession: async () => ({ data: { user: { id: 'u', email: 'a@example.org', name: 'Ana Alves' } } }),
+    getSession: mockSession,
   }),
 }));
 jest.mock('@better-auth/expo/client', () => ({ expoClient: jest.fn() }));
-jest.mock('expo-secure-store', () => ({ deleteItemAsync: jest.fn(), setItemAsync: jest.fn() }));
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: async () => JSON.stringify({ id: 'u', firstName: 'Ana', tier: 'pro' }),
+  deleteItemAsync: jest.fn(),
+  setItemAsync: jest.fn(),
+}));
 beforeEach(() => {
   process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test';
 });
@@ -43,4 +50,28 @@ it('binds the signed-in user and loads the profile using its session', async () 
     'https://api.example.test/v1/me',
     expect.objectContaining({ headers: { Cookie: 'session=x' } })
   );
+});
+it('never binds a cookie that belongs to a different profile', async () => {
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ id: 'other', name: 'Other', email: 'other@example.org' }));
+  await expect(login('a@example.org', 'password')).rejects.toThrow('SESSION_CHANGED');
+  expect(apiUserId()).toBeUndefined();
+});
+it('restores a cached identity offline without any network check or permission to write', async () => {
+  mockSession.mockClear();
+  const send = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+  const user = await restoreSession(jest.fn());
+  expect(mockSession).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+  expect(user).toMatchObject({ id: 'u', tier: 'pro' });
+  expect(apiUserId()).toBeUndefined();
+});
+it('discards the cached identity when reconnect finds a rejected session', async () => {
+  const expired = jest.fn();
+  await restoreSession(expired);
+  mockSession.mockResolvedValueOnce({ data: null, error: { status: 401 } });
+  await reconnect('u');
+  expect(expired).toHaveBeenCalledTimes(1);
+  expect(apiUserId()).toBeUndefined();
 });

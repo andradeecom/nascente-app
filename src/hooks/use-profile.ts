@@ -21,6 +21,8 @@ export function useProfile() {
 
   return useQuery({
     queryKey: profileKeys.me,
+    initialData: apiOrigin() && user?.tier ? { tier: user.tier } : undefined,
+    initialDataUpdatedAt: 0,
     enabled: isAuthenticated && !!user,
     queryFn: async (): Promise<{ tier: AccountTier }> => {
       if (apiOrigin()) return apiRequest<{ tier: AccountTier }>('/me/subscription', { owner: user!.id });

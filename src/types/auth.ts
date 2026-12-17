@@ -5,6 +5,7 @@ export type AppUser = {
   email: string;
   firstName: string;
   lastName: string;
+  tier?: 'free' | 'pro';
   profileImageUrl?: string | null;
 };
 

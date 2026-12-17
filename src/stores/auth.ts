@@ -58,6 +58,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setAuth: (user: AppUser) => {
     if (apiOrigin()) {
+      const previous = useAuthStore.getState().user?.id;
+      if (previous && previous !== user.id) queryClient.clear();
       switchProgress(user.id);
       syncRevenueCatIdentity(user.id);
       syncPostHogIdentity(user.id);

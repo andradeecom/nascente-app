@@ -33,3 +33,11 @@ it('clears only a rejected session, never a transient server failure', async () 
   await expect(apiRequest('/me')).rejects.toMatchObject({ status: 401 });
   expect(expired).toHaveBeenCalledTimes(1);
 });
+it('preserves the recent-login code for account deletion', async () => {
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test';
+  bindSession({ id: 'a', cookie: 'session=a' });
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ error: 'Forbidden', message: 'RECENT_LOGIN_REQUIRED' }, { status: 403 }));
+  await expect(apiRequest('/me', { method: 'DELETE' })).rejects.toMatchObject({ code: 'RECENT_LOGIN_REQUIRED' });
+});

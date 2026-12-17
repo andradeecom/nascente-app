@@ -3,7 +3,7 @@ import { expoClient } from '@better-auth/expo/client';
 import * as SecureStore from 'expo-secure-store';
 import { apiOrigin } from '@/lib/api-config';
 import type { Locales } from '@/types/locales';
-import { apiRequest, bindSession, apiUserId, ApiError } from '@/lib/api';
+import { apiRequest, bindSession, apiUserId, ApiError, verifyProfile } from '@/lib/api';
 import type { AppUser, RegisterRequest } from '@/types/auth';
 
 function createClient() {
@@ -46,11 +46,12 @@ export async function resetPassword(password: string, token?: string) {
   }
 }
 
-type Identity = { id: string; email: string; name: string; avatar_url?: string | null };
+type Identity = { tier?: AppUser['tier']; id: string; email: string; name: string; avatar_url?: string | null };
 function toUser(identity: Identity): AppUser {
   const [firstName, ...rest] = identity.name.trim().split(/\s+/);
   return {
     id: identity.id,
+    tier: identity.tier,
     email: identity.email,
     firstName,
     lastName: rest.join(' '),
@@ -84,28 +85,36 @@ export async function profile(owner: string, patch?: { name?: string; locale?: L
 async function attach(identity: Identity, version: number) {
   const cookie = await auth().getCookie();
   if (!cookie || generation !== version) throw new Error('SESSION_CHANGED');
-  bindSession({ id: identity.id, cookie }, expire);
-  try {
-    return await profile(identity.id);
-  } catch (error) {
-    if (apiUserId() !== identity.id || (error instanceof ApiError && error.status === 401)) throw error;
-    return remember(toUser(identity));
-  }
+  const candidate = { id: identity.id, cookie };
+  const row = await verifyProfile<Identity>(candidate);
+  if (generation !== version || row.id !== identity.id) throw new Error('SESSION_CHANGED');
+  bindSession(candidate, expire);
+  return remember(toUser(row));
 }
 export async function restoreSession(onExpired: () => void) {
   expired = onExpired;
-  const version = generation;
   const raw = await SecureStore.getItemAsync(snapshotKey());
+  if (!raw || !(await auth().getCookie())) return null;
+  return JSON.parse(raw) as AppUser;
+}
+
+// Reads can start from SecureStore. Only allow writes after verifying the cookie.
+export async function reconnect(owner: string) {
+  const version = generation;
   try {
     const result = await auth().getSession();
-    if (result.error) throw new Error('SESSION_UNAVAILABLE');
-    if (!result.data) {
-      if (generation === version) await forget();
+    if (version !== generation) return null;
+    if (result.error) {
+      if (result.error.status === 401) expire();
       return null;
     }
-    return attach(result.data.user, version);
-  } catch {
-    if (raw && version === generation && (await auth().getCookie())) return JSON.parse(raw) as AppUser;
+    if (result.data?.user.id !== owner) {
+      expire();
+      return null;
+    }
+    return await attach(result.data.user, version);
+  } catch (error) {
+    if (generation === version && error instanceof ApiError && error.status === 401) expire();
     return null;
   }
 }

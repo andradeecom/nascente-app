@@ -1,3 +1,4 @@
+import { usePlanCatalogStore } from '@/stores/plan-catalog';
 import { useReadingProgressStore } from '@/stores/reading-progress';
 import { apiOrigin } from '@/lib/api-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -287,6 +288,7 @@ export function useDeleteAccount() {
       useHighlightsStore.getState().purgeUser(userId);
       useBookmarksStore.getState().purgeUser(userId);
       useNotesStore.getState().purgeUser(userId);
+      usePlanCatalogStore.getState().purgeUser(userId);
       usePlanEnrollmentsStore.getState().purgeUser(userId);
       usePlanCompletionsStore.getState().purgeUser(userId);
 

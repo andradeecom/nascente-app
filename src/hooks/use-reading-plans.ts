@@ -79,7 +79,7 @@ export function useActivePlans() {
         .filter((e) => e.userId === uid)
         .flatMap((e): ActiveReadingPlan[] => {
           const plan = plans[e.planId];
-          if (!plan) return [];
+          if (!plan || (plan.owner_id !== null && plan.owner_id !== uid)) return [];
           const done = completedDaysFor(completionsByKey, uid, e.id);
           const status = deriveStatus(e, done.size, plan.total_days);
           if (status !== 'active') return [];
@@ -129,6 +129,7 @@ export function useStartPlan() {
     mutationFn: async (plan: ReadingPlan): Promise<UserReadingPlan> => {
       if (!user) throw new Error('Not authenticated');
 
+      if (plan.owner_id !== null && plan.owner_id !== user.id) throw new Error('Plan not found in catalog');
       const tier = queryClient.getQueryData<{ tier: AccountTier }>(profileKeys.me)?.tier ?? 'free';
       const limit = ACTIVE_PLAN_LIMIT[tier];
 
@@ -165,14 +166,14 @@ export function usePlanDetail(planId: string | undefined) {
   const userId = useAuthStore((state) => state.user?.id);
 
   return useQuery({
-    queryKey: planKeys.detail(planId ?? ''),
+    queryKey: [...planKeys.detail(planId ?? ''), userId],
     enabled: isAuthenticated && !!planId && !!userId,
     queryFn: async (): Promise<PlanDetail> => {
       const id = planId as string;
       const uid = userId as string;
       const { plans, daysByPlan } = usePlanCatalogStore.getState();
       const plan = plans[id];
-      if (!plan) throw new Error('Plan not found in catalog');
+      if (!plan || (plan.owner_id !== null && plan.owner_id !== uid)) throw new Error('Plan not found in catalog');
 
       const local = enrollmentFor(uid, id);
       const enrollment = local && local.status !== 'archived' ? local : undefined;

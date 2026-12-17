@@ -10,6 +10,7 @@ import {
   Text,
 } from '@expo/ui/swift-ui';
 import {
+  padding,
   tag,
   foregroundStyle,
   buttonStyle,
@@ -22,9 +23,9 @@ import { hapticSelect } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
 import type { SettingsGroupProps, SettingsGroupItem } from './SettingsGroup.types';
 
-export function SettingsGroup({ sections }: SettingsGroupProps) {
+export function SettingsGroup({ sections, footer }: SettingsGroupProps) {
   const themeName = useThemeStore((s) => s.theme);
-  const { colors } = UnistylesRuntime.getTheme(themeName);
+  const { colors, spacing } = UnistylesRuntime.getTheme(themeName);
   const rowBackground = listRowBackground(colors.semantic.bgPrimary);
 
   return (
@@ -35,8 +36,22 @@ export function SettingsGroup({ sections }: SettingsGroupProps) {
       seedColor={colors.semantic.accent}
     >
       <Form modifiers={[listStyle('insetGrouped'), scrollContentBackground('hidden')]}>
-        {sections.map((section) => (
-          <Section key={section.key} modifiers={[rowBackground]}>
+        {sections.map((section, index) => (
+          <Section
+            key={section.key}
+            modifiers={[rowBackground]}
+            footer={
+              footer && index === sections.length - 1 ? (
+                <SwiftUIButton modifiers={[buttonStyle('plain')]} onPress={footer.onPress}>
+                  <HStack modifiers={[padding({ vertical: spacing[6] })]}>
+                    <Spacer />
+                    <Text modifiers={[foregroundStyle(colors.semantic.textSecondary)]}>{footer.label}</Text>
+                    <Spacer />
+                  </HStack>
+                </SwiftUIButton>
+              ) : undefined
+            }
+          >
             {section.items.map((item) => renderItem(item, colors.semantic.textSecondary))}
           </Section>
         ))}

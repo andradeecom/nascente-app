@@ -28,17 +28,40 @@ if (!hotUpdater) {
   console.warn('[OTA] Disabled — EXPO_PUBLIC_HOT_UPDATER_BASE_URL / _API_KEY not set.');
 }
 
-export async function checkForAppUpdate(): Promise<void> {
-  if (__DEV__ || !hotUpdater) return;
+type CheckResult = 'development' | 'unavailable' | 'current' | 'staged' | 'failed';
+let checking: Promise<CheckResult> | undefined;
+export function pendingUpdateCheck() {
+  return checking;
+}
+
+export function checkForAppUpdate(): Promise<CheckResult> {
+  checking ??= performCheck().finally(() => {
+    checking = undefined;
+  });
+  return checking;
+}
+
+async function performCheck(): Promise<CheckResult> {
+  if (__DEV__) return 'development';
+  if (!hotUpdater) return 'unavailable';
 
   try {
-    const update = await hotUpdater.checkForUpdate({ updateStrategy: 'fingerprint' });
+    // The SDK resolves null on both catalog errors and unchanged bundles.
+    let failed = false;
+    const update = await hotUpdater.checkForUpdate({
+      updateStrategy: 'fingerprint',
+      onError(error) {
+        failed = true;
+        reportUpdateError(error);
+      },
+    });
+    if (failed) return 'failed';
     const posthog = getPostHogClient();
     posthog?.capture('ota_check_completed', {
       update_available: update != null,
       bundle_id: hotUpdater.getBundleId(),
     });
-    if (!update) return;
+    if (!update) return 'current';
 
     const staged = await update.updateBundle();
     posthog?.capture(staged ? 'ota_update_staged' : 'ota_update_failed', {
@@ -48,7 +71,9 @@ export async function checkForAppUpdate(): Promise<void> {
     if (staged && update.shouldForceUpdate) {
       await hotUpdater.reload();
     }
+    return staged ? 'staged' : 'failed';
   } catch (error) {
     reportUpdateError(error);
+    return 'failed';
   }
 }

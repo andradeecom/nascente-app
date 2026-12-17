@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Host } from '@expo/ui';
 import { Column, Row, Text, DropdownMenu, DropdownMenuItem } from '@expo/ui/jetpack-compose';
 import {
+  verticalScroll,
   weight,
   width as widthMod,
   clickable,
@@ -16,15 +17,20 @@ import { hapticSelect } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
 import type { SettingsGroupProps, SettingsPickerItem } from './SettingsGroup.types';
 
-export function SettingsGroup({ sections }: SettingsGroupProps) {
+export function SettingsGroup({ sections, footer }: SettingsGroupProps) {
   const themeName = useThemeStore((s) => s.theme);
-  const { colors } = UnistylesRuntime.getTheme(themeName);
+  const { colors, spacing } = UnistylesRuntime.getTheme(themeName);
   const c = colors.semantic;
 
   return (
     <Host style={{ flex: 1 }} colorScheme={themeName === 'dark' ? 'dark' : 'light'}>
       <Column
-        modifiers={[fillMaxWidth(), background(c.bgSecondary), padding(16, 16, 16, 16)]}
+        modifiers={[
+          fillMaxWidth(),
+          background(c.bgSecondary),
+          verticalScroll(),
+          padding(spacing[4], spacing[4], spacing[4], spacing[24]),
+        ]}
         verticalArrangement={{ spacedBy: 16 }}
       >
         {sections.map((section) => (
@@ -48,6 +54,18 @@ export function SettingsGroup({ sections }: SettingsGroupProps) {
             )}
           </Column>
         ))}
+        {footer && (
+          <Row
+            horizontalArrangement="center"
+            modifiers={[
+              fillMaxWidth(),
+              clickable(footer.onPress),
+              padding(spacing[4], spacing[3], spacing[4], spacing[3]),
+            ]}
+          >
+            <Text color={c.textSecondary}>{footer.label}</Text>
+          </Row>
+        )}
       </Column>
     </Host>
   );

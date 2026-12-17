@@ -50,7 +50,10 @@ export default function useResetPasswordScreen() {
     });
   };
 
-  const handleGoToForgotPassword = () => router.replace('/forgot-password');
+  const handleGoToForgotPassword = () =>
+    router.replace(
+      useOnboardingStore.getState().hasCompleted ? '/forgot-password' : '/onboarding/account/forgot-password'
+    );
 
   return {
     linkStatus,

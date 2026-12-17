@@ -121,6 +121,7 @@ const en = {
     failedTitle: 'Could not update password',
   },
   deleteAccount: {
+    recentLogin: 'Sign out and sign in again before deleting your account.',
     entryLabel: 'Delete Account',
     title: 'Delete your account?',
     message:

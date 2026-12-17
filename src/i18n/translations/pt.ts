@@ -122,6 +122,7 @@ const pt = {
     failedTitle: 'Não foi possível atualizar a palavra-passe',
   },
   deleteAccount: {
+    recentLogin: 'Saia e entre novamente antes de excluir sua conta.',
     entryLabel: 'Eliminar conta',
     title: 'Eliminar a sua conta?',
     message:

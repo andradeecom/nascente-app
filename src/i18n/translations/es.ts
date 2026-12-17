@@ -122,6 +122,7 @@ const es = {
     failedTitle: 'No se pudo actualizar la contraseña',
   },
   deleteAccount: {
+    recentLogin: 'Cierra sesión y vuelve a entrar antes de eliminar tu cuenta.',
     entryLabel: 'Eliminar cuenta',
     title: '¿Eliminar tu cuenta?',
     message:

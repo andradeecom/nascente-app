@@ -68,7 +68,12 @@ export default function useProfileScreen() {
         Toast.show({
           type: 'error',
           text1: translate('deleteAccount.failedTitle'),
-          text2: error instanceof Error ? error.message : translate('errors.generic'),
+          text2:
+            error.message === 'RECENT_LOGIN_REQUIRED'
+              ? translate('deleteAccount.recentLogin')
+              : error instanceof Error
+                ? error.message
+                : translate('errors.generic'),
         });
       },
     });

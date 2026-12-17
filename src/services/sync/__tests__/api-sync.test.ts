@@ -111,3 +111,40 @@ it('separates reading history when accounts change on one device', async () => {
   progress.switchOwner('a');
   expect(useReadingProgressStore.getState().readChapters['42:1']).toBe(true);
 });
+it('applies a later server tombstone within the same millisecond', async () => {
+  const updated_at = '2026-03-01T00:00:00.123Z';
+  useNotesStore.setState({ byKey: { [key]: { ...note, dirty: false, updatedAt: updated_at } } });
+  const row = {
+    ...notesSync.toRemote(note),
+    updated_at,
+    sync_time: '2026-03-01T00:00:00.123987Z',
+    deleted_at: updated_at,
+  };
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ rows: [row], saved: [], cursor: null, hasMore: false }));
+  await syncCollection(notesSync, 'a');
+  expect(useNotesStore.getState().byKey[key].deletedAt).toBe(updated_at);
+});
+it('keeps an oversized note pending while saving valid notes in bounded requests', async () => {
+  const notes = Array.from({ length: 90 }, (_, i) => ({
+    ...note,
+    verse: i + 1,
+    body: 'a'.repeat(i === 0 ? 50001 : 50000),
+  }));
+  useNotesStore.setState({ byKey: Object.fromEntries(notes.map((n) => [notesSync.keyOf('a', 43, 3, n.verse), n])) });
+  const send = jest.spyOn(globalThis, 'fetch').mockImplementation(async (_, init) => {
+    const body = String(init?.body);
+    const changes = JSON.parse(body).changes as { body: string }[];
+    if (body.length > 4194304 || changes.some((c) => c.body.length > 50000)) return Response.json({}, { status: 400 });
+    return Response.json({
+      saved: changes.map((c) => ({ ...c, user_id: 'a', updated_at: note.updatedAt })),
+      rows: [],
+      cursor: null,
+      hasMore: false,
+    });
+  });
+  expect(await syncCollection(notesSync, 'a')).toMatchObject({ pushed: 89, errored: true });
+  expect(send.mock.calls.length).toBeGreaterThan(1);
+  expect(useNotesStore.getState().byKey[notesSync.keyOf('a', 43, 3, 1)].dirty).toBe(true);
+});

@@ -28,7 +28,12 @@ export async function syncCollection<T extends SyncableRecord>(
         desc.store.applyPulledMany(
           rows
             .filter((row) => !desc.store.getByKey()[key(row)]?.dirty)
-            .map((row) => ({ key: key(row), incoming: desc.fromRemote(row) }))
+            .map((row) => ({
+              key: key(row),
+              incoming: desc.fromRemote(
+                typeof row.sync_time === 'string' ? { ...row, updated_at: row.sync_time } : row
+              ),
+            }))
         )
     );
   }

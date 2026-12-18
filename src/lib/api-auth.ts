@@ -1,0 +1,156 @@
+import { createAuthClient } from 'better-auth/client';
+import { expoClient } from '@better-auth/expo/client';
+import * as SecureStore from 'expo-secure-store';
+import { apiOrigin } from '@/lib/api-config';
+import type { Locales } from '@/types/locales';
+import { apiRequest, bindSession, apiUserId, ApiError, verifyProfile } from '@/lib/api';
+import type { AppUser, RegisterRequest } from '@/types/auth';
+
+function createClient() {
+  const origin = apiOrigin();
+  if (!origin) throw new Error('API_DISABLED');
+  return createAuthClient({
+    baseURL: origin,
+    basePath: '/v1/auth',
+    plugins: [expoClient({ scheme: 'nascenteapp', storage: SecureStore, storagePrefix: prefix() })],
+    fetchOptions: { timeout: 12000 },
+  });
+}
+function prefix() {
+  return 'nascente.v1.' + apiOrigin()?.replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+let instance: ReturnType<typeof createClient> | undefined;
+function auth() {
+  return (instance ??= createClient());
+}
+function check<T>(result: { data: T; error?: { message?: string } | null }) {
+  if (result.error) throw new Error(result.error.message ?? 'AUTH_FAILED');
+  return result.data;
+}
+export async function requestRecovery(email: string, locale: Locales) {
+  check(
+    await auth().requestPasswordReset(
+      { email, redirectTo: 'nascenteapp://reset-password?locale=' + locale },
+      { headers: { 'Accept-Language': locale } }
+    )
+  );
+}
+export async function resetPassword(password: string, token?: string) {
+  if (!token) throw new Error('MISSING_RESET_TOKEN');
+  check(await auth().resetPassword({ newPassword: password, token }));
+  if (apiUserId()) {
+    expire();
+    await auth()
+      .signOut()
+      .catch(() => {});
+  }
+}
+
+type Identity = { tier?: AppUser['tier']; id: string; email: string; name: string; avatar_url?: string | null };
+function toUser(identity: Identity): AppUser {
+  const [firstName, ...rest] = identity.name.trim().split(/\s+/);
+  return {
+    id: identity.id,
+    tier: identity.tier,
+    email: identity.email,
+    firstName,
+    lastName: rest.join(' '),
+    profileImageUrl: identity.avatar_url ?? null,
+  };
+}
+let expired: (() => void) | undefined;
+let generation = 0;
+function snapshotKey() {
+  return prefix() + '.user';
+}
+async function forget() {
+  generation++;
+  bindSession(null);
+  await SecureStore.deleteItemAsync(snapshotKey());
+}
+function expire() {
+  void forget().catch(() => {});
+  expired?.();
+}
+async function remember(user: AppUser) {
+  if (apiUserId() === user.id)
+    await SecureStore.setItemAsync(snapshotKey(), JSON.stringify({ ...user, profileImageUrl: null }));
+  return user;
+}
+export async function profile(owner: string, patch?: { name?: string; locale?: Locales }) {
+  const row = await apiRequest<Identity>('/me', { owner, method: patch ? 'PATCH' : 'GET', body: patch });
+  if (row.id !== owner) throw new Error('SESSION_CHANGED');
+  return remember(toUser(row));
+}
+async function attach(identity: Identity, version: number) {
+  const cookie = await auth().getCookie();
+  if (!cookie || generation !== version) throw new Error('SESSION_CHANGED');
+  const candidate = { id: identity.id, cookie };
+  const row = await verifyProfile<Identity>(candidate);
+  if (generation !== version || row.id !== identity.id) throw new Error('SESSION_CHANGED');
+  bindSession(candidate, expire);
+  return remember(toUser(row));
+}
+export async function restoreSession(onExpired: () => void) {
+  expired = onExpired;
+  const raw = await SecureStore.getItemAsync(snapshotKey());
+  if (!raw || !(await auth().getCookie())) return null;
+  return JSON.parse(raw) as AppUser;
+}
+
+// Reads can start from SecureStore. Only allow writes after verifying the cookie.
+export async function reconnect(owner: string) {
+  const version = generation;
+  try {
+    const result = await auth().getSession();
+    if (version !== generation) return null;
+    if (result.error) {
+      if (result.error.status === 401) expire();
+      return null;
+    }
+    if (result.data?.user.id !== owner) {
+      expire();
+      return null;
+    }
+    return await attach(result.data.user, version);
+  } catch (error) {
+    if (generation === version && error instanceof ApiError && error.status === 401) expire();
+    return null;
+  }
+}
+async function afterSignIn() {
+  const version = ++generation;
+  const session = check(await auth().getSession());
+  if (!session) throw new Error('NO_SESSION');
+  return attach(session.user, version);
+}
+export async function login(email: string, password: string) {
+  check(await auth().signIn.email({ email, password }));
+  return afterSignIn();
+}
+export async function socialLogin(provider: 'apple' | 'google', token: string, name?: string) {
+  check(await auth().signIn.social({ provider, idToken: { token } }));
+  const user = await afterSignIn();
+  return name ? profile(user.id, { name }) : user;
+}
+export async function register({ email, password, firstName, lastName }: RegisterRequest, locale: Locales) {
+  const result = check(
+    await auth().signUp.email(
+      {
+        email,
+        password,
+        name: (firstName + ' ' + lastName).trim(),
+        callbackURL: 'nascenteapp://confirm-email?verified=true&locale=' + locale,
+      },
+      { headers: { 'Accept-Language': locale } }
+    )
+  );
+  if (!result) throw new Error('SIGNUP_FAILED');
+  if (!result.token) return { user: toUser(result.user), needsConfirmation: true };
+  const current = await afterSignIn();
+  return { user: await profile(current.id, { locale }), needsConfirmation: false };
+}
+export async function signOut() {
+  await forget();
+  await auth().signOut();
+}

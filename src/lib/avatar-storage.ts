@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest, apiUserId } from '@/lib/api';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +17,17 @@ async function processAvatarImage(localUri: string): Promise<string> {
 }
 
 export async function uploadAvatar(localUri: string, previousUrl?: string | null): Promise<string> {
+  if (apiOrigin()) {
+    const owner = apiUserId();
+    if (!owner) throw new Error('NO_SESSION');
+    const form = new FormData();
+    form.append('file', {
+      uri: await processAvatarImage(localUri),
+      name: 'avatar.jpg',
+      type: 'image/jpeg',
+    } as unknown as Blob);
+    return (await apiRequest<{ avatar_url: string }>('/me/avatar', { owner, body: form })).avatar_url;
+  }
   const { data: sessionData } = await supabase.auth.getSession();
   const uid = sessionData.session?.user.id;
   if (!uid) throw new Error('NO_SESSION');

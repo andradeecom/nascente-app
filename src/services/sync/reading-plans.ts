@@ -1,3 +1,7 @@
+import { apiOrigin } from '@/lib/api-config';
+import { fetchPlans } from '@/services/api-plans';
+import { syncSet } from './api-sync';
+import { syncApiEnrollments } from './api-enrollments';
 import { supabase } from '@/lib/supabase';
 import { useSyncMetaStore } from './sync-meta';
 import { usePlanCatalogStore } from '@/stores/plan-catalog';
@@ -13,6 +17,11 @@ const ENROLLMENTS_CURSOR = 'plan-enrollments';
 
 export async function syncPlanCatalog(userId?: string): Promise<SyncResult> {
   try {
+    if (apiOrigin()) {
+      const { plans, days } = await fetchPlans(userId);
+      usePlanCatalogStore.getState().replaceCatalog(plans, days);
+      return { pushed: 0, pulled: plans.length + days.length, errored: false };
+    }
     let query = supabase.from('reading_plans').select('*').order('created_at', { ascending: true });
     query = userId ? query.or(`owner_id.is.null,owner_id.eq.${userId}`) : query.is('owner_id', null);
     const { data: plans, error: plansError } = await query;
@@ -41,6 +50,7 @@ async function fetchCatalogDays(planIds: string[]) {
 }
 
 export async function syncEnrollments(userId: string): Promise<SyncResult> {
+  if (apiOrigin()) return syncApiEnrollments(userId);
   let pushed = 0;
   let pulled = 0;
   let errored = false;
@@ -155,6 +165,21 @@ export async function syncPlanCompletions(userId: string): Promise<SyncResult> {
   let pulled = 0;
   let errored = false;
 
+  if (apiOrigin()) {
+    const changes = Object.values(usePlanCompletionsStore.getState().byKey)
+      .filter((c) => c.userId === userId)
+      .map((c) => ({ user_plan_id: c.userPlanId, day: c.day }));
+    return syncSet<{ user_plan_id: string; day: number; completed_at: string }>(
+      'plan-completions',
+      userId,
+      changes,
+      (rows) =>
+        usePlanCompletionsStore.getState().mergeRemote(
+          userId,
+          rows.map((r) => ({ userPlanId: r.user_plan_id, day: r.day, completedAt: r.completed_at }))
+        )
+    );
+  }
   try {
     pushed = await pushCompletions(userId);
   } catch {

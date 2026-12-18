@@ -1,7 +1,17 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest } from '@/lib/api';
+import { studyError } from './api-ai';
 import { supabase } from '@/lib/supabase';
 import { AiGenerateError, type AiGenerateRequest, type AiGenerateResponse } from '@/types/ai';
 
 export async function callAiGenerate(request: AiGenerateRequest): Promise<AiGenerateResponse> {
+  if (apiOrigin()) {
+    try {
+      return await apiRequest('/ai/generate', { body: request });
+    } catch (error) {
+      throw new AiGenerateError(studyError(error));
+    }
+  }
   const { data, error } = await supabase.functions.invoke<AiGenerateResponse>('ai-generate', {
     body: request,
   });

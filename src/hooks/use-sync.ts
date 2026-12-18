@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiUserId } from '@/lib/api';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -13,6 +15,7 @@ import { usePlanEnrollmentsStore } from '@/stores/plan-enrollments';
 import { usePlanCompletionsStore } from '@/stores/plan-completions';
 import { useSyncMetaStore } from '@/services/sync/sync-meta';
 import { syncAll } from '@/services/sync';
+import { profileKeys } from '@/hooks/use-profile';
 import { planKeys } from '@/hooks/use-reading-plans';
 
 const DEBOUNCE_MS = 3000;
@@ -45,6 +48,7 @@ export function useSync(): void {
 
     let debounce: ReturnType<typeof setTimeout> | undefined;
     let wasConnected = true;
+    let disposed = false;
 
     const run = () => {
       void syncAll(userId);
@@ -54,15 +58,27 @@ export function useSync(): void {
       debounce = setTimeout(run, DEBOUNCE_MS);
     };
 
-    run();
+    const refresh = async () => {
+      if (apiOrigin() && useAuthStore.getState().user?.id === userId) {
+        const { profile, reconnect } = await import('@/lib/api-auth');
+        if (disposed || useAuthStore.getState().user?.id !== userId) return;
+        const user = apiUserId() ? await profile(userId).catch(() => null) : await reconnect(userId);
+        if (user && useAuthStore.getState().user?.id === userId) {
+          useAuthStore.getState().setAuth(user);
+          if (user.tier) queryClient.setQueryData(profileKeys.me, { tier: user.tier });
+        }
+      }
+      if (!disposed) runDebounced();
+    };
+    if (!apiOrigin() || apiUserId()) run();
 
     const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') runDebounced();
+      if (state === 'active') void refresh();
     });
 
     const netSub = NetInfo.addEventListener((state) => {
       const connected = state.isConnected === true;
-      if (connected && !wasConnected) runDebounced();
+      if (connected && (!wasConnected || (apiOrigin() && !apiUserId()))) void refresh();
       wasConnected = connected;
     });
 
@@ -102,6 +118,7 @@ export function useSync(): void {
     ];
 
     return () => {
+      disposed = true;
       if (debounce) clearTimeout(debounce);
       appStateSub.remove();
       netSub();

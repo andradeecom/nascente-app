@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
+import { apiOrigin } from '@/lib/api-config';
 import { hotUpdater, checkForAppUpdate, pendingUpdateCheck } from '@/lib/hot-updater';
 import { useRef, useState } from 'react';
 
@@ -64,5 +65,5 @@ export function useQAControls() {
       setBusy(false);
     }
   }
-  return { cohort, qa, setQA, busy, status, check };
+  return { backend: apiOrigin() ?? 'Supabase', cohort, qa, setQA, busy, status, check };
 }

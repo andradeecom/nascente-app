@@ -1,3 +1,6 @@
+import { useReadingProgressStore } from '@/stores/reading-progress';
+import { apiOrigin } from '@/lib/api-config';
+import { queryClient } from '@/lib/query-client';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase';
 import { identifyRevenueCat, resetRevenueCat } from '@/lib/revenuecat';
@@ -28,6 +31,17 @@ export function syncPostHogIdentity(userId: string | null): void {
   }
 }
 
+function switchProgress(owner: string | null) {
+  const store = useReadingProgressStore;
+  if (store.persist.hasHydrated()) store.getState().switchOwner(owner);
+  else {
+    const unsubscribe = store.persist.onFinishHydration((state) => {
+      unsubscribe();
+      state.switchOwner(useAuthStore.getState().user?.id ?? null);
+    });
+  }
+}
+
 type AuthState = {
   user: AppUser | null;
   isAuthenticated: boolean;
@@ -43,14 +57,42 @@ export const useAuthStore = create<AuthState>((set) => ({
   isHydrated: false,
 
   setAuth: (user: AppUser) => {
+    if (apiOrigin()) {
+      const previous = useAuthStore.getState().user?.id;
+      if (previous && previous !== user.id) queryClient.clear();
+      switchProgress(user.id);
+      syncRevenueCatIdentity(user.id);
+      syncPostHogIdentity(user.id);
+    }
     set({ user, isAuthenticated: true });
   },
 
   clearAuth: () => {
+    if (apiOrigin()) switchProgress(null);
     set({ user: null, isAuthenticated: false });
   },
 
   hydrate: async () => {
+    if (apiOrigin()) {
+      const clear = () => {
+        switchProgress(null);
+        set({ user: null, isAuthenticated: false });
+        queryClient.clear();
+        syncRevenueCatIdentity(null);
+        syncPostHogIdentity(null);
+      };
+      try {
+        const { restoreSession } = await import('@/lib/api-auth');
+        const user = await restoreSession(clear);
+        if (user) useAuthStore.getState().setAuth(user);
+        else clear();
+      } catch {
+        clear();
+      } finally {
+        set({ isHydrated: true });
+      }
+      return;
+    }
     const { data } = await supabase.auth.getSession();
     const sessionUser = data.session?.user;
 

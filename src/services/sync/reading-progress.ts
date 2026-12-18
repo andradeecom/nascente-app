@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { syncSet } from './api-sync';
 import { supabase } from '@/lib/supabase';
 import { useReadingProgressStore } from '@/stores/reading-progress';
 import type { SyncResult } from './types';
@@ -5,6 +7,20 @@ import type { SyncResult } from './types';
 const UPSERT_CHUNK = 500;
 
 export async function syncReadingProgress(userId: string): Promise<SyncResult> {
+  if (apiOrigin()) {
+    if (useReadingProgressStore.getState().owner !== userId) return { pushed: 0, pulled: 0, errored: true };
+    const { readChapters, readDays, mergeRemote } = useReadingProgressStore.getState();
+    const changes = [
+      ...Object.keys(readChapters).map((value) => ({ kind: 'chapter', value })),
+      ...Object.keys(readDays).map((value) => ({ kind: 'day', value })),
+    ];
+    return syncSet<{ kind: string; value: string }>('reading-progress', userId, changes, (rows) =>
+      mergeRemote(
+        rows.filter((r) => r.kind === 'chapter').map((r) => r.value),
+        rows.filter((r) => r.kind === 'day').map((r) => r.value)
+      )
+    );
+  }
   let pushed = 0;
   let pulled = 0;
   let errored = false;

@@ -80,3 +80,18 @@ it('waits for the startup check before changing cohort', async () => {
   });
   expect(hotUpdater!.setCohort).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  ['', 'Supabase'],
+  ['https://api.nascente.app/', 'https://api.nascente.app'],
+])('shows the active backend for API URL "%s"', async (url, expected) => {
+  const previous = process.env.EXPO_PUBLIC_API_URL;
+  try {
+    process.env.EXPO_PUBLIC_API_URL = url;
+    const { result } = await renderHook(() => useQAControls());
+    expect(result.current.backend).toBe(expected);
+  } finally {
+    if (previous === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+    else process.env.EXPO_PUBLIC_API_URL = previous;
+  }
+});

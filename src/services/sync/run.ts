@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest } from '@/lib/api';
 import { syncCollection } from './collection';
 import { syncReadingProgress } from './reading-progress';
 import { syncPlanCatalog, syncEnrollments, syncPlanCompletions } from './reading-plans';
@@ -26,15 +28,22 @@ export async function syncAll(userId: string): Promise<SyncResult> {
       return { pushed: 0, pulled: 0, errored: true };
     };
   try {
+    const subscription = apiOrigin()
+      ? await apiRequest<{ tier: string }>('/me/subscription', { owner: userId }).catch(() => null)
+      : { tier: 'pro' };
+    if (!subscription) aggregate.errored = true;
     const results = [
-      await syncCollection(highlightsSync, userId).catch(safe('highlights')),
-      await syncCollection(bookmarksSync, userId).catch(safe('bookmarks')),
-      await syncCollection(notesSync, userId).catch(safe('notes')),
       await syncReadingProgress(userId).catch(safe('reading_progress')),
       await syncPlanCatalog(userId).catch(safe('plan_catalog')),
-      await syncEnrollments(userId).catch(safe('plan_enrollments')),
-      await syncPlanCompletions(userId).catch(safe('plan_completions')),
     ];
+    if (subscription?.tier === 'pro')
+      results.push(
+        await syncCollection(highlightsSync, userId).catch(safe('highlights')),
+        await syncCollection(bookmarksSync, userId).catch(safe('bookmarks')),
+        await syncCollection(notesSync, userId).catch(safe('notes')),
+        await syncEnrollments(userId).catch(safe('plan_enrollments')),
+        await syncPlanCompletions(userId).catch(safe('plan_completions'))
+      );
     for (const result of results) {
       aggregate.pushed += result.pushed;
       aggregate.pulled += result.pulled;

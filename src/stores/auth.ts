@@ -7,18 +7,19 @@ import { identifyRevenueCat, resetRevenueCat } from '@/lib/revenuecat';
 import { identifyUser, resetIdentity } from '@/lib/posthog';
 import { toAppUser, type AppUser } from '@/types/auth';
 
-let lastRevenueCatUserId: string | null = null;
+let revenueCatSync: { userId: string | null } | undefined = { userId: null };
 
 let lastPostHogUserId: string | null = null;
 
 export function syncRevenueCatIdentity(userId: string | null): void {
-  if (userId === lastRevenueCatUserId) return;
-  lastRevenueCatUserId = userId;
-  if (userId) {
-    void identifyRevenueCat(userId).catch(() => {});
-  } else {
-    void resetRevenueCat().catch(() => {});
-  }
+  if (revenueCatSync?.userId === userId) return;
+  const attempt = { userId };
+  revenueCatSync = attempt;
+  const pending = userId ? identifyRevenueCat(userId) : resetRevenueCat();
+  void pending.catch(() => {
+    // Don't suppress retries or invalidate a later account's successful login.
+    if (revenueCatSync === attempt) revenueCatSync = undefined;
+  });
 }
 
 export function syncPostHogIdentity(userId: string | null): void {
@@ -61,13 +62,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       const previous = useAuthStore.getState().user?.id;
       if (previous && previous !== user.id) queryClient.clear();
       switchProgress(user.id);
-      syncRevenueCatIdentity(user.id);
       syncPostHogIdentity(user.id);
     }
+    syncRevenueCatIdentity(user.id);
     set({ user, isAuthenticated: true });
   },
 
   clearAuth: () => {
+    syncRevenueCatIdentity(null);
     if (apiOrigin()) switchProgress(null);
     set({ user: null, isAuthenticated: false });
   },

@@ -3,7 +3,7 @@ import { useReadingProgressStore } from '@/stores/reading-progress';
 import { apiOrigin } from '@/lib/api-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AUTH_STORAGE_KEY, supabase } from '@/lib/supabase';
-import { syncPostHogIdentity, syncRevenueCatIdentity, useAuthStore } from '@/stores/auth';
+import { syncPostHogIdentity, useAuthStore } from '@/stores/auth';
 import { capture } from '@/lib/posthog';
 import { useLocaleStore } from '@/stores/locale';
 import { useSyncMetaStore } from '@/services/sync/sync-meta';
@@ -257,8 +257,6 @@ export function useLogout() {
       if (apiOrigin()) await (await import('@/lib/api-auth')).signOut();
       else await supabase.auth.signOut();
     } catch {}
-
-    syncRevenueCatIdentity(null);
 
     capture('signed_out');
     syncPostHogIdentity(null);

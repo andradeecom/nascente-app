@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Platform } from 'react-native';
 import Purchases, {
   LOG_LEVEL,
@@ -8,12 +9,12 @@ import Purchases, {
   type PurchasesPackage,
 } from 'react-native-purchases';
 
-export const PRO_ENTITLEMENT = 'pro';
+import { apiUserId } from '@/lib/api';
+import { apiOrigin } from '@/lib/api-config';
 
-const apiKey =
-  Platform.OS === 'ios'
-    ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY
-    : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY;
+export class BillingAccountChanged extends Error {}
+
+export const PRO_ENTITLEMENT = 'pro';
 
 let configured = false;
 
@@ -22,20 +23,66 @@ export function isRevenueCatConfigured(): boolean {
 }
 
 export function configureRevenueCat(): void {
+  const apiKey =
+    Platform.OS === 'ios'
+      ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY
+      : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY;
+
   if (configured || !apiKey) return;
   Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN);
   Purchases.configure({ apiKey });
   configured = true;
 }
 
+// RevenueCat has one native identity. Keep login/logout and store sheets in
+// order, even when the previous operation failed or the app account changes.
+const customerId = z.uuid();
+let queue = Promise.resolve();
+let account: { id: string } | null = null;
+
+function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+  const result = queue.then(operation);
+  queue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
+function withCustomer<T>(userId: string, operation: () => Promise<T>): Promise<T> {
+  const owner = account;
+  return enqueue(async () => {
+    if (!configured || !owner || owner !== account || owner.id !== userId) throw new BillingAccountChanged();
+    if (!customerId.safeParse(userId).success) throw new Error('BILLING_INVALID_USER');
+    try {
+      if ((await Purchases.getAppUserID()) !== userId) {
+        if (owner !== account) throw new BillingAccountChanged();
+        await Purchases.logIn(userId);
+        if ((await Purchases.getAppUserID()) !== userId) throw new Error();
+      }
+    } catch {
+      if (owner !== account) throw new BillingAccountChanged();
+      throw new Error('BILLING_IDENTIFICATION_FAILED');
+    }
+    if (owner !== account) throw new BillingAccountChanged();
+    const result = await operation().catch((error) => {
+      if (owner !== account) throw new BillingAccountChanged();
+      throw error;
+    });
+    if (owner !== account) throw new BillingAccountChanged();
+    return result;
+  });
+}
+
 export async function identifyRevenueCat(userId: string): Promise<void> {
+  if (account?.id !== userId) account = { id: userId };
   if (!configured) return;
-  await Purchases.logIn(userId);
+  await withCustomer(userId, async () => {});
 }
 
 export async function resetRevenueCat(): Promise<void> {
-  if (!configured) return;
-  await Purchases.logOut();
+  account = null;
+  if (configured) await enqueue(() => Purchases.logOut());
 }
 
 export async function getCurrentOffering(): Promise<PurchasesOffering | null> {
@@ -44,18 +91,25 @@ export async function getCurrentOffering(): Promise<PurchasesOffering | null> {
   return offerings.current;
 }
 
-export async function getCustomerInfo(): Promise<CustomerInfo | null> {
-  if (!configured) return null;
-  return Purchases.getCustomerInfo();
+export async function getCustomerInfo(userId: string | null): Promise<CustomerInfo | null> {
+  if (!configured || !userId) return null;
+  return withCustomer(userId, () => Purchases.getCustomerInfo());
 }
 
-export async function purchasePackage(pkg: PurchasesPackage): Promise<CustomerInfo> {
-  const { customerInfo } = await Purchases.purchasePackage(pkg);
-  return customerInfo;
+// A cached offline profile can exist before the API session is verified.
+function withStoreSession(userId: string, operation: () => Promise<CustomerInfo>) {
+  return withCustomer(userId, () => {
+    if (apiOrigin() && apiUserId() !== userId) throw new Error('BILLING_SESSION_UNVERIFIED');
+    return operation();
+  });
 }
 
-export async function restorePurchases(): Promise<CustomerInfo> {
-  return Purchases.restorePurchases();
+export async function purchasePackage(pkg: PurchasesPackage, userId: string): Promise<CustomerInfo> {
+  return withStoreSession(userId, async () => (await Purchases.purchasePackage(pkg)).customerInfo);
+}
+
+export async function restorePurchases(userId: string): Promise<CustomerInfo> {
+  return withStoreSession(userId, () => Purchases.restorePurchases());
 }
 
 export function isProActive(info: CustomerInfo | null | undefined): boolean {

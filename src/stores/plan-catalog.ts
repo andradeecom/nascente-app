@@ -8,6 +8,7 @@ type PlanCatalogState = {
   daysByPlan: Record<string, ReadingPlanDay[]>;
   hasHydrated: boolean;
   replaceCatalog: (plans: ReadingPlan[], days: ReadingPlanDay[]) => void;
+  purgeUser: (owner: string) => void;
   addOwnPlan: (plan: ReadingPlan, days: ReadingPlanDay[]) => void;
   setHasHydrated: (value: boolean) => void;
 };
@@ -32,6 +33,17 @@ export const usePlanCatalogStore = create<PlanCatalogState>()(
           for (const plan of plans) plansById[plan.id] = plan;
           for (const day of days) (daysByPlan[day.plan_id] ??= []).push(day);
           return { plans: plansById, daysByPlan };
+        }),
+      purgeUser: (owner) =>
+        set((state) => {
+          const plans = { ...state.plans };
+          const daysByPlan = { ...state.daysByPlan };
+          for (const plan of Object.values(plans)) {
+            if (plan.owner_id !== owner) continue;
+            delete plans[plan.id];
+            delete daysByPlan[plan.id];
+          }
+          return { plans, daysByPlan };
         }),
       addOwnPlan: (plan, days) =>
         set((state) => ({

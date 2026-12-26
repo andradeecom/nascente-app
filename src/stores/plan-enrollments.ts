@@ -28,7 +28,14 @@ export const usePlanEnrollmentsStore = create<EnrollmentsState>()(
         const state = usePlanEnrollmentsStore.getState();
         const existing = state.byKey[key];
         const next: LocalEnrollment = existing
-          ? { ...existing, status: 'active', startedAt: now, updatedAt: now, dirty: true }
+          ? {
+              ...existing,
+              restart: existing.status === 'archived',
+              status: 'active',
+              startedAt: now,
+              updatedAt: now,
+              dirty: true,
+            }
           : {
               id: Crypto.randomUUID(),
               userId,
@@ -49,7 +56,13 @@ export const usePlanEnrollmentsStore = create<EnrollmentsState>()(
           const existing = state.byKey[key];
           if (!existing || existing.status === 'archived') return state;
           const now = new Date().toISOString();
-          const next: LocalEnrollment = { ...existing, status: 'archived', updatedAt: now, dirty: true };
+          const next: LocalEnrollment = {
+            ...existing,
+            restart: false,
+            status: 'archived',
+            updatedAt: now,
+            dirty: true,
+          };
           return { byKey: { ...state.byKey, [key]: next } };
         }),
       markComplete: (userId, planId) =>

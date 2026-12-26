@@ -1,3 +1,4 @@
+import { apiOrigin } from '@/lib/api-config';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
@@ -27,7 +28,7 @@ export default function useProfileScreen() {
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
   const changePasswordMutation = useResetPassword();
 
-  const openChangePassword = () => setIsChangePasswordVisible(true);
+  const openChangePassword = () => (apiOrigin() ? router.push('/forgot-password') : setIsChangePasswordVisible(true));
   const closeChangePassword = () => setIsChangePasswordVisible(false);
 
   const handleChangePassword = (password: string) => {
@@ -67,7 +68,12 @@ export default function useProfileScreen() {
         Toast.show({
           type: 'error',
           text1: translate('deleteAccount.failedTitle'),
-          text2: error instanceof Error ? error.message : translate('errors.generic'),
+          text2:
+            error.message === 'RECENT_LOGIN_REQUIRED'
+              ? translate('deleteAccount.recentLogin')
+              : error instanceof Error
+                ? error.message
+                : translate('errors.generic'),
         });
       },
     });

@@ -1,3 +1,4 @@
+import { apiOrigin } from '@/lib/api-config';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
@@ -66,7 +67,7 @@ export function LoginCard({
           {t('login.title')}
         </Text>
         <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
-          {t('login.subtitle')}
+          {apiOrigin() ? t('login.recoveryNotice') : t('login.subtitle')}
         </Text>
       </Card.Header>
 

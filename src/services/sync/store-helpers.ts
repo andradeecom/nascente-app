@@ -1,12 +1,17 @@
 import type { SyncableRecord } from './types';
 
+function comparableTime(value: string) {
+  return value.replace(/\.([0-9]{1,5})Z$/, (_, fraction: string) => '.' + fraction.padEnd(6, '0') + 'Z');
+}
+
 export function applyPulledRow<T extends SyncableRecord>(
   byKey: Record<string, T>,
   key: string,
   incoming: T
 ): Record<string, T> {
   const local = byKey[key];
-  if (local && local.updatedAt >= incoming.updatedAt) return byKey;
+  // The API cursor preserves six fractional digits, while local edits and acknowledgments have three.
+  if (local && comparableTime(local.updatedAt) >= comparableTime(incoming.updatedAt)) return byKey;
   return { ...byKey, [key]: { ...incoming, dirty: false } };
 }
 

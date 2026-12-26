@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { useOnboardingStore } from '@/stores/onboarding';
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { resolveAuthLink, type AuthLinkParams } from '@/lib/auth-link';
@@ -10,22 +12,25 @@ export default function useConfirmEmailScreen() {
   // A PKCE code can be exchanged only once.
   const resolvedRef = useRef(false);
 
-  const { code, error, error_code: errorCode, error_description: errorDescription } = params;
+  const { verified, code, error, error_code: errorCode, error_description: errorDescription } = params;
 
   useEffect(() => {
     if (resolvedRef.current) return;
     resolvedRef.current = true;
 
-    resolveAuthLink({ code, error, error_code: errorCode, error_description: errorDescription }).then((result) => {
-      setStatus(result.status);
-      if (result.status === 'error' && __DEV__) {
-        console.warn('[confirm-email] auth link error', result.code, result.description);
+    resolveAuthLink({ verified, code, error, error_code: errorCode, error_description: errorDescription }).then(
+      (result) => {
+        setStatus(result.status);
+        if (result.status === 'error' && __DEV__) {
+          console.warn('[confirm-email] auth link error', result.code, result.description);
+        }
       }
-    });
-  }, [code, error, errorCode, errorDescription]);
+    );
+  }, [verified, code, error, errorCode, errorDescription]);
 
-  const handleContinue = () => router.replace('/(tabs)');
-  const handleGoToLogin = () => router.replace('/login');
+  const handleContinue = () => (apiOrigin() ? handleGoToLogin() : router.replace('/(tabs)'));
+  const handleGoToLogin = () =>
+    router.replace(useOnboardingStore.getState().hasCompleted ? '/login' : '/onboarding/account/login');
 
   return { status, handleContinue, handleGoToLogin };
 }

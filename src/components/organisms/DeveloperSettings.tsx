@@ -8,13 +8,13 @@ import { hotUpdater } from '@/lib/hot-updater';
 
 export function DeveloperSettings({ onClose }: { onClose: () => void }) {
   const t = useTranslate();
-  const { cohort, qa, setQA, busy, status, check } = useQAControls();
+  const { backend, cohort, qa, setQA, busy, status, check } = useQAControls();
   const message = hotUpdater ? status : 'unavailable';
   const details = [
     { label: t('settings.developer.cohort'), value: cohort },
     { label: t('settings.developer.installation'), value: hotUpdater?.getInstallId() },
     { label: t('settings.developer.bundle'), value: hotUpdater?.getBundleId() },
-    { label: t('settings.developer.backend'), value: 'Supabase' },
+    { label: t('settings.developer.backend'), value: backend },
   ];
   return (
     <AppModal visible onClose={onClose}>

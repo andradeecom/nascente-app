@@ -1,3 +1,4 @@
+import { apiOrigin } from '@/lib/api-config';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
@@ -48,6 +49,7 @@ export function NoteEditorModal({
 
         <PostHogMaskView>
           <TextInput
+            maxLength={apiOrigin() ? 50000 : undefined}
             value={body}
             onChangeText={setBody}
             placeholder={translate('study.note.placeholder')}

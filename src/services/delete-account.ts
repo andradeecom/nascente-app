@@ -1,6 +1,12 @@
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest, apiUserId } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 
 export async function callDeleteAccount(): Promise<void> {
+  if (apiOrigin()) {
+    await apiRequest('/me', { method: 'DELETE', owner: apiUserId() });
+    return;
+  }
   const { error } = await supabase.functions.invoke('delete-account', { body: {} });
 
   if (error) {

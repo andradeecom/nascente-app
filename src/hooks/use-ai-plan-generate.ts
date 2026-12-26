@@ -1,3 +1,5 @@
+import { apiOrigin } from '@/lib/api-config';
+import { savePlan } from '@/services/api-plans';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
@@ -67,35 +69,18 @@ export function useSaveAiPlan() {
         })
       );
 
-      const { data: plan, error: planError } = await supabase
-        .from('reading_plans')
-        .insert({
-          owner_id: user.id,
-          title: preview.title,
-          description: preview.description || null,
-          lang: (useLocaleStore.getState().locale ?? 'pt') as string,
-          total_days: preview.totalDays,
-          is_ai_generated: true,
-        })
-        .select()
-        .single();
-      if (planError || !plan) throw planError ?? new Error('Failed to create plan');
-
-      const dayRows = preview.days.map((d) => ({
-        plan_id: plan.id,
-        day: d.day,
-        ref_label: refLabel(nameByBook[d.book_id] || '', d.chapter_start, d.chapter_end),
-        book_id: d.book_id,
-        chapter_start: d.chapter_start,
-        chapter_end: d.chapter_end,
-        sort_order: 0,
-      }));
-      const { data: days, error: daysError } = await supabase.from('reading_plan_days').insert(dayRows).select();
-      if (daysError || !days) {
-        await supabase.from('reading_plans').delete().eq('id', plan.id);
-        throw daysError ?? new Error('Failed to create plan days');
-      }
-
+      const locale = useLocaleStore.getState().locale ?? 'pt';
+      const { plan, days } = apiOrigin()
+        ? await savePlan(user.id, {
+            title: preview.title,
+            description: preview.description,
+            locale,
+            days: preview.days.map((d) => ({
+              ...d,
+              ref_label: refLabel(nameByBook[d.book_id] || '', d.chapter_start, d.chapter_end),
+            })),
+          })
+        : await saveLegacyPlan(user.id, preview, locale, nameByBook);
       usePlanCatalogStore.getState().addOwnPlan(plan as ReadingPlan, days as ReadingPlanDay[]);
 
       usePlanEnrollmentsStore.getState().start(user.id, plan.id);
@@ -109,4 +94,42 @@ export function useSaveAiPlan() {
       queryClient.invalidateQueries({ queryKey: planKeys.suggested });
     },
   });
+}
+
+async function saveLegacyPlan(
+  owner: string,
+  preview: AiPlanPreview,
+  locale: string,
+  nameByBook: Record<number, string>
+) {
+  const { data: plan, error: planError } = await supabase
+    .from('reading_plans')
+    .insert({
+      owner_id: owner,
+      title: preview.title,
+      description: preview.description || null,
+      lang: locale,
+      total_days: preview.totalDays,
+      is_ai_generated: true,
+    })
+    .select()
+    .single();
+  if (planError || !plan) throw planError ?? new Error('Failed to create plan');
+
+  const dayRows = preview.days.map((d) => ({
+    plan_id: plan.id,
+    day: d.day,
+    ref_label: refLabel(nameByBook[d.book_id] || '', d.chapter_start, d.chapter_end),
+    book_id: d.book_id,
+    chapter_start: d.chapter_start,
+    chapter_end: d.chapter_end,
+    sort_order: 0,
+  }));
+  const { data: days, error: daysError } = await supabase.from('reading_plan_days').insert(dayRows).select();
+  if (daysError || !days) {
+    await supabase.from('reading_plans').delete().eq('id', plan.id);
+    throw daysError ?? new Error('Failed to create plan days');
+  }
+
+  return { plan, days };
 }

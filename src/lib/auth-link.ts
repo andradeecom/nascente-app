@@ -1,7 +1,10 @@
+import { apiOrigin } from '@/lib/api-config';
 import { supabase } from '@/lib/supabase';
 import { log } from '@/lib/posthog';
 
 export type AuthLinkParams = {
+  token?: string;
+  verified?: string;
   code?: string;
   error?: string;
   error_code?: string;
@@ -15,6 +18,7 @@ export async function resolveAuthLink(params: AuthLinkParams): Promise<AuthLinkR
     return { status: 'error', code: params.error_code, description: params.error_description };
   }
 
+  if (apiOrigin()) return params.token || params.verified === 'true' ? { status: 'success' } : { status: 'error' };
   if (!params.code) {
     return { status: 'error' };
   }

@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth';
 
 export const revenueCatKeys = {
   all: ['revenuecat'] as const,
-  customerInfo: ['revenuecat', 'customerInfo'] as const,
+  customerInfo: (userId: string | null) => ['revenuecat', 'customerInfo', userId] as const,
   offerings: ['revenuecat', 'offerings'] as const,
 };
 
@@ -22,18 +22,19 @@ export function useCustomerInfo() {
   const enabled = isRevenueCatConfigured() && userId != null;
 
   const query = useQuery({
-    queryKey: revenueCatKeys.customerInfo,
+    queryKey: revenueCatKeys.customerInfo(userId),
     enabled,
-    queryFn: (): Promise<CustomerInfo | null> => getCustomerInfo(),
+    queryFn: (): Promise<CustomerInfo | null> => getCustomerInfo(userId),
     staleTime: 1000 * 60 * 5,
   });
 
   useEffect(() => {
     if (!enabled) return;
-    return addCustomerInfoUpdateListener((info) => {
-      queryClient.setQueryData(revenueCatKeys.customerInfo, info);
+    // A delayed SDK callback can belong to a previous account. Re-read under the current identity.
+    return addCustomerInfoUpdateListener(() => {
+      void queryClient.invalidateQueries({ queryKey: revenueCatKeys.customerInfo(userId) }, { cancelRefetch: false });
     });
-  }, [enabled, queryClient]);
+  }, [enabled, queryClient, userId]);
 
   return query;
 }

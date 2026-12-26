@@ -1,3 +1,4 @@
+import { apiOrigin } from '@/lib/api-config';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,7 +14,11 @@ function dayKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+type Progress = { readChapters: Record<string, true>; readDays: Record<string, true> };
 type ReadingProgressState = {
+  owner: string | null;
+  saved: Record<string, Progress>;
+  switchOwner: (owner: string | null, discard?: boolean) => void;
   readChapters: Record<string, true>;
   readDays: Record<string, true>;
   hasHydrated: boolean;
@@ -25,6 +30,25 @@ type ReadingProgressState = {
 export const useReadingProgressStore = create<ReadingProgressState>()(
   persist(
     (set, get) => ({
+      owner: null,
+      saved: {},
+      switchOwner: (owner, discard = false) =>
+        set((state) => {
+          if (state.owner === owner) return state;
+          const saved = { ...state.saved };
+          if (state.owner && !discard)
+            saved[state.owner] = { readChapters: state.readChapters, readDays: state.readDays };
+          const previous = owner ? saved[owner] : undefined;
+          if (owner) delete saved[owner];
+          // New guest readings join the next signed-in account once.
+          const guest = state.owner === null ? state : undefined;
+          return {
+            owner,
+            saved,
+            readChapters: { ...previous?.readChapters, ...guest?.readChapters },
+            readDays: { ...previous?.readDays, ...guest?.readDays },
+          };
+        }),
       readChapters: {},
       readDays: {},
       hasHydrated: false,
@@ -64,9 +88,9 @@ export const useReadingProgressStore = create<ReadingProgressState>()(
       },
     }),
     {
-      name: 'nascente-reading-progress',
+      name: apiOrigin() ? 'nascente-reading-progress:' + apiOrigin() : 'nascente-reading-progress',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ readChapters, readDays }) => ({ readChapters, readDays }),
+      partialize: ({ readChapters, readDays, owner, saved }) => ({ readChapters, readDays, owner, saved }),
       onRehydrateStorage: () => (state, error) => {
         if (!error) state?.setHasHydrated(true);
       },

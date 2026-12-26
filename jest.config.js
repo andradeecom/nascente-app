@@ -39,6 +39,7 @@ const transformIgnore = [
       '(jest-)?react-native',
       '@react-native(-community)?',
       '@react-navigation',
+      'standard-navigation',
       'expo',
       '@expo(nent)?',
       'expo-.*',

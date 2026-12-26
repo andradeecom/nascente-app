@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { useTranslate } from '@/i18n';
@@ -14,8 +14,12 @@ import {
   restorePurchases,
 } from '@/lib/revenuecat';
 import { capture } from '@/lib/posthog';
+import { profileKeys } from '@/hooks/use-profile';
+import { saveReconciledTier } from '@/lib/api-snapshot';
+import { apiOrigin } from '@/lib/api-config';
+import { apiRequest, apiUserId, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth';
-import { DEFAULT_PRO_OFFER, type ProBillingCycle } from '@/types/subscription';
+import { DEFAULT_PRO_OFFER, type AccountTier, type ProBillingCycle } from '@/types/subscription';
 import type { PaywallOffer } from '@/components/organisms';
 
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || 'https://nascente.app/terms';
@@ -23,6 +27,42 @@ const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://nascente.app
 
 function formatMonthlyEquivalent(annualPrice: number, currencyCode: string): string {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode }).format(annualPrice / 12);
+}
+
+let latestReconciliation = 0;
+
+// A completed store transaction must never be reported as a failed purchase
+// because RevenueCat or the API is still catching up.
+async function reconcileSubscription(cache: QueryClient, owner: string, expectsPro: boolean) {
+  if (!apiOrigin()) return;
+  const attempt = ++latestReconciliation;
+  const isCurrent = () =>
+    attempt === latestReconciliation && apiUserId() === owner && useAuthStore.getState().user?.id === owner;
+  try {
+    const tier = await cache.fetchQuery({
+      queryKey: ['subscription-reconcile', owner, attempt],
+      gcTime: 0,
+      staleTime: 0,
+      retry: (count, error) => count < 2 && isCurrent() && (!(error instanceof ApiError) || error.status >= 500),
+      queryFn: async () => {
+        if (!isCurrent()) throw new BillingAccountChanged();
+        const result = await apiRequest<{ tier: AccountTier }>('/me/subscription/reconcile', { method: 'POST', owner });
+        if (expectsPro && result.tier !== 'pro') throw new Error('ENTITLEMENT_PENDING');
+        return result.tier;
+      },
+    });
+    if (!isCurrent()) return;
+    await cache.cancelQueries({ queryKey: profileKeys.me });
+    const user = useAuthStore.getState().user;
+    if (!isCurrent() || !user) return;
+    cache.setQueryData(profileKeys.me, { tier });
+    const updated = { ...user, tier };
+    useAuthStore.setState({ user: updated });
+    await saveReconciledTier(updated);
+  } catch {
+    // The webhook or a subsequent profile read can still confirm the change.
+    if (isCurrent()) void cache.invalidateQueries({ queryKey: profileKeys.me });
+  }
 }
 
 export default function usePaywallScreen() {
@@ -116,6 +156,7 @@ export default function usePaywallScreen() {
     try {
       const customerInfo = await purchasePackage(pkg, userId);
       queryClient.setQueryData(revenueCatKeys.customerInfo(userId), customerInfo);
+      void reconcileSubscription(queryClient, userId, isProActive(customerInfo));
       if (isProActive(customerInfo)) {
         capture('purchase_completed', {
           cycle: selectedCycle,
@@ -151,6 +192,7 @@ export default function usePaywallScreen() {
     try {
       const customerInfo = await restorePurchases(userId);
       queryClient.setQueryData(revenueCatKeys.customerInfo(userId), customerInfo);
+      void reconcileSubscription(queryClient, userId, isProActive(customerInfo));
       const hadEntitlement = isProActive(customerInfo);
       capture('purchase_restored', { had_entitlement: hadEntitlement });
       if (hadEntitlement) {

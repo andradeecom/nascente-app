@@ -1,6 +1,7 @@
 import { createAuthClient } from 'better-auth/client';
 import { expoClient } from '@better-auth/expo/client';
 import * as SecureStore from 'expo-secure-store';
+import { prefix, snapshotKey, remember, tierRevision } from './api-snapshot';
 import { apiOrigin } from '@/lib/api-config';
 import type { Locales } from '@/types/locales';
 import { apiRequest, bindSession, apiUserId, ApiError, verifyProfile } from '@/lib/api';
@@ -15,9 +16,6 @@ function createClient() {
     plugins: [expoClient({ scheme: 'nascenteapp', storage: SecureStore, storagePrefix: prefix() })],
     fetchOptions: { timeout: 12000 },
   });
-}
-function prefix() {
-  return 'nascente.v1.' + apiOrigin()?.replace(/[^a-zA-Z0-9._-]/g, '_');
 }
 let instance: ReturnType<typeof createClient> | undefined;
 function auth() {
@@ -60,9 +58,6 @@ function toUser(identity: Identity): AppUser {
 }
 let expired: (() => void) | undefined;
 let generation = 0;
-function snapshotKey() {
-  return prefix() + '.user';
-}
 async function forget() {
   generation++;
   bindSession(null);
@@ -72,15 +67,16 @@ function expire() {
   void forget().catch(() => {});
   expired?.();
 }
-async function remember(user: AppUser) {
-  if (apiUserId() === user.id)
-    await SecureStore.setItemAsync(snapshotKey(), JSON.stringify({ ...user, profileImageUrl: null }));
-  return user;
-}
-export async function profile(owner: string, patch?: { name?: string; locale?: Locales }) {
+export async function profile(owner: string, patch?: { name?: string; locale?: Locales }): Promise<AppUser> {
+  const revision = tierRevision();
   const row = await apiRequest<Identity>('/me', { owner, method: patch ? 'PATCH' : 'GET', body: patch });
   if (row.id !== owner) throw new Error('SESSION_CHANGED');
-  return remember(toUser(row));
+  const user = toUser(row);
+  if (revision === tierRevision()) await remember(user);
+  if (revision === tierRevision()) return user;
+  // A PATCH already succeeded. Refresh its tier without resubmitting the edit.
+  if (patch) return profile(owner);
+  throw new Error('SESSION_CHANGED');
 }
 async function attach(identity: Identity, version: number) {
   const cookie = await auth().getCookie();

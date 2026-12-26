@@ -1,4 +1,5 @@
-import { requestRecovery, resetPassword, login, restoreSession, reconnect } from '@/lib/api-auth';
+import { saveReconciledTier } from '../api-snapshot';
+import { profile, requestRecovery, resetPassword, login, restoreSession, reconnect } from '@/lib/api-auth';
 import { apiUserId, bindSession } from '@/lib/api';
 const mockSession = jest
   .fn()
@@ -74,4 +75,18 @@ it('discards the cached identity when reconnect finds a rejected session', async
   await reconnect('u');
   expect(expired).toHaveBeenCalledTimes(1);
   expect(apiUserId()).toBeUndefined();
+});
+
+it('keeps an edited profile when a purchase updates the tier during the edit', async () => {
+  bindSession({ id: 'u', cookie: 'fixture' });
+  const edited = { id: 'u', email: 'a@example.org', name: 'Ana Alves', tier: 'free' };
+  const request = jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementationOnce(async () => {
+      await saveReconciledTier({ id: 'u', email: edited.email, firstName: 'Ana', lastName: '', tier: 'pro' });
+      return Response.json(edited);
+    })
+    .mockResolvedValueOnce(Response.json({ ...edited, tier: 'pro' }));
+  expect(await profile('u', { name: 'Ana Alves' })).toMatchObject({ lastName: 'Alves', tier: 'pro' });
+  expect(request.mock.calls.map(([, options]) => options?.method)).toEqual(['PATCH', 'GET']);
 });

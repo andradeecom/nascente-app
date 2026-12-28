@@ -1,4 +1,4 @@
-import { View, type TextInputProps } from 'react-native';
+import { Pressable, View, type TextInputProps } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Input, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 
@@ -25,9 +25,11 @@ export function InputField({
       <View style={styles.labelRow}>
         <Text variant={TEXT_VARIANTS.Label}>{label}</Text>
         {rightLabel && (
-          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary} onPress={onRightLabelPress}>
-            {rightLabel}
-          </Text>
+          <Pressable accessibilityRole="button" hitSlop={14} onPress={onRightLabelPress}>
+            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+              {rightLabel}
+            </Text>
+          </Pressable>
         )}
       </View>
       <Input leftIcon={leftIcon} rightIcon={rightIcon} error={!!error} {...inputProps} />
@@ -46,6 +48,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   labelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.spacing[2],
     justifyContent: 'space-between',
     alignItems: 'center',
   },

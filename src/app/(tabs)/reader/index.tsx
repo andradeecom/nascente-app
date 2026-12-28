@@ -173,7 +173,7 @@ export default function ReaderScreen() {
   ) : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ReaderHeader
         bookName={bookName}
         chapter={chapter}

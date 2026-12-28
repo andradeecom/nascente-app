@@ -40,7 +40,7 @@ export default function ProfileScreen() {
   } = useProfileScreen();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title={t('settings.profileTitle')}
         right={

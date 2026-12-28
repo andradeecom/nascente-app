@@ -1,3 +1,4 @@
+import { useVerseJumpTarget } from '@/hooks/use-verse-jump';
 import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
@@ -18,7 +19,7 @@ import {
 } from '@/components/organisms';
 import { useReaderStore } from '@/stores/reader';
 import { useTranslate } from '@/i18n';
-import { highlights as HIGHLIGHT_HEX } from '@/theme/colors';
+import { highlightInk, highlights as HIGHLIGHT_HEX } from '@/theme/colors';
 import { typography } from '@/theme/typography';
 import { verseInRange } from '@/lib/verse-range';
 import type { Verse } from '@/types/bible';
@@ -124,7 +125,8 @@ export default function ReaderScreen() {
   const readerFontSize = typography.reader.sizes[fontSize];
   const readerLineHeight = readerFontSize * typography.reader.lineHeightMultipliers[fontSize];
 
-  const tintRange = dragSelection ?? selection;
+  const jump = useVerseJumpTarget(bookId, chapter, verses);
+  const tintRange = dragSelection ?? selection ?? jump.range;
 
   const renderVerse = useCallback(
     ({ item }: { item: Verse }) => {
@@ -139,7 +141,7 @@ export default function ReaderScreen() {
             style={[
               styles.verseText,
               { fontSize: readerFontSize, lineHeight: readerLineHeight },
-              color ? { backgroundColor: HIGHLIGHT_HEX[color], color: '#1A1A1A' } : null,
+              color ? { backgroundColor: HIGHLIGHT_HEX[color], color: highlightInk } : null,
             ]}
           >
             {item.text}
@@ -190,6 +192,8 @@ export default function ReaderScreen() {
         <GestureDetector gesture={selectGesture}>
           <View style={styles.flexFill} onLayout={onListLayout}>
             <FlashList
+              key={jump.revision}
+              initialScrollIndex={jump.initialScrollIndex}
               ref={listRef}
               data={verses ?? []}
               keyExtractor={(item) => String(item.id)}

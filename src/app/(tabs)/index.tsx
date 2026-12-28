@@ -1,7 +1,5 @@
-import { useMemo } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { CalendarCheck } from 'lucide-react-native';
 import { SafeAreaView } from '@/components/atoms';
 import {
   AiDevotionalSheet,
@@ -18,22 +16,21 @@ export default function HomeScreen() {
   const {
     translate,
     isPro,
-    timeOfDay,
-    greetingKey,
-    subtitleKey,
+    dateLabel,
+    hasStarted,
+    retryVerse,
     verseOfTheDay,
     verseText,
     verseLoading,
     bookName,
     chapter,
     translationLabel,
-    stats,
+    statItems,
     activePlans,
     handleContinueReading,
     handleVerseOfTheDay,
     handleShareVerse,
     handleExplorePlans,
-    handleOpenPlan,
     handleOpenPaywall,
     proRequiresAccount,
     devotionalVisible,
@@ -45,57 +42,45 @@ export default function HomeScreen() {
     retryDevotional,
   } = useHomeScreen();
 
-  const statItems = useMemo(
-    () => [
-      { value: `${stats.progressPercent}%`, label: translate('home.progress') },
-      { value: stats.streak, label: translate('home.streak') },
-      isPro
-        ? { value: stats.highlightCount, label: translate('home.highlights') }
-        : { value: '—', label: translate('home.highlights'), muted: true },
-    ],
-    [stats, isPro, translate]
-  );
-
+  const { width, fontScale } = useWindowDimensions();
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <WelcomeHeader greeting={translate(greetingKey)} subtitle={translate(subtitleKey)} timeOfDay={timeOfDay} />
+        <WelcomeHeader date={dateLabel} />
 
         <VerseOfTheDayCard
-          title={translate('home.verseOfTheDay')}
-          verseText={verseLoading && !verseText ? translate('common.loading') : verseText}
+          verseText={verseText}
+          loading={verseLoading}
+          onRetry={() => void retryVerse()}
           reference={verseOfTheDay.ref}
-          actionLabel={translate('home.readInContext')}
           onPress={handleVerseOfTheDay}
-          onShare={verseText ? handleShareVerse : undefined}
-          onDevotional={isPro ? handleOpenDevotional : undefined}
+          onShare={handleShareVerse}
+          onDevotional={handleOpenDevotional}
         />
 
-        <ContinueReadingCard
-          title={translate('home.continueReading')}
-          bookName={bookName}
-          chapter={chapter}
-          translationLabel={translationLabel}
-          progressPercent={8}
-          onPress={handleContinueReading}
-        />
+        <View style={[styles.split, width / fontScale < 340 && styles.stacked]}>
+          <ContinueReadingCard
+            title={translate(hasStarted ? 'home.continueReading' : 'home.startReading')}
+            bookName={bookName}
+            chapter={chapter}
+            translationLabel={translationLabel}
+            onPress={handleContinueReading}
+          />
 
-        <StatsRow stats={statItems} />
+          <StatsRow stats={statItems} />
+        </View>
 
         {isPro ? (
           <ActivePlansSection
-            title={translate('home.activePlans')}
+            title={translate('home.readingPlans')}
             exploreLabel={translate('home.explore')}
-            emptyLabel={translate('home.noActivePlans')}
-            nextLabel={translate('plans.next')}
-            plans={activePlans.data ?? []}
+            emptyLabel={activePlans.data?.length ? undefined : translate('home.choosePlan')}
             onExplore={handleExplorePlans}
-            onPlanPress={handleOpenPlan}
           />
         ) : (
           <ProLockCard
-            icon={CalendarCheck}
-            title={translate('plans.proLock.title')}
+            compact
+            title={translate('home.readingPlans')}
             description={translate('plans.proLock.description')}
             ctaLabel={translate('plans.proLock.action')}
             hint={proRequiresAccount ? translate('paywall.requiresAccount') : undefined}
@@ -120,12 +105,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create((theme) => ({
   safe: {
     flex: 1,
-    backgroundColor: theme.colors.semantic.bgSecondary,
+    backgroundColor: theme.colors.semantic.bgPrimary,
   },
-  scroll: {
-    paddingHorizontal: theme.spacing[5],
-    paddingTop: theme.spacing[4],
-    paddingBottom: theme.spacing[10],
-    gap: theme.spacing[4],
-  },
+  scroll: { flexGrow: 1 },
+  split: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.semantic.bgTertiary },
+  stacked: { flexDirection: 'column' },
 }));

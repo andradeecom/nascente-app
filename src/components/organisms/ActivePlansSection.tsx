@@ -1,79 +1,39 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { ActivePlanCard } from '@/components/organisms/ActivePlanCard';
-import type { ActiveReadingPlan } from '@/types/reading-plans';
+import { BUTTON_VARIANTS } from '@/components/atoms/Button';
+import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 
 type ActivePlansSectionProps = {
   title: string;
   exploreLabel: string;
-  emptyLabel: string;
-  nextLabel: string;
-  plans: ActiveReadingPlan[];
+  emptyLabel?: string;
   onExplore: () => void;
-  onPlanPress?: (planId: string) => void;
 };
 
-export function ActivePlansSection({
-  title,
-  exploreLabel,
-  emptyLabel,
-  nextLabel,
-  plans,
-  onExplore,
-  onPlanPress,
-}: ActivePlansSectionProps) {
+export function ActivePlansSection({ title, exploreLabel, emptyLabel, onExplore }: ActivePlansSectionProps) {
   return (
     <View style={styles.section}>
-      <View style={styles.header}>
-        <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextSecondary} style={styles.uppercase}>
-          {title}
-        </Text>
-        <Pressable onPress={onExplore}>
-          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-            {exploreLabel}
-          </Text>
-        </Pressable>
-      </View>
-
-      {plans.length > 0 ? (
-        plans
-          .slice(0, 2)
-          .map((plan) => (
-            <ActivePlanCard
-              key={plan.userPlan.id}
-              plan={plan}
-              nextLabel={nextLabel}
-              onPress={onPlanPress ? () => onPlanPress(plan.plan.id) : undefined}
-            />
-          ))
-      ) : (
-        <View style={styles.empty}>
-          <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
+      <View style={styles.copy}>
+        <Text variant={TEXT_VARIANTS.BodyEmphasis}>{title}</Text>
+        {emptyLabel && (
+          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
             {emptyLabel}
           </Text>
-        </View>
-      )}
+        )}
+      </View>
+      <Button label={exploreLabel} variant={BUTTON_VARIANTS.Secondary} onPress={onExplore} />
     </View>
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((t) => ({
   section: {
-    gap: theme.spacing[3],
-  },
-  header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    gap: t.spacing[3],
+    paddingHorizontal: t.spacing[5],
+    paddingVertical: t.spacing[6],
   },
-  uppercase: {
-    textTransform: 'uppercase',
-  },
-  empty: {
-    backgroundColor: theme.colors.semantic.bgSecondary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing[5],
-    alignItems: 'center',
-  },
+  copy: { flexBasis: t.spacing[36], flexGrow: 1, gap: t.spacing[1] },
 }));

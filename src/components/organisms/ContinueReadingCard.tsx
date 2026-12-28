@@ -1,80 +1,40 @@
-import { View, type ViewStyle } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { ArrowRight } from 'lucide-react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { BookOpen } from 'lucide-react-native';
-import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { PressableCard } from '../molecules';
+import { Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 
-const ThemedBookOpen = withUnistyles(BookOpen, (theme) => ({ color: theme.colors.semantic.accent }));
+const Arrow = withUnistyles(ArrowRight, (t) => ({ size: t.spacing[4], color: t.colors.semantic.accent }));
 
-type ContinueReadingCardProps = {
-  title: string;
-  bookName: string;
-  chapter: number;
-  translationLabel: string;
-  progressPercent: number;
-  onPress: () => void;
-};
+type Props = { title: string; bookName: string; chapter: number; translationLabel: string; onPress: () => void };
 
-export function ContinueReadingCard({
-  title,
-  bookName,
-  chapter,
-  translationLabel,
-  progressPercent,
-  onPress,
-}: ContinueReadingCardProps) {
+export function ContinueReadingCard({ title, bookName, chapter, translationLabel, onPress }: Props) {
   return (
-    <PressableCard onPress={onPress}>
-      <View style={styles.header}>
-        <View style={styles.icon}>
-          <ThemedBookOpen size={20} strokeWidth={2} />
-        </View>
-        <View style={styles.body}>
-          <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextSecondary} style={styles.uppercase}>
-            {title}
-          </Text>
-          <Text variant={TEXT_VARIANTS.BodyEmphasis}>
-            {bookName} {chapter} · {translationLabel}
-          </Text>
-        </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${bookName} ${chapter}, ${translationLabel}`}
+      onPress={onPress}
+      style={styles.cell}
+    >
+      <View style={styles.heading}>
+        <Text style={styles.label} variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+          {title}
+        </Text>
+        <Arrow />
       </View>
-      <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${progressPercent}%` } as ViewStyle]} />
+      <View>
+        <Text variant={TEXT_VARIANTS.Title2} style={styles.reference}>
+          {bookName} {chapter}
+        </Text>
+        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+          {translationLabel}
+        </Text>
       </View>
-    </PressableCard>
+    </Pressable>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing[3],
-  },
-  icon: {
-    width: 48,
-    height: 48,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.semantic.accentSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  body: {
-    flex: 1,
-    gap: theme.spacing[0.5],
-  },
-  uppercase: {
-    textTransform: 'uppercase',
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.semantic.bgTertiary,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.semantic.accent,
-  },
+const styles = StyleSheet.create((t) => ({
+  cell: { flexGrow: 3, flexBasis: '50%', justifyContent: 'center', gap: t.spacing[4], padding: t.spacing[5] },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing[1] },
+  label: { flexShrink: 1 },
+  reference: { fontFamily: t.typography.reader.families.editorial },
 }));

@@ -1,7 +1,9 @@
+import { requestVerseJump } from '@/stores/verse-jump';
+import { usePlanReadingStore } from '@/stores/plan-reading';
 import { useCallback, useMemo, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { AppState } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslate } from '@/i18n';
-import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
 import { useLocaleStore } from '@/stores/locale';
 import { computeStreak, useReadingProgressStore } from '@/stores/reading-progress';
@@ -12,37 +14,35 @@ import { useBookName, useVerse } from '@/hooks/use-bible';
 import { useActivePlans } from '@/hooks/use-reading-plans';
 import { useAiGenerate } from '@/hooks/use-ai-generate';
 import { TOTAL_BIBLE_CHAPTERS, TRANSLATIONS } from '@/types/bible';
-import { VERSES_OF_THE_DAY } from '@/data/verses-of-the-day';
 import type { AiGenerateError } from '@/types/ai';
-import type { TimeOfDay } from '@/components/organisms';
+import { dailyVerse } from '@/data/verses-of-the-day';
 
-function pickRandomVerseRef() {
-  return VERSES_OF_THE_DAY[Math.floor(Math.random() * VERSES_OF_THE_DAY.length)];
+function useToday() {
+  const [today, setToday] = useState(() => new Date());
+  useFocusEffect(
+    useCallback(() => {
+      const refresh = () => setToday(new Date());
+      refresh();
+      const subscription = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refresh();
+      });
+      const timer = setInterval(() => {
+        const now = new Date();
+        setToday((current) => (current.toDateString() === now.toDateString() ? current : now));
+      }, 60000);
+      return () => {
+        subscription.remove();
+        clearInterval(timer);
+      };
+    }, [])
+  );
+  return today;
 }
-
-function getTimeOfDay(): TimeOfDay {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'morning';
-  if (hour < 18) return 'noon';
-  return 'night';
-}
-
-const GREETING_KEY = {
-  morning: 'home.greetingMorning',
-  noon: 'home.greetingAfternoon',
-  night: 'home.greetingEvening',
-} as const satisfies Record<TimeOfDay, string>;
-
-const SUBTITLE_KEY = {
-  morning: 'home.subtitleMorning',
-  noon: 'home.subtitleAfternoon',
-  night: 'home.subtitleEvening',
-} as const satisfies Record<TimeOfDay, string>;
 
 export function useHomeScreen() {
   const translate = useTranslate();
   const router = useRouter();
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const today = useToday();
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
 
   useSyncOnFocus();
@@ -58,7 +58,7 @@ export function useHomeScreen() {
   const isPro = useIsPro();
   const { openPro, requiresAccount } = useProGate();
 
-  const verseRef = useMemo(() => pickRandomVerseRef(), []);
+  const verseRef = dailyVerse(today);
   const votdVerseQuery = useVerse(translationId, verseRef.bookId, verseRef.chapter, verseRef.verse);
   const { data: votdBookName } = useBookName(translationId, verseRef.bookId);
   const verseText = votdVerseQuery.data?.text ?? '';
@@ -68,7 +68,7 @@ export function useHomeScreen() {
       bookId: verseRef.bookId,
       chapter: verseRef.chapter,
       verse: verseRef.verse,
-      ref: `${votdBookName ?? ''} ${verseRef.chapter}.${verseRef.verse}`.trim(),
+      ref: `${votdBookName ?? ''} ${verseRef.chapter}:${verseRef.verse}`.trim(),
     }),
     [verseRef, votdBookName]
   );
@@ -87,27 +87,31 @@ export function useHomeScreen() {
     enabled: devotionalVisible && isPro && verseText.length > 0,
   });
 
-  const timeOfDay = getTimeOfDay();
-  const greetingKey = GREETING_KEY[timeOfDay];
-  const subtitleKey = SUBTITLE_KEY[timeOfDay];
-
   const readChapters = useReadingProgressStore((s) => s.readChapters);
   const readDays = useReadingProgressStore((s) => s.readDays);
   const highlightCount = useCurrentUserHighlights().length;
-  const stats = useMemo(
-    () => ({
-      progressPercent: Math.round((Object.keys(readChapters).length / TOTAL_BIBLE_CHAPTERS) * 100),
-      streak: computeStreak(readDays),
-      highlightCount,
-    }),
-    [readChapters, readDays, highlightCount]
-  );
+  const stats = {
+    progressPercent: Math.round((Object.keys(readChapters).length / TOTAL_BIBLE_CHAPTERS) * 100),
+    streak: computeStreak(readDays),
+    highlightCount,
+  };
+
+  const statItems = [
+    { value: `${stats.progressPercent}%`, label: translate('home.bibleRead') },
+    {
+      value: translate(stats.streak === 1 ? 'home.oneDay' : 'home.days', { n: stats.streak }),
+      label: translate('home.streak'),
+    },
+    ...(isPro ? [{ value: String(stats.highlightCount), label: translate('home.highlights') }] : []),
+  ];
 
   const handleContinueReading = () => {
     router.push('/(tabs)/reader');
   };
 
   const handleVerseOfTheDay = () => {
+    usePlanReadingStore.getState().clearSession();
+    requestVerseJump(verseRef);
     useReaderStore.getState().setPosition(verseOfTheDay.bookId, verseOfTheDay.chapter);
     router.push('/(tabs)/reader');
   };
@@ -130,14 +134,6 @@ export function useHomeScreen() {
     router.push('/(tabs)/plans');
   };
 
-  const handleSignIn = () => {
-    router.push('/register');
-  };
-
-  const handleOpenPlan = (planId: string) => {
-    router.push(`/(tabs)/plans/${planId}`);
-  };
-
   const handleOpenPaywall = useCallback(() => openPro('home_plans'), [openPro]);
 
   const handleOpenDevotional = useCallback(() => {
@@ -152,26 +148,22 @@ export function useHomeScreen() {
 
   return {
     translate,
-    isAuthenticated,
     isPro,
-    showProCta: !isPro,
-    timeOfDay,
-    greetingKey,
-    subtitleKey,
+    dateLabel: today.toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+    hasStarted: Object.keys(readChapters).length > 0 || bookId !== 1 || chapter !== 1,
+    retryVerse: votdVerseQuery.refetch,
     verseOfTheDay,
     verseText,
     verseLoading,
     bookName: bookName ?? '',
     chapter,
     translationLabel,
-    stats,
+    statItems,
     activePlans,
     handleContinueReading,
     handleVerseOfTheDay,
     handleShareVerse,
     handleExplorePlans,
-    handleSignIn,
-    handleOpenPlan,
     handleOpenPaywall,
     proRequiresAccount: requiresAccount,
     devotionalVisible: isPro && devotionalVisible,

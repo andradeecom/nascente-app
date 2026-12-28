@@ -1,13 +1,13 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { type LucideIcon } from 'lucide-react-native';
+import type { Icon } from 'phosphor-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { Card } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
 
 type StudyEmptyStateProps = {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description: string;
   ctaLabel: string;
@@ -21,7 +21,7 @@ export function StudyEmptyState({ icon: Icon, title, description, ctaLabel, onPr
   return (
     <Card style={styles.card}>
       <View style={styles.iconBadge}>
-        <Icon size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+        <Icon size={26} color={theme.colors.semantic.accent} />
       </View>
       <Text variant={TEXT_VARIANTS.Title3} style={styles.text}>
         {title}

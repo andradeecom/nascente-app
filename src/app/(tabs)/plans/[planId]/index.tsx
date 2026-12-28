@@ -1,7 +1,7 @@
 import { ActivityIndicator, View, type ViewStyle } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { CalendarCheck } from 'lucide-react-native';
+import { CalendarCheckIcon } from 'phosphor-react-native/src/icons/CalendarCheck';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PlanDayRow, ProLockCard, ScreenHeader, UpsellModal } from '@/components/organisms';
 import type { PlanDayGroup } from '@/types/reading-plans';
@@ -102,7 +102,7 @@ export default function PlanDetailScreen() {
         <ScreenHeader title={translate('plans.detailTitle')} onBack={handleBack} />
         <View style={styles.lockContent}>
           <ProLockCard
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             title={translate('plans.proLock.title')}
             description={translate('plans.proLock.description')}
             ctaLabel={translate('plans.proLock.action')}

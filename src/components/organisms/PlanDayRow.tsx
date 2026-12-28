@@ -1,14 +1,15 @@
 import { View } from 'react-native';
 import { PressableScale } from 'pressto';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
-import { Check, ChevronRight } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
 import { hapticConfirm } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
 import type { PlanDayGroup } from '@/types/reading-plans';
 
-const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.textTertiary }));
+const ThemedChevronRight = withUnistyles(CaretRightIcon, (theme) => ({ color: theme.colors.semantic.textTertiary }));
 
 type PlanDayRowProps = {
   item: PlanDayGroup;
@@ -57,7 +58,7 @@ export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onO
           accessibilityState={{ checked: item.completed }}
           style={checkStyle}
         >
-          {item.completed ? <Check size={16} color={checkDoneIconColor} strokeWidth={3} /> : null}
+          {item.completed ? <CheckIcon size={16} color={checkDoneIconColor} weight="bold" /> : null}
         </PressableScale>
       ) : (
         <View style={styles.dayBadge}>

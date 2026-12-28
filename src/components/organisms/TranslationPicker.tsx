@@ -1,6 +1,8 @@
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { Check, Lock, X } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
 import { useIsPro } from '@/hooks';
@@ -8,9 +10,9 @@ import { hapticSelect } from '@/lib/haptics';
 import { useLocaleStore } from '@/stores/locale';
 import { FREE_TRANSLATIONS, PRO_TRANSLATIONS, type TranslationId, type TranslationMeta } from '@/types/bible';
 
-const ThemedX = withUnistyles(X, (theme) => ({ color: theme.colors.semantic.textSecondary }));
-const ThemedCheck = withUnistyles(Check, (theme) => ({ color: theme.colors.semantic.accent }));
-const ThemedLock = withUnistyles(Lock, (theme) => ({ color: theme.colors.semantic.textTertiary }));
+const ThemedX = withUnistyles(XIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedCheck = withUnistyles(CheckIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedLock = withUnistyles(LockKeyIcon, (theme) => ({ color: theme.colors.semantic.textTertiary }));
 
 type Section = { tier: 'free' | 'pro'; data: TranslationMeta[] };
 

@@ -1,12 +1,12 @@
 import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { CalendarDays } from 'lucide-react-native';
+import { CalendarDotsIcon } from 'phosphor-react-native/src/icons/CalendarDots';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PressableCard } from '@/components/molecules';
 import type { SuggestedReadingPlan } from '@/types/reading-plans';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
 
-const ThemedCalendarDays = withUnistyles(CalendarDays, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedCalendarDays = withUnistyles(CalendarDotsIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type SuggestedPlanCardProps = {
   plan: SuggestedReadingPlan;

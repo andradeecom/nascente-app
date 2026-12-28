@@ -2,20 +2,24 @@ import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { Bookmark, Highlighter, NotebookPen, Trash2, type LucideIcon } from 'lucide-react-native';
+import { BookmarkSimpleIcon } from 'phosphor-react-native/src/icons/BookmarkSimple';
+import { HighlighterIcon } from 'phosphor-react-native/src/icons/Highlighter';
+import { NotePencilIcon } from 'phosphor-react-native/src/icons/NotePencil';
+import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
+import type { Icon } from 'phosphor-react-native';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { AppModal, SegmentedControl, type Segment } from '@/components/molecules';
 import { ProLockCard, StudyCard, StudyEmptyState } from '@/components/organisms';
 import useStudyScreen, { type StudyFilter, type StudyItem } from './use-study-screen';
 
-const EMPTY_ICON: Record<'highlights' | 'notes' | 'bookmarks', LucideIcon> = {
-  highlights: Highlighter,
-  notes: NotebookPen,
-  bookmarks: Bookmark,
+const EMPTY_ICON: Record<'highlights' | 'notes' | 'bookmarks', Icon> = {
+  highlights: HighlighterIcon,
+  notes: NotePencilIcon,
+  bookmarks: BookmarkSimpleIcon,
 };
 
-const ThemedTrash = withUnistyles(Trash2, (theme) => ({ color: theme.colors.semantic.danger }));
+const ThemedTrash = withUnistyles(TrashIcon, (theme) => ({ color: theme.colors.semantic.danger }));
 
 const ThemedActivityIndicator = withUnistyles(ActivityIndicator, (theme) => ({ color: theme.colors.semantic.accent }));
 
@@ -59,7 +63,7 @@ export default function StudyScreen() {
         <View style={styles.content}>
           <Text variant={TEXT_VARIANTS.Title1}>{translate('study.title')}</Text>
           <ProLockCard
-            icon={NotebookPen}
+            icon={NotePencilIcon}
             title={translate('study.proLock.title')}
             description={translate('study.proLock.description')}
             ctaLabel={translate('study.proLock.action')}
@@ -113,7 +117,7 @@ export default function StudyScreen() {
                 variant={BUTTON_VARIANTS.Ghost}
                 size={BUTTON_SIZES.Small}
                 label={translate(`study.clearAll.action.${clearFilter}`)}
-                icon={<ThemedTrash size={16} strokeWidth={2} />}
+                icon={<ThemedTrash size={16} />}
                 onPress={requestClearAll}
               />
             </View>

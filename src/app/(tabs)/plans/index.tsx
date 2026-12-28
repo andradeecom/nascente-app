@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { CalendarCheck, Sparkles } from 'lucide-react-native';
+import { CalendarCheckIcon } from 'phosphor-react-native/src/icons/CalendarCheck';
+import { AiActionIcon } from '@/components/atoms/action-icons';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { SectionHeader } from '@/components/molecules';
@@ -10,7 +11,7 @@ import { ActivePlanCard, ProLockCard, SuggestedPlanCard, UpsellModal } from '@/c
 import type { ActiveReadingPlan, SuggestedReadingPlan } from '@/types/reading-plans';
 import usePlansScreen from './use-plans-screen';
 
-const UniSparkles = withUnistyles(Sparkles, (theme) => ({ color: theme.colors.semantic.accent }));
+const UniAi = withUnistyles(AiActionIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type ListItem =
   | { type: 'header'; key: string; title: string }
@@ -70,7 +71,7 @@ export default function PlansScreen() {
         <View style={styles.content}>
           <Text variant={TEXT_VARIANTS.Title1}>{translate('plans.title')}</Text>
           <ProLockCard
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             title={translate('plans.proLock.title')}
             description={translate('plans.proLock.description')}
             ctaLabel={translate('plans.proLock.action')}
@@ -89,7 +90,7 @@ export default function PlansScreen() {
         variant={BUTTON_VARIANTS.Pro}
         size={BUTTON_SIZES.Medium}
         label={translate('aiPlan.createButton')}
-        icon={<UniSparkles size={18} strokeWidth={2} />}
+        icon={<UniAi size={18} />}
         onPress={handleCreateWithAi}
       />
     </View>

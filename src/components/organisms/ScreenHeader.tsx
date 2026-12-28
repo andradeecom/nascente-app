@@ -1,10 +1,10 @@
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronLeft } from 'lucide-react-native';
+import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { Text, TEXT_VARIANTS } from '@/components/atoms';
 
-const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({ color: theme.colors.semantic.textPrimary }));
+const ThemedChevronLeft = withUnistyles(CaretLeftIcon, (theme) => ({ color: theme.colors.semantic.textPrimary }));
 
 type ScreenHeaderProps = {
   title: string;

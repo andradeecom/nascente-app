@@ -1,13 +1,17 @@
 import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronRight, Share, Sparkles } from 'lucide-react-native';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import { AiActionIcon, ShareActionIcon } from '@/components/atoms/action-icons';
 import { Button, Text, TEXT_VARIANTS } from '@/components/atoms';
 import { BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useTranslate } from '@/i18n';
 
-const Next = withUnistyles(ChevronRight, (t) => ({ size: t.spacing[4], color: t.colors.semantic.onAccent }));
-const Reflect = withUnistyles(Sparkles, (t) => ({ size: t.spacing[3], color: t.colors.semantic.accent }));
-const ShareIcon = withUnistyles(Share, (t) => ({ size: t.spacing[3], color: t.colors.semantic.textSecondary }));
+const Next = withUnistyles(CaretRightIcon, (t) => ({ size: t.spacing[4], color: t.colors.semantic.onAccent }));
+const Reflect = withUnistyles(AiActionIcon, (t) => ({ size: t.spacing[3], color: t.colors.semantic.accent }));
+const ShareIcon = withUnistyles(ShareActionIcon, (t) => ({
+  size: t.spacing[3],
+  color: t.colors.semantic.textSecondary,
+}));
 
 type Props = {
   verseText: string;

@@ -23,6 +23,11 @@ export function configurePostHog(): void {
   client = new PostHog(apiKey, {
     host,
     captureAppLifecycleEvents: true,
+    // The SDK attaches the complete cold-start URL, including recovery tokens.
+    before_send(event) {
+      if (event?.properties) delete event.properties.url;
+      return event;
+    },
 
     enableSessionReplay: true,
     sessionReplayConfig: {

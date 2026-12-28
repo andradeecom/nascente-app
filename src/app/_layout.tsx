@@ -29,18 +29,26 @@ function ToastWithInsets() {
 }
 
 export default function RootLayout() {
+  const client = getPostHogClient();
+  const content = (
+    <>
+      <RootNavigator />
+      <ToastWithInsets />
+    </>
+  );
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <KeyboardProvider>
           <PressablesConfig animationType="spring" config={{ minScale: 0.97 }}>
             <QueryClientProvider client={queryClient}>
-              <PostHogProvider client={getPostHogClient() ?? undefined} autocapture={false}>
-                <PostHogErrorBoundary>
-                  <RootNavigator />
-                  <ToastWithInsets />
-                </PostHogErrorBoundary>
-              </PostHogProvider>
+              {client ? (
+                <PostHogProvider client={client} autocapture={false}>
+                  <PostHogErrorBoundary>{content}</PostHogErrorBoundary>
+                </PostHogProvider>
+              ) : (
+                content
+              )}
             </QueryClientProvider>
           </PressablesConfig>
         </KeyboardProvider>

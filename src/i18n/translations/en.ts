@@ -219,7 +219,6 @@ const en = {
     themeOptions: {
       light: 'Light',
       dark: 'Dark',
-      sepia: 'Sepia',
     },
     languageOptions: {
       en: 'English',

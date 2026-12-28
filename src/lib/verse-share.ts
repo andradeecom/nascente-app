@@ -1,14 +1,13 @@
 import { formatRangeReference, normalizeRange } from '@/lib/verse-range';
-import { colors } from '@/theme/colors';
 import { TRANSLATIONS, TRANSLATION_CREDITS, type TranslationId, type Verse } from '@/types/bible';
 
 export const SHARE_PRESETS = {
-  forest: { background: [colors.light.primary, colors.dark.accent], text: colors.light.primaryForeground },
-  sage: { background: [colors.dark.primary, colors.light.accent], text: colors.dark.background },
-  mist: { background: [colors.light.accent, colors.light.background], text: colors.light.foreground },
-  paper: { background: [colors.light.background, colors.light.card], text: colors.light.foreground },
-  parchment: { background: [colors.sepia.background, colors.sepia.card], text: colors.sepia.foreground },
-  night: { background: [colors.dark.background, colors.dark.accent], text: colors.dark.foreground },
+  forest: { background: ['#4A6C4F', '#2A3D2C'], text: '#FFFFFF' },
+  sage: { background: ['#7A9E7E', '#E8F0E9'], text: '#121212' },
+  mist: { background: ['#E8F0E9', '#FFFFFF'], text: '#1A1A1A' },
+  paper: { background: ['#FFFFFF', '#F7F7F5'], text: '#1A1A1A' },
+  parchment: { background: ['#F5F0E6', '#EDE6D6'], text: '#2B2118' },
+  night: { background: ['#121212', '#2A3D2C'], text: '#F0F0F0' },
 } as const;
 
 export type ShareSource = 'reader' | 'verse_of_the_day';

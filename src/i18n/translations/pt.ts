@@ -220,7 +220,6 @@ const pt = {
     themeOptions: {
       light: 'Claro',
       dark: 'Escuro',
-      sepia: 'Sépia',
     },
     languageOptions: {
       en: 'English',

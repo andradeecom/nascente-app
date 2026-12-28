@@ -1,7 +1,7 @@
 import { apiOrigin } from '@/lib/api-config';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readingStorage } from '@/stores/reading-storage';
 
 function chapterKey(bookId: number, chapter: number): string {
   return `${bookId}:${chapter}`;
@@ -89,7 +89,7 @@ export const useReadingProgressStore = create<ReadingProgressState>()(
     }),
     {
       name: apiOrigin() ? 'nascente-reading-progress:' + apiOrigin() : 'nascente-reading-progress',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => readingStorage('progress')),
       partialize: ({ readChapters, readDays, owner, saved }) => ({ readChapters, readDays, owner, saved }),
       onRehydrateStorage: () => (state, error) => {
         if (!error) state?.setHasHydrated(true);

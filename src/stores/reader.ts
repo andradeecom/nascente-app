@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readingStorage } from '@/stores/reading-storage';
 import { type TranslationId, defaultTranslationForLocale } from '@/types/bible';
 
 export const FONT_SIZE_OPTIONS = ['small', 'medium', 'large', 'xl'] as const;
@@ -34,7 +34,7 @@ export const useReaderStore = create<ReaderState>()(
     }),
     {
       name: 'nascente-reader',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => readingStorage('reader')),
     }
   )
 );

@@ -136,15 +136,10 @@ export default function useReaderScreen() {
   });
 
   useEffect(() => {
-    if (!isLoading && verses && verses.length > 0) {
-      markChapterRead(bookId, chapter);
-    }
-  }, [isLoading, verses, bookId, chapter, markChapterRead]);
-
-  useEffect(() => {
     if (!isFocused || isLoading || !verses?.length) return;
+    markChapterRead(bookId, chapter);
     capture('chapter_read', { book_id: bookId, chapter, translation_id: translationId });
-  }, [isFocused, isLoading, verses, bookId, chapter, translationId]);
+  }, [isFocused, isLoading, verses, bookId, chapter, translationId, markChapterRead]);
 
   useEffect(() => {
     if (!isPro && computeStreak(readDays) === 3) void maybeRequestReview();

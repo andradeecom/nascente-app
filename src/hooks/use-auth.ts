@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { usePlanCatalogStore } from '@/stores/plan-catalog';
 import { useReadingProgressStore } from '@/stores/reading-progress';
 import { apiOrigin } from '@/lib/api-config';
@@ -17,11 +18,6 @@ import { toAppUser, type AppUser, type RegisterRequest } from '@/types/auth';
 import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
@@ -81,6 +77,10 @@ export function useGoogleLogin() {
 
   return useMutation({
     mutationFn: async () => {
+      const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+      const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+      if (Platform.OS === 'ios' ? !iosClientId : !webClientId) throw new Error('GOOGLE_SIGN_IN_UNAVAILABLE');
+      GoogleSignin.configure({ webClientId, iosClientId });
       await GoogleSignin.hasPlayServices();
       const response = await GoogleSignin.signIn();
 

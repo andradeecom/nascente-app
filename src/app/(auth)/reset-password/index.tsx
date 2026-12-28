@@ -1,8 +1,8 @@
 import { ActivityIndicator, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { AuthLinkErrorView, ResetPasswordCard } from '@/components/organisms';
+import { AuthLinkStatus, AuthScreen, ResetPasswordCard } from '@/components/organisms';
 import { SafeAreaView } from '@/components/atoms';
-import { KeyboardAwareScreen } from '@/components/molecules';
+
 import { useThemeStore } from '@/stores/theme';
 import { useTranslate } from '@/i18n';
 import useResetPasswordScreen from './use-reset-password-screen';
@@ -25,7 +25,7 @@ export default function ResetPasswordScreen() {
 
   if (linkStatus === 'error') {
     return (
-      <AuthLinkErrorView
+      <AuthLinkStatus
         title={t('resetPassword.linkErrorTitle')}
         description={t('resetPassword.linkErrorDescription')}
         actionLabel={t('resetPassword.linkErrorAction')}
@@ -35,11 +35,9 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAwareScreen contentContainerStyle={styles.scroll}>
-        <ResetPasswordCard onSubmit={handleSubmit} isLoading={isLoading} />
-      </KeyboardAwareScreen>
-    </SafeAreaView>
+    <AuthScreen>
+      <ResetPasswordCard onSubmit={handleSubmit} isLoading={isLoading} />
+    </AuthScreen>
   );
 }
 
@@ -52,11 +50,5 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing[5],
-    paddingVertical: theme.spacing[6],
   },
 }));

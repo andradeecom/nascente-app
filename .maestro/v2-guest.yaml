@@ -1,0 +1,40 @@
+# Start at the first language screen on a fresh install.
+appId: com.andradee.nascenteapp
+---
+- tapOn: "Español"
+- assertVisible: "Continuar"
+- tapOn: "Português"
+- assertVisible: "Continuar"
+- tapOn: "English"
+- tapOn: "Continue"
+- assertVisible: "Choose your translation"
+- tapOn: "World English Bible"
+- assertVisible: "John 1:1"
+- scrollUntilVisible:
+    element: "Continue"
+- tapOn: "Continue"
+- tapOn: "Dark"
+- tapOn: "Increase text size"
+- scrollUntilVisible:
+    element: "Sign in or create an account"
+- tapOn: "Sign in or create an account"
+- assertNotVisible: "Home"
+- scrollUntilVisible:
+    element: "Continue without an account"
+- tapOn: "Continue without an account"
+- assertVisible: "Reading preferences"
+- tapOn: "Light"
+- scrollUntilVisible:
+    element: "Start reading"
+- tapOn: "Start reading"
+- assertVisible: "Verse of the day"
+- tapOn: "Read"
+- tapOn: "Home"
+- assertVisible: ".*Continue reading.*"
+- tapOn: "Plans"
+- tapOn: "Home"
+- tapOn: "Study"
+- tapOn: "Home"
+- tapOn: "Settings"
+- tapOn: "Home"
+- assertVisible: "Verse of the day"

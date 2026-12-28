@@ -33,16 +33,9 @@ const darkTheme = {
   ...sharedTokens,
 } as const;
 
-const sepiaTheme = {
-  colors: colors.sepia,
-  shadows: shadows.light,
-  ...sharedTokens,
-} as const;
-
 const appThemes = {
   light: lightTheme,
   dark: darkTheme,
-  sepia: sepiaTheme,
 };
 
 const breakpoints = {
@@ -63,7 +56,7 @@ declare module 'react-native-unistyles' {
 
 StyleSheet.configure({
   settings: {
-    initialTheme: 'sepia',
+    initialTheme: 'light',
   },
   breakpoints,
   themes: appThemes,

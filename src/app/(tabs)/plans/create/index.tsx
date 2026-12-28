@@ -39,7 +39,7 @@ export default function CreatePlanScreen() {
 
   if (!isPro) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
+      <SafeAreaView edges={['top']} style={styles.safe}>
         <ScreenHeader title={translate('aiPlan.title')} />
         <View style={styles.lockContent}>
           <ProLockCard
@@ -56,7 +56,7 @@ export default function CreatePlanScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
+    <SafeAreaView edges={['top']} style={styles.safe}>
       <ScreenHeader title={translate('aiPlan.title')} onBack={step === 'preview' ? handleBackToInput : undefined} />
 
       {step === 'input' ? (

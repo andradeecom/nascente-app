@@ -1,12 +1,14 @@
-import { Pressable, type PressableProps, type ViewStyle } from 'react-native';
-import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { GoogleIcon, AppleIcon, Text, TEXT_VARIANTS } from '@/components/atoms';
+import { BUTTON_VARIANTS } from '@/components/atoms/Button';
+import { UnistylesRuntime } from 'react-native-unistyles';
+import { GoogleIcon, AppleIcon, Button } from '@/components/atoms';
 import { useThemeStore } from '@/stores/theme';
-import { translate } from '@/i18n';
+import { useTranslate } from '@/i18n';
 import type { TxKeyPath } from '@/i18n';
 import { PROVIDERS, Providers } from '@/types/providers';
 
-type SocialButtonProps = PressableProps & {
+type SocialButtonProps = {
+  onPress: () => void;
+  disabled?: boolean;
   provider: Providers;
 };
 
@@ -15,37 +17,24 @@ const LABEL_KEYS: Record<Providers, TxKeyPath> = {
   [PROVIDERS.Apple]: 'login.continueWithApple',
 };
 
-export function SocialButton({ provider, style, ...rest }: SocialButtonProps) {
+export function SocialButton({ provider, ...rest }: SocialButtonProps) {
+  const translate = useTranslate();
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 
   return (
-    <Pressable style={({ pressed }) => [styles.container, pressed && styles.pressed, style as ViewStyle]} {...rest}>
-      {provider === PROVIDERS.Google ? (
-        <GoogleIcon size={16} />
-      ) : (
-        <AppleIcon size={20} color={theme.colors.semantic.textPrimary} />
-      )}
-      <Text variant={TEXT_VARIANTS.Label}>{translate(LABEL_KEYS[provider])}</Text>
-    </Pressable>
+    <Button
+      accessibilityRole="button"
+      variant={BUTTON_VARIANTS.Secondary}
+      label={translate(LABEL_KEYS[provider])}
+      icon={
+        provider === PROVIDERS.Google ? (
+          <GoogleIcon size={theme.spacing[4]} />
+        ) : (
+          <AppleIcon size={theme.spacing[5]} color={theme.colors.semantic.textPrimary} />
+        )
+      }
+      {...rest}
+    />
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: theme.spacing[3],
-    paddingHorizontal: theme.spacing[4],
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.semantic.bgTertiary,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-    gap: theme.spacing[2],
-  },
-  pressed: {
-    opacity: 0.8,
-    backgroundColor: theme.colors.semantic.bgTertiary,
-  },
-}));

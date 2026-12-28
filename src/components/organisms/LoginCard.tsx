@@ -1,15 +1,16 @@
+import { authStyles as styles } from '@/components/organisms/auth-styles';
 import { apiOrigin } from '@/lib/api-config';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import { StyleSheet, withUnistyles } from 'react-native-unistyles';
+import { withUnistyles } from 'react-native-unistyles';
 import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { Button, Divider, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { Card, InputField, SocialButton } from '@/components/molecules';
+import { InputField, SocialButton } from '@/components/molecules';
 import { createLoginSchema, type LoginFormData } from '@/schemas/login';
 import { useTranslate } from '@/i18n';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { PROVIDERS } from '@/types/providers';
 
 const ThemedEye = withUnistyles(Eye, (theme) => ({ color: theme.colors.semantic.textSecondary }));
@@ -51,7 +52,7 @@ export function LoginCard({
     return (
       <Pressable
         onPress={() => setIsPasswordVisible((prev) => !prev)}
-        hitSlop={8}
+        style={styles.passwordToggle}
         accessibilityRole="button"
         accessibilityLabel={t(isPasswordVisible ? 'login.hidePassword' : 'login.showPassword')}
       >
@@ -61,17 +62,17 @@ export function LoginCard({
   }
 
   return (
-    <Card style={styles.card}>
-      <Card.Header style={styles.header}>
-        <Text variant={TEXT_VARIANTS.Title1} style={styles.title}>
+    <>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" variant={TEXT_VARIANTS.Display} style={styles.title}>
           {t('login.title')}
         </Text>
         <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
-          {apiOrigin() ? t('login.recoveryNotice') : t('login.subtitle')}
+          {t('login.subtitle')}
         </Text>
-      </Card.Header>
+      </View>
 
-      <Card.Body style={styles.form}>
+      <View style={styles.form}>
         <Controller
           control={control}
           name="email"
@@ -96,7 +97,7 @@ export function LoginCard({
           render={({ field: { onChange, onBlur, value } }) => (
             <InputField
               label={t('login.passwordLabel')}
-              rightLabel={t('login.forgotPassword')}
+              rightLabel={onForgotPassword ? t('login.forgotPassword') : undefined}
               onRightLabelPress={onForgotPassword}
               placeholder={t('login.passwordPlaceholder')}
               secureTextEntry={!isPasswordVisible}
@@ -117,43 +118,22 @@ export function LoginCard({
           onPress={() => handleSubmit(onSubmit)()}
           disabled={isLoading}
         />
-      </Card.Body>
+      </View>
 
-      <Card.Footer style={styles.footer}>
+      <View style={styles.footer}>
+        {apiOrigin() && (
+          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+            {t('login.recoveryNotice')}
+          </Text>
+        )}
         <Divider label={t('login.or')} />
         <View style={styles.socialButtons}>
-          <SocialButton provider={PROVIDERS.Google} onPress={onLoginWithGoogle} />
-          {Platform.OS === 'ios' && <SocialButton provider={PROVIDERS.Apple} onPress={onLoginWithApple} />}
+          <SocialButton disabled={isLoading} provider={PROVIDERS.Google} onPress={onLoginWithGoogle} />
+          {Platform.OS === 'ios' && (
+            <SocialButton disabled={isLoading} provider={PROVIDERS.Apple} onPress={onLoginWithApple} />
+          )}
         </View>
-      </Card.Footer>
-    </Card>
+      </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  card: {
-    backgroundColor: theme.colors.semantic.bgTertiary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing[6],
-    gap: theme.spacing[6],
-  },
-  header: {
-    alignItems: 'center',
-    gap: theme.spacing[1],
-  },
-  title: {
-    textAlign: 'center',
-  },
-  form: {
-    gap: theme.spacing[4],
-  },
-  footer: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'flex-start',
-    gap: theme.spacing[4],
-  },
-  socialButtons: {
-    gap: theme.spacing[3],
-  },
-}));

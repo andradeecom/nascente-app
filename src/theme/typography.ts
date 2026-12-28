@@ -1,6 +1,8 @@
 export const typography = {
   reader: {
     families: {
+      editorial: 'Crimson Pro',
+      ui: 'Commissioner',
       serif: 'Literata',
       serifAlt: 'Source Serif 4',
       sans: 'Lato',

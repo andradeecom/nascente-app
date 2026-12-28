@@ -49,7 +49,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F5EFE0",
+          "backgroundColor": "#F9F7F2",
+          "dark": {
+            "backgroundColor": "#141311"
+          },
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
@@ -96,7 +99,9 @@
             "fonts": [
               "./assets/fonts/Literata-VariableFont_opsz,wght.ttf",
               "./assets/fonts/SourceSerif4-VariableFont_opsz,wght.ttf",
-              "./assets/fonts/Lato-Regular.ttf"
+              "./assets/fonts/Lato-Regular.ttf",
+              "./assets/fonts/CrimsonPro.ttf",
+              "./assets/fonts/Commissioner.ttf"
             ]
           },
           "android": {
@@ -141,6 +146,48 @@
                   {
                     "path": "./assets/fonts/Lato-Regular.ttf",
                     "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Crimson Pro",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/CrimsonPro.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/CrimsonPro.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/CrimsonPro.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/CrimsonPro.ttf",
+                    "weight": 700
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Commissioner",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 700
                   }
                 ]
               }

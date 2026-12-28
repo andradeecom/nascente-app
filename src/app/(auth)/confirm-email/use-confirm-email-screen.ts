@@ -1,3 +1,4 @@
+import { useAuthExit } from '@/hooks/use-auth-exit';
 import { apiOrigin } from '@/lib/api-config';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { useEffect, useRef, useState } from 'react';
@@ -21,14 +22,12 @@ export default function useConfirmEmailScreen() {
     resolveAuthLink({ verified, code, error, error_code: errorCode, error_description: errorDescription }).then(
       (result) => {
         setStatus(result.status);
-        if (result.status === 'error' && __DEV__) {
-          console.warn('[confirm-email] auth link error', result.code, result.description);
-        }
       }
     );
   }, [verified, code, error, errorCode, errorDescription]);
 
-  const handleContinue = () => (apiOrigin() ? handleGoToLogin() : router.replace('/(tabs)'));
+  const exit = useAuthExit();
+  const handleContinue = () => (apiOrigin() ? handleGoToLogin() : exit());
   const handleGoToLogin = () =>
     router.replace(useOnboardingStore.getState().hasCompleted ? '/login' : '/onboarding/account/login');
 

@@ -1,6 +1,5 @@
 import { apiOrigin } from '@/lib/api-config';
 import { supabase } from '@/lib/supabase';
-import { log } from '@/lib/posthog';
 
 export type AuthLinkParams = {
   token?: string;
@@ -23,11 +22,10 @@ export async function resolveAuthLink(params: AuthLinkParams): Promise<AuthLinkR
     return { status: 'error' };
   }
 
-  const { error } = await supabase.auth.exchangeCodeForSession(params.code);
-  if (error) {
-    log.warn('auth link exchange failed', { code: error.code ?? 'unknown' });
-    return { status: 'error', code: error.code, description: error.message };
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+    return error ? { status: 'error', code: error.code } : { status: 'success' };
+  } catch {
+    return { status: 'error' };
   }
-
-  return { status: 'success' };
 }

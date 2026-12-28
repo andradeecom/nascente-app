@@ -35,7 +35,9 @@ export async function requestRecovery(email: string, locale: Locales) {
 }
 export async function resetPassword(password: string, token?: string) {
   if (!token) throw new Error('MISSING_RESET_TOKEN');
-  check(await auth().resetPassword({ newPassword: password, token }));
+  const result = await auth().resetPassword({ newPassword: password, token });
+  if (result.error?.code === 'INVALID_TOKEN') throw new Error('INVALID_TOKEN');
+  check(result);
   if (apiUserId()) {
     expire();
     await auth()
@@ -121,7 +123,9 @@ async function afterSignIn() {
   return attach(session.user, version);
 }
 export async function login(email: string, password: string) {
-  check(await auth().signIn.email({ email, password }));
+  const result = await auth().signIn.email({ email, password });
+  if (result.error?.code === 'EMAIL_NOT_VERIFIED') throw new Error('EMAIL_NOT_VERIFIED');
+  check(result);
   return afterSignIn();
 }
 export async function socialLogin(provider: 'apple' | 'google', token: string, name?: string) {

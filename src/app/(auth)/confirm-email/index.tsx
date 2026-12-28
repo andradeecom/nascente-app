@@ -1,9 +1,9 @@
 import { ActivityIndicator, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { CheckCircle2 } from 'lucide-react-native';
-import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
-import { AuthLinkErrorView } from '@/components/organisms';
+
+import { SafeAreaView } from '@/components/atoms';
+
+import { AuthLinkStatus } from '@/components/organisms';
 import { useThemeStore } from '@/stores/theme';
 import { useTranslate } from '@/i18n';
 import useConfirmEmailScreen from './use-confirm-email-screen';
@@ -26,7 +26,7 @@ export default function ConfirmEmailScreen() {
 
   if (status === 'error') {
     return (
-      <AuthLinkErrorView
+      <AuthLinkStatus
         title={t('confirmEmail.errorTitle')}
         description={t('confirmEmail.errorDescription')}
         actionLabel={t('confirmEmail.errorAction')}
@@ -36,26 +36,12 @@ export default function ConfirmEmailScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.content}>
-        <View style={styles.iconBadge}>
-          <CheckCircle2 size={32} color={theme.colors.semantic.accent} strokeWidth={2} />
-        </View>
-        <Text variant={TEXT_VARIANTS.Title2} style={styles.text}>
-          {t('confirmEmail.successTitle')}
-        </Text>
-        <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} style={styles.text}>
-          {t('confirmEmail.successDescription')}
-        </Text>
-        <Button
-          label={t('confirmEmail.successAction')}
-          variant={BUTTON_VARIANTS.Primary}
-          size={BUTTON_SIZES.Large}
-          onPress={handleContinue}
-          style={styles.cta}
-        />
-      </View>
-    </SafeAreaView>
+    <AuthLinkStatus
+      title={t('confirmEmail.successTitle')}
+      description={t('confirmEmail.successDescription')}
+      actionLabel={t('confirmEmail.successAction')}
+      onAction={handleContinue}
+    />
   );
 }
 
@@ -69,21 +55,5 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: theme.spacing[6],
-  },
-  iconBadge: {
-    width: 72,
-    height: 72,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.semantic.accentSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: theme.spacing[4],
-  },
-  text: {
-    textAlign: 'center',
-    marginBottom: theme.spacing[2],
-  },
-  cta: {
-    marginTop: theme.spacing[4],
   },
 }));

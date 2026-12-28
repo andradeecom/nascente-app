@@ -14,6 +14,7 @@ export const bibleKeys = {
 
 export function useBooks(translationId: TranslationId) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.books(translationId),
     queryFn: () => getBooks(translationId),
     staleTime: Infinity,
@@ -22,6 +23,7 @@ export function useBooks(translationId: TranslationId) {
 
 export function useChapters(translationId: TranslationId, bookId: number) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.chapters(translationId, bookId),
     queryFn: () => getChapters(translationId, bookId),
     staleTime: Infinity,
@@ -30,6 +32,7 @@ export function useChapters(translationId: TranslationId, bookId: number) {
 
 export function useVerses(translationId: TranslationId, bookId: number, chapter: number) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.verses(translationId, bookId, chapter),
     queryFn: () => getVerses(translationId, bookId, chapter),
     staleTime: Infinity,
@@ -38,6 +41,7 @@ export function useVerses(translationId: TranslationId, bookId: number, chapter:
 
 export function useVerse(translationId: TranslationId, bookId: number, chapter: number, verse: number) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.verse(translationId, bookId, chapter, verse),
     queryFn: () => getVerse(translationId, bookId, chapter, verse),
     staleTime: Infinity,
@@ -46,6 +50,7 @@ export function useVerse(translationId: TranslationId, bookId: number, chapter: 
 
 export function useSearchVerses(translationId: TranslationId, query: string) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.search(translationId, query),
     queryFn: () => searchVerses(translationId, query),
     enabled: query.length >= 3,
@@ -55,6 +60,7 @@ export function useSearchVerses(translationId: TranslationId, query: string) {
 
 export function useBookName(translationId: TranslationId, bookId: number) {
   return useQuery({
+    networkMode: 'always',
     queryKey: bibleKeys.bookName(translationId, bookId),
     queryFn: () => getBookName(translationId, bookId),
     staleTime: Infinity,

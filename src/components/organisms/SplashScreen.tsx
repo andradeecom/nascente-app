@@ -81,8 +81,8 @@ export function SplashScreen({ onReady, onFinish }: SplashScreenProps) {
   }));
 
   return (
-    <Animated.View style={[flexFill, screenStyle]} onLayout={onReady}>
-      <View style={styles.container}>
+    <View style={styles.container} onLayout={onReady}>
+      <Animated.View style={[flexFill, screenStyle]}>
         <View style={styles.center}>
           <Animated.Text style={letterStyle}>
             <Text style={styles.letter}>N</Text>
@@ -91,19 +91,17 @@ export function SplashScreen({ onReady, onFinish }: SplashScreenProps) {
         <Animated.Text style={captionStyle}>
           <Text style={styles.caption}>nascente.app</Text>
         </Animated.Text>
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
-const flexFill = { flex: 1 } as const;
+const flexFill = { flex: 1, justifyContent: 'space-between', alignItems: 'center' } as const;
 
 const styles = StyleSheet.create((theme) => ({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingBottom: theme.spacing[8],
   },
   center: {

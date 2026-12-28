@@ -80,3 +80,6 @@ keys/private-key.pem
 # Agent topic docs: local only (contain product/monetization details; repo is public)
 .docs/agents/
 .docs/release-runbook.md
+.docs/design-v2/
+
+AGENTS.md

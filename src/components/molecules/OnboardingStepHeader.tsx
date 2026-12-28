@@ -11,7 +11,7 @@ const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({
   size: theme.spacing[5],
 }));
 
-type Props = { step?: number; total?: number; onBack?: () => void; action?: ReactNode };
+type Props = { step?: 1 | 2 | 3; onBack?: () => void; action?: ReactNode };
 
 export function OnboardingStepHeader({ step, onBack, action }: Props) {
   const t = useTranslate();

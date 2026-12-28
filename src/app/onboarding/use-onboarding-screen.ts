@@ -1,46 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { hapticSelect } from '@/lib/haptics';
 import { capture } from '@/lib/posthog';
 import { useLocaleStore } from '@/stores/locale';
-import { LOCALE_OPTIONS, Locales } from '@/types';
-
-const DEFAULT_LOCALE: Locales = 'pt';
+import { LOCALE_OPTIONS, type Locales } from '@/types/locales';
 
 export default function useOnboardingScreen() {
   const router = useRouter();
-
+  const selected = useLocaleStore((s) => s.locale) ?? 'pt';
+  const setLocale = useLocaleStore((s) => s.setLocale);
   useEffect(() => {
     capture('onboarding_started');
   }, []);
-  const setLocale = useLocaleStore((s) => s.setLocale);
-  const [selected, setSelected] = useState<Locales>(() => {
-    const current = useLocaleStore.getState().locale;
-    return LOCALE_OPTIONS.includes(current as Locales) ? (current as Locales) : DEFAULT_LOCALE;
-  });
-
-  useEffect(() => {
-    const current = useLocaleStore.getState().locale;
-    if (current !== selected) {
-      setLocale(selected);
-    }
-  }, [selected, setLocale]);
 
   const handleSelect = (locale: Locales) => {
     hapticSelect();
-    setSelected(locale);
     setLocale(locale);
   };
 
   const handleStart = () => {
+    setLocale(selected);
     capture('onboarding_step_completed', { step: 'language', step_index: 1 });
     router.push('/onboarding/translation');
   };
 
-  return {
-    selected,
-    languages: LOCALE_OPTIONS,
-    handleSelect,
-    handleStart,
-  };
+  return { selected, languages: LOCALE_OPTIONS, handleSelect, handleStart };
 }

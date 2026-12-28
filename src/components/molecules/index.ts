@@ -23,3 +23,4 @@ export { AppModal } from './AppModal';
 export { KeyboardAwareScreen } from './KeyboardAwareScreen';
 export { SegmentedControl, type Segment } from './SegmentedControl';
 export { PlanOption } from './PlanOption';
+export { PassagePreview } from './PassagePreview';

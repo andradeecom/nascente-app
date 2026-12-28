@@ -37,3 +37,4 @@ export { ChapterSummarySheet } from './ChapterSummarySheet';
 export { AiDevotionalSheet } from './AiDevotionalSheet';
 export { AiPrayerSheet } from './AiPrayerSheet';
 export { AuthScreen } from './AuthScreen';
+export { OnboardingScreen, OnboardingChoice } from './OnboardingScreen';

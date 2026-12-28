@@ -1,9 +1,10 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { translate } from '@/i18n';
+import { useTranslate } from '@/i18n';
 
 export function LoginFooter() {
+  const translate = useTranslate();
   return (
     <View style={styles.container}>
       <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
@@ -22,6 +23,7 @@ export function LoginFooter() {
 const styles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     gap: theme.spacing[5],
     paddingVertical: theme.spacing[4],

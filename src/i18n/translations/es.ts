@@ -29,10 +29,11 @@ const es = {
     action: 'Ir al inicio',
   },
   login: {
+    offline: 'Conéctate a internet para acceder a tu cuenta. Puedes seguir leyendo sin conexión.',
     recoveryNotice:
       '¿Ya usabas correo y contraseña? Toca “Olvidé mi contraseña” para crear una nueva. Si usabas Google o Apple, sigue con la misma opción.',
-    title: 'Bienvenido de nuevo',
-    subtitle: 'Inicia sesión en tu cuenta',
+    title: 'Iniciar sesión',
+    subtitle: 'Sincroniza tu progreso de lectura y tu racha entre dispositivos.',
     emailLabel: 'Correo electrónico',
     emailPlaceholder: 'nombre@ejemplo.com',
     passwordLabel: 'Contraseña',
@@ -40,7 +41,7 @@ const es = {
     hidePassword: 'Ocultar',
     showPassword: 'Mostrar',
     forgotPassword: '¿Olvidaste tu contraseña?',
-    loginButton: 'Iniciar sesión  →',
+    loginButton: 'Iniciar sesión',
     signingIn: 'Iniciando sesión...',
     or: 'O',
     continueWithGoogle: 'Continuar con Google',
@@ -53,7 +54,7 @@ const es = {
   },
   register: {
     title: 'Crear cuenta',
-    subtitle: 'Comienza tu camino de lectura',
+    subtitle: 'Sincroniza tu progreso de lectura y tu racha entre dispositivos.',
     firstNameLabel: 'Nombre',
     firstNamePlaceholder: 'Juan',
     lastNameLabel: 'Apellido',
@@ -86,7 +87,7 @@ const es = {
     submitButton: 'Enviar enlace',
     sending: 'Enviando...',
     successTitle: 'Revisa tu correo',
-    successMessage: 'Te hemos enviado un enlace para restablecer tu contraseña a {{email}}',
+    successMessage: 'Si existe una cuenta con el correo {{email}}, recibirás un enlace para restablecer la contraseña.',
     backToLogin: 'Volver a iniciar sesión',
   },
   resetPassword: {
@@ -200,7 +201,7 @@ const es = {
       cohortError: 'No se pudo cambiar el grupo. Inténtalo de nuevo.',
     },
     createAccount: 'Crear cuenta',
-    syncSubtitle: 'Sincroniza destacados y planes',
+    syncSubtitle: 'Sincroniza tu progreso de lectura y tu racha',
     language: 'Idioma',
     theme: 'Tema',
     textSize: 'Tamaño del texto',
@@ -384,6 +385,9 @@ const es = {
     },
   },
   onboarding: {
+    back: '← Volver',
+    step: 'Paso {{step}} de 3',
+    skipAccount: 'Continuar sin cuenta',
     language: {
       title: 'Elige tu idioma',
       subtitle: 'Elige tu idioma',

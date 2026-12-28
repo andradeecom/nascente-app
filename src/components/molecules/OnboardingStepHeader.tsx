@@ -1,68 +1,60 @@
-import { Pressable, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { ChevronLeft } from 'lucide-react-native';
+import { Button, Text, TEXT_COLORS, TEXT_VARIANTS } from '@/components/atoms';
+import { BUTTON_VARIANTS } from '@/components/atoms/Button';
+import { useTranslate } from '@/i18n';
 
-const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({ color: theme.colors.semantic.textPrimary }));
+const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({
+  color: theme.colors.semantic.accent,
+  size: theme.spacing[5],
+}));
 
-type OnboardingStepHeaderProps = {
-  step: number;
-  total: number;
-  onBack?: () => void;
-};
+type Props = { step?: number; total?: number; onBack?: () => void; action?: ReactNode };
 
-export function OnboardingStepHeader({ step, total, onBack }: OnboardingStepHeaderProps) {
-  const stepIndex = step - 1;
-
+export function OnboardingStepHeader({ step, onBack, action }: Props) {
+  const t = useTranslate();
   return (
-    <View style={styles.container}>
-      <Pressable style={styles.back} onPress={onBack} disabled={!onBack} accessibilityRole="button" hitSlop={8}>
-        {onBack && <ThemedChevronLeft size={26} />}
-      </Pressable>
-
-      <View style={styles.dots}>
-        {Array.from({ length: total }).map((_, index) => (
-          <View
-            key={index}
-            style={[styles.dot, index === stepIndex && styles.dotActive, index < stepIndex && styles.dotDone]}
+    <>
+      <View style={styles.row}>
+        {onBack ? (
+          <Button
+            accessibilityRole="button"
+            label={t('onboarding.back')}
+            onPress={onBack}
+            variant={BUTTON_VARIANTS.Ghost}
+            icon={<ThemedChevronLeft />}
+            style={styles.back}
           />
-        ))}
+        ) : (
+          <Text variant={TEXT_VARIANTS.Title1} style={styles.brand}>
+            Nascente
+          </Text>
+        )}
+        {action ??
+          ((step || onBack) && (
+            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+              {step ? t('onboarding.step', { step }) : 'Nascente'}
+            </Text>
+          ))}
       </View>
-
-      <View style={styles.back} />
-    </View>
+      <View style={styles.track}>{step && <View style={[styles.fill, { width: `${(step / 3) * 100}%` }]} />}</View>
+    </>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  container: {
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing[5],
-    paddingVertical: theme.spacing[2],
-  },
-  back: {
-    width: 32,
-    height: 32,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  dots: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing[1.5],
+    paddingHorizontal: theme.spacing[5],
+    minHeight: theme.spacing[16],
   },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.semantic.bgTertiary,
-  },
-  dotDone: {
-    backgroundColor: theme.colors.semantic.accent,
-  },
-  dotActive: {
-    width: 22,
-    backgroundColor: theme.colors.semantic.accent,
-  },
+  brand: { fontFamily: theme.typography.reader.families.editorial, fontWeight: theme.font.weights.medium },
+  back: { paddingHorizontal: theme.spacing[0], minHeight: theme.spacing[12] },
+  track: { height: theme.spacing[0.5], backgroundColor: theme.colors.semantic.bgTertiary },
+  fill: { flex: 1, backgroundColor: theme.colors.semantic.accent },
 }));

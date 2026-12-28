@@ -29,10 +29,11 @@ const en = {
     action: 'Go to Home',
   },
   login: {
+    offline: 'Account actions need an internet connection. You can still read offline.',
     recoveryNotice:
       'Already signed up with email? Tap “Forgot password” to set a new password. If you used Google or Apple, continue with the same option.',
-    title: 'Welcome Back',
-    subtitle: 'Sign in to your account',
+    title: 'Sign in',
+    subtitle: 'Sync your reading progress and streak across devices.',
     emailLabel: 'Email Address',
     emailPlaceholder: 'name@example.com',
     passwordLabel: 'Password',
@@ -40,7 +41,7 @@ const en = {
     hidePassword: 'Hide',
     showPassword: 'Show',
     forgotPassword: 'Forgot Password?',
-    loginButton: 'Login to Dashboard  →',
+    loginButton: 'Sign in',
     signingIn: 'Signing in...',
     or: 'OR',
     continueWithGoogle: 'Continue with Google',
@@ -53,7 +54,7 @@ const en = {
   },
   register: {
     title: 'Create Account',
-    subtitle: 'Start your reading journey',
+    subtitle: 'Sync your reading progress and streak across devices.',
     firstNameLabel: 'First Name',
     firstNamePlaceholder: 'John',
     lastNameLabel: 'Last Name',
@@ -86,7 +87,7 @@ const en = {
     submitButton: 'Send Reset Link',
     sending: 'Sending...',
     successTitle: 'Check your email',
-    successMessage: "We've sent a password reset link to {{email}}",
+    successMessage: 'If there’s an account for {{email}}, we’ll send a password reset link.',
     backToLogin: 'Back to Sign In',
   },
   resetPassword: {
@@ -199,7 +200,7 @@ const en = {
       cohortError: 'Couldn’t change your cohort. Try again.',
     },
     createAccount: 'Create account',
-    syncSubtitle: 'Sync highlights and plans',
+    syncSubtitle: 'Sync reading progress and streak',
     language: 'Language',
     theme: 'Theme',
     textSize: 'Text Size',
@@ -383,6 +384,9 @@ const en = {
     },
   },
   onboarding: {
+    back: '← Back',
+    step: 'Step {{step}} of 3',
+    skipAccount: 'Continue without an account',
     language: {
       title: 'Choose your language',
       subtitle: 'Choose your language',

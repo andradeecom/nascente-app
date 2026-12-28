@@ -1,34 +1,40 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, View, Platform } from 'react-native';
+import { useCallback, useRef } from 'react';
+import type { ComponentProps, ComponentRef } from 'react';
+import { AccessibilityInfo, Pressable, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
-import { useFocusEffect } from 'expo-router';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import {
-  Bookmark,
-  BookmarkCheck,
-  Check,
-  HandHeart,
-  LockKeyhole,
-  NotebookPen,
-  Share2,
-  Sparkles,
-  Trash2,
-} from 'lucide-react-native';
-import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
+  BottomSheetModal,
+  BottomSheetBackdrop,
+  BottomSheetHandle,
+  BottomSheetScrollView,
+  type BottomSheetBackdropProps,
+} from '@gorhom/bottom-sheet';
+import { BookmarkSimpleIcon } from 'phosphor-react-native/src/icons/BookmarkSimple';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import { NotePencilIcon } from 'phosphor-react-native/src/icons/NotePencil';
+import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
+import { AiActionIcon, ShareActionIcon } from '@/components/atoms/action-icons';
+import { Text, TEXT_COLORS, TEXT_VARIANTS } from '@/components/atoms';
+import { Button, BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useTranslate } from '@/i18n';
+import { useReaderSheet } from '@/hooks/use-reader-sheet';
 import { useThemeStore } from '@/stores/theme';
-import { highlights as HIGHLIGHT_HEX } from '@/theme/colors';
+import { highlightInk, highlights as HIGHLIGHT_HEX } from '@/theme/colors';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@/types/study';
 
-const UniBookmark = withUnistyles(Bookmark, (theme) => ({ color: theme.colors.semantic.textPrimary }));
-const UniBookmarkCheck = withUnistyles(BookmarkCheck, (theme) => ({ color: theme.colors.semantic.accent }));
-const UniNotebookPen = withUnistyles(NotebookPen, (theme) => ({ color: theme.colors.semantic.textPrimary }));
-const UniSparkles = withUnistyles(Sparkles, (theme) => ({ color: theme.colors.semantic.textPrimary }));
-const UniHandHeart = withUnistyles(HandHeart, (theme) => ({ color: theme.colors.semantic.textPrimary }));
-const UniTrash2 = withUnistyles(Trash2, (theme) => ({ color: theme.colors.semantic.danger }));
-const UniLock = withUnistyles(LockKeyhole, (theme) => ({ color: theme.colors.semantic.accent }));
-const UniShare = withUnistyles(Share2, (theme) => ({ color: theme.colors.semantic.bgPrimary }));
+const UniBookmark = withUnistyles(BookmarkSimpleIcon, (theme) => ({ color: theme.colors.semantic.textPrimary }));
+const UniSavedBookmark = withUnistyles(BookmarkSimpleIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const UniNote = withUnistyles(NotePencilIcon, (theme) => ({ color: theme.colors.semantic.textPrimary }));
+const UniAi = withUnistyles(AiActionIcon, (theme) => ({ color: theme.colors.semantic.textPrimary }));
+const UniTrash = withUnistyles(TrashIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const UniLock = withUnistyles(LockKeyIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const UniShare = withUnistyles(ShareActionIcon, (theme) => ({ color: theme.colors.semantic.onAccent }));
+
+function VerseSheetHandle(props: ComponentProps<typeof BottomSheetHandle>) {
+  return <BottomSheetHandle {...props} accessible={false} accessibilityLabel={null} accessibilityRole={null} />;
+}
 
 type Props = {
   visible: boolean;
@@ -41,6 +47,7 @@ type Props = {
   onPick: (color: HighlightColor) => void;
   onRemove: () => void;
   onClose: () => void;
+  onDismissed: () => void;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
   hasNote: boolean;
@@ -60,6 +67,7 @@ export function VerseActionSheet({
   onPick,
   onRemove,
   onClose,
+  onDismissed,
   isBookmarked,
   onToggleBookmark,
   hasNote,
@@ -67,228 +75,231 @@ export function VerseActionSheet({
   onExplain,
   onPray,
 }: Props) {
-  const translate = useTranslate();
-  const sheetRef = useRef<BottomSheet>(null);
-
+  const t = useTranslate();
+  const titleRef = useRef<ComponentRef<typeof View>>(null);
+  const { sheetRef, dismiss, onChange, onDismiss } = useReaderSheet(visible, handleDismiss, focusTitle);
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const themeName = useThemeStore((s) => s.theme);
-  const { colors, radius } = UnistylesRuntime.getTheme(themeName);
-  const sheetBackgroundStyle = {
+  const { colors, radius, spacing } = UnistylesRuntime.getTheme(themeName);
+  const sheetBackground = {
     backgroundColor: colors.semantic.bgPrimary,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.none,
+    borderTopRightRadius: radius.none,
   };
-  const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
+  const handleIndicator = { backgroundColor: colors.semantic.outline, width: spacing[9] };
 
-  useEffect(() => {
-    if (visible) {
-      sheetRef.current?.expand();
-    } else {
-      sheetRef.current?.close();
-    }
-  }, [visible]);
+  function focusTitle() {
+    if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+  }
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        sheetRef.current?.close();
-      };
-    }, [])
-  );
-
-  const handleChange = useCallback(
-    (index: number) => {
-      if (index === -1 && visible) {
-        onClose();
-      }
-    },
-    [visible, onClose]
-  );
+  function handleDismiss() {
+    if (visible) onClose();
+    onDismissed();
+  }
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />
+      <BottomSheetBackdrop
+        {...props}
+        accessible={false}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        pressBehavior="close"
+      />
     ),
     []
   );
 
   const actions = [
     {
-      key: 'bookmark',
-      onPress: onToggleBookmark,
-      label: translate(isBookmarked ? 'study.removeBookmark' : 'study.addBookmark'),
-      icon: isBookmarked ? (
-        <UniBookmarkCheck size={20} strokeWidth={1.5} />
-      ) : (
-        <UniBookmark size={20} strokeWidth={1.5} />
-      ),
-    },
-    {
       key: 'note',
       onPress: onOpenNote,
-      label: translate(hasNote ? 'study.editNote' : 'study.addNote'),
-      icon: hasNote ? (
-        <UniNotebookPen size={20} strokeWidth={1.5} uniProps={(theme) => ({ color: theme.colors.semantic.accent })} />
-      ) : (
-        <UniNotebookPen size={20} strokeWidth={1.5} />
-      ),
+      label: t(hasNote ? 'study.editNote' : 'study.addNote'),
+      icon: <UniNote size={20} />,
     },
     {
-      key: 'explain',
-      onPress: onExplain,
-      label: translate('ai.explain.action'),
-      icon: <UniSparkles size={20} strokeWidth={1.5} />,
+      key: 'bookmark',
+      onPress: onToggleBookmark,
+      label: t(isBookmarked ? 'study.removeBookmark' : 'study.addBookmark'),
+      icon: isBookmarked ? <UniSavedBookmark size={20} weight="fill" /> : <UniBookmark size={20} />,
     },
-    {
-      key: 'prayer',
-      onPress: onPray,
-      label: translate('ai.prayer.action'),
-      icon: <UniHandHeart size={20} strokeWidth={1.5} />,
-    },
+    { key: 'explain', onPress: onExplain, label: t('ai.explain.action'), icon: <UniAi size={20} /> },
+    { key: 'prayer', onPress: onPray, label: t('ai.prayer.action'), icon: <UniAi size={20} /> },
   ];
-  const shareActions = [{ key: 'share', onPress: onShare, icon: <UniShare size={20} strokeWidth={1.5} /> }];
 
   return (
-    <BottomSheet
+    <BottomSheetModal
       ref={sheetRef}
-      index={-1}
+      stackBehavior="push"
+      accessible={false}
+      accessibilityLabel={null}
+      accessibilityRole={null}
+      topInset={insets.top}
+      maxDynamicContentSize={height * 0.8}
       enablePanDownToClose
       enableDynamicSizing
-      onChange={handleChange}
+      onChange={onChange}
+      onDismiss={onDismiss}
       backdropComponent={renderBackdrop}
-      backgroundStyle={sheetBackgroundStyle}
-      handleIndicatorStyle={handleIndicatorStyle}
+      backgroundStyle={sheetBackground}
+      handleComponent={VerseSheetHandle}
+      handleIndicatorStyle={handleIndicator}
     >
-      <BottomSheetView style={styles.content}>
-        <Text variant={TEXT_VARIANTS.Title3} style={styles.reference}>
-          {reference}
-        </Text>
-
-        <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.label}>
-          {translate('study.highlightVerse')}
-          {studyLocked ? ` · ${translate('study.proRequired')}` : ''}
-        </Text>
-        <View style={styles.swatches}>
-          {HIGHLIGHT_COLORS.map((color) => (
-            <Pressable
-              key={color}
-              onPress={() => onPick(color)}
-              style={[styles.swatch, { backgroundColor: HIGHLIGHT_HEX[color] }]}
-              accessibilityRole="button"
-              accessibilityLabel={color}
-              accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
+      <View
+        accessibilityViewIsModal={visible}
+        accessibilityElementsHidden={!visible}
+        importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      >
+        <BottomSheetScrollView
+          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, spacing[4]) }}
+          showsVerticalScrollIndicator
+        >
+          <View style={styles.header}>
+            <View
+              accessible
+              ref={titleRef}
+              accessibilityRole="header"
+              accessibilityLabel={reference}
+              style={styles.reference}
             >
-              {currentColor === color ? <Check size={18} color="#1A1A1A" strokeWidth={3} /> : null}
-            </Pressable>
-          ))}
-        </View>
-
-        {showRemove ? (
-          <Pressable onPress={onRemove} style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
-            <UniTrash2 size={18} strokeWidth={2} />
-            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Danger}>
-              {translate('study.removeHighlight')}
-            </Text>
-          </Pressable>
-        ) : null}
-
-        <View style={styles.divider} />
-
-        <View style={styles.actions}>
-          {actions.map((action) => (
+              <Text variant={TEXT_VARIANTS.Title1} style={styles.referenceText}>
+                {reference}
+              </Text>
+            </View>
             <Button
-              key={action.key}
-              onPress={action.onPress}
-              label={action.label}
-              icon={action.icon}
-              accessibilityHint={studyLocked ? translate('study.proRequired') : undefined}
-              variant={BUTTON_VARIANTS.Pro}
+              variant={BUTTON_VARIANTS.Ghost}
               size={BUTTON_SIZES.Small}
-              style={styles.action}
+              accessibilityRole="button"
+              label={t('reader.close')}
+              onPress={dismiss}
             />
-          ))}
-        </View>
-        {studyLocked ? (
-          <View style={styles.lock}>
-            <UniLock size={14} />
-            <Text variant={TEXT_VARIANTS.Caption}>{translate('study.proRequired')}</Text>
           </View>
-        ) : null}
-        <View style={styles.divider} />
-        {shareActions.map((action) => (
-          <Button
-            key={action.key}
-            onPress={action.onPress}
-            icon={action.icon}
-            label={translate('verseShare.share')}
-            accessibilityHint={!canShare ? translate('study.shareHint') : undefined}
-            disabled={!canShare}
-            variant={BUTTON_VARIANTS.Primary}
-            size={BUTTON_SIZES.Large}
-            fullWidth
-          />
-        ))}
-        {!canShare ? (
-          <Text variant={TEXT_VARIANTS.Caption} style={styles.label}>
-            {translate('study.shareHint')}
-          </Text>
-        ) : null}
-      </BottomSheetView>
-    </BottomSheet>
+          <View style={styles.highlight}>
+            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+              {currentColor
+                ? t('study.selectedHighlight', { color: t(`study.highlightColors.${currentColor}`) })
+                : t('study.highlightVerse')}
+            </Text>
+            <View style={styles.swatches}>
+              {HIGHLIGHT_COLORS.map((color) => (
+                <Pressable
+                  key={color}
+                  onPress={() => onPick(color)}
+                  style={styles.swatchButton}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(`study.highlightColors.${color}`)}
+                  accessibilityState={{ selected: currentColor === color }}
+                  accessibilityHint={studyLocked ? t('study.proRequired') : undefined}
+                >
+                  <View style={[styles.swatch, { backgroundColor: HIGHLIGHT_HEX[color] }]}>
+                    {currentColor === color && <CheckIcon size={18} color={highlightInk} weight="bold" />}
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+            {showRemove && (
+              <Button
+                variant={BUTTON_VARIANTS.Ghost}
+                size={BUTTON_SIZES.Small}
+                accessibilityRole="button"
+                label={t('study.removeHighlight')}
+                icon={<UniTrash size={18} />}
+                onPress={onRemove}
+                style={styles.remove}
+              />
+            )}
+            {studyLocked && (
+              <View style={styles.lock}>
+                <UniLock size={14} />
+                <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+                  {t('study.proRequired')}
+                </Text>
+              </View>
+            )}
+          </View>
+          <View style={styles.actions}>
+            {actions.map((action) => (
+              <Button
+                key={action.key}
+                onPress={action.onPress}
+                label={action.label}
+                icon={action.icon}
+                accessibilityRole="button"
+                accessibilityHint={studyLocked ? t('study.proRequired') : undefined}
+                variant={BUTTON_VARIANTS.Secondary}
+                size={BUTTON_SIZES.Medium}
+                style={styles.action}
+              />
+            ))}
+          </View>
+          <View style={styles.share}>
+            <Button
+              onPress={onShare}
+              icon={<UniShare size={20} />}
+              label={t('verseShare.share')}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canShare }}
+              accessibilityHint={!canShare ? t('study.shareHint') : undefined}
+              disabled={!canShare}
+              fullWidth
+            />
+            {!canShare && (
+              <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
+                {t('study.shareHint')}
+              </Text>
+            )}
+          </View>
+        </BottomSheetScrollView>
+      </View>
+    </BottomSheetModal>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  content: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: theme.spacing[5],
+    paddingRight: theme.spacing[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
+  },
+  reference: { flex: 1, paddingVertical: theme.spacing[2] },
+  referenceText: { fontFamily: theme.typography.reader.families.editorial },
+  highlight: {
     paddingHorizontal: theme.spacing[5],
-    paddingTop: theme.spacing[1],
-    paddingBottom: Platform.OS === 'ios' ? theme.spacing[32] : theme.spacing[8],
-    gap: theme.spacing[2],
-  },
-  label: {
-    textAlign: 'center',
-  },
-  reference: {
-    textAlign: 'center',
-    marginBottom: theme.spacing[2],
+    paddingVertical: theme.spacing[3],
+    gap: theme.spacing[1],
   },
   swatches: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: theme.spacing[2],
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: theme.spacing[1],
+  },
+  swatchButton: {
+    width: theme.spacing[12],
+    height: theme.spacing[12],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   swatch: {
-    flex: 1,
-    aspectRatio: 1,
+    width: theme.spacing[8],
+    height: theme.spacing[8],
     borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  remove: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing[2],
-    marginTop: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-  },
-  divider: {
-    height: 1,
-    backgroundColor: theme.colors.semantic.bgTertiary,
-    marginVertical: theme.spacing[2],
-  },
-  actions: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: theme.spacing[4],
-  },
+  remove: { alignSelf: 'flex-start', paddingHorizontal: theme.spacing[0] },
+  actions: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.semantic.bgTertiary },
   action: {
-    width: '46%',
-    height: 48,
+    justifyContent: 'flex-start',
+    borderWidth: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+    paddingHorizontal: theme.spacing[5],
   },
-  pressed: {
-    opacity: 0.6,
-  },
-  lock: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: theme.spacing[1] },
+  lock: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[2] },
+  share: { paddingHorizontal: theme.spacing[5], paddingVertical: theme.spacing[4], gap: theme.spacing[2] },
 }));

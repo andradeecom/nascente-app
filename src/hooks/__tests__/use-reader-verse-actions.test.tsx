@@ -13,6 +13,7 @@ const mockRefetch = jest.fn();
 const mockCurrentOpenPro = jest.fn();
 let mockGate = mockOpenPro;
 let mockIsPro = false;
+let mockPosition = { bookId: 1, chapter: 1 };
 const mockVerses = [1, 2, 3, 4].map((verse) => ({ id: verse, bookId: 1, chapter: 1, verse, text: 'text' }));
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useIsFocused: () => false }));
@@ -20,6 +21,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({}));
 jest.mock('@/hooks', () => ({
   useVerses: () => ({ data: mockVerses, isLoading: false }),
   useBookName: () => ({ data: 'Genesis' }),
+  useChapters: () => ({ data: [{ chapter: 1 }, { chapter: 2 }] }),
   useIsPro: () => mockIsPro,
   useProGate: () => ({ openPro: mockGate }),
   useMarkPlanDayComplete: () => ({ isPending: false }),
@@ -38,7 +40,7 @@ jest.mock('@/lib/haptics', () => ({
   hapticSuccess: jest.fn(),
   hapticWarning: jest.fn(),
 }));
-jest.mock('@/stores/reader', () => ({ useReaderStore: () => ({ translationId: 'WEB', bookId: 1, chapter: 1 }) }));
+jest.mock('@/stores/reader', () => ({ useReaderStore: () => ({ translationId: 'WEB', ...mockPosition }) }));
 jest.mock('@/stores/plan-reading', () => ({
   usePlanReadingStore: (selector: (s: object) => unknown) => selector({ session: null, clearSession: mockNoop }),
 }));
@@ -215,4 +217,28 @@ test.each([
   expect(result.current.noteEditorVisible).toBe(false);
   expect(result.current.explainVisible).toBe(false);
   expect(result.current.prayerVisible).toBe(false);
+});
+
+test('keeps the original drag anchor when reversing an upward selection', async () => {
+  const { result } = await renderHook(() => useReaderScreen());
+  await act(() => result.current.handleDragSelectStart(3));
+  await act(() => result.current.handleDragSelectUpdate(1));
+  expect(result.current.dragSelection).toEqual({ start: 1, end: 3 });
+  await act(() => result.current.handleDragSelectUpdate(4));
+  await act(() => result.current.handleDragSelectEnd());
+  expect(result.current.selection).toEqual({ start: 3, end: 4 });
+});
+
+test.each([
+  { bookId: 1, chapter: 1, canGoPrev: false, canGoNext: true },
+  { bookId: 66, chapter: 2, canGoPrev: true, canGoNext: false },
+])('disables the unavailable chapter move in book $bookId', async ({ bookId, chapter, canGoPrev, canGoNext }) => {
+  mockPosition = { bookId, chapter };
+  try {
+    const { result } = await renderHook(() => useReaderScreen());
+    expect(result.current.canGoPrev).toBe(canGoPrev);
+    expect(result.current.canGoNext).toBe(canGoNext);
+  } finally {
+    mockPosition = { bookId: 1, chapter: 1 };
+  }
 });

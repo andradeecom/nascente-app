@@ -1,55 +1,66 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
-import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
+import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import { AiActionIcon } from '@/components/atoms/action-icons';
+import { Button, BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useTranslate } from '@/i18n';
 
-const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({ color: theme.colors.semantic.accent }));
-const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.accent }));
-const ThemedSparkles = withUnistyles(Sparkles, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedCaretLeft = withUnistyles(CaretLeftIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedCaretRight = withUnistyles(CaretRightIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedAi = withUnistyles(AiActionIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedLock = withUnistyles(LockKeyIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type ChapterNavBarProps = {
-  bookName: string | undefined;
-  chapter: number;
+  canGoPrev: boolean;
+  canGoNext: boolean;
+  summaryLocked: boolean;
   onPrev: () => void;
   onNext: () => void;
-  onSummary?: () => void;
+  onSummary: () => void;
 };
 
-export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary }: ChapterNavBarProps) {
-  const translate = useTranslate();
+export function ChapterNavBar({ canGoPrev, canGoNext, summaryLocked, onPrev, onNext, onSummary }: ChapterNavBarProps) {
+  const t = useTranslate();
 
   return (
     <View style={styles.navBar}>
-      <Pressable onPress={onPrev} style={styles.navButton} hitSlop={8}>
-        <ThemedChevronLeft size={22} />
-        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-          {translate('reader.prev')}
-        </Text>
-      </Pressable>
-
-      {onSummary ? (
-        <Button
-          onPress={onSummary}
-          label={`${bookName} ${chapter}`}
-          icon={<ThemedSparkles size={16} strokeWidth={1.5} />}
-          iconPosition="right"
-          variant={BUTTON_VARIANTS.Ghost}
-          size={BUTTON_SIZES.Medium}
-        />
-      ) : (
-        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
-          {bookName} {chapter}
-        </Text>
-      )}
-
-      <Pressable onPress={onNext} style={styles.navButton} hitSlop={8}>
-        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-          {translate('reader.next')}
-        </Text>
-        <ThemedChevronRight size={22} strokeWidth={1.5} />
-      </Pressable>
+      <Button
+        label={t('reader.prev')}
+        accessibilityLabel={t('reader.previousChapter')}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoPrev }}
+        disabled={!canGoPrev}
+        onPress={onPrev}
+        icon={<ThemedCaretLeft size={16} />}
+        size={BUTTON_SIZES.Small}
+        variant={BUTTON_VARIANTS.Ghost}
+        style={styles.navigation}
+      />
+      <Button
+        label={t(summaryLocked ? 'reader.proAiSummary' : 'reader.aiSummary')}
+        accessibilityRole="button"
+        accessibilityHint={summaryLocked ? t('study.proRequired') : undefined}
+        onPress={onSummary}
+        icon={summaryLocked ? <ThemedLock size={14} /> : <ThemedAi size={14} />}
+        size={BUTTON_SIZES.Small}
+        variant={BUTTON_VARIANTS.Ghost}
+        style={styles.summary}
+      />
+      <Button
+        label={t('reader.next')}
+        accessibilityLabel={t('reader.nextChapter')}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoNext }}
+        disabled={!canGoNext}
+        onPress={onNext}
+        icon={<ThemedCaretRight size={16} />}
+        iconPosition="right"
+        size={BUTTON_SIZES.Small}
+        variant={BUTTON_VARIANTS.Ghost}
+        style={styles.navigation}
+      />
     </View>
   );
 }
@@ -57,17 +68,23 @@ export function ChapterNavBar({ bookName, chapter, onPrev, onNext, onSummary }: 
 const styles = StyleSheet.create((theme) => ({
   navBar: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[6],
-    borderTopWidth: 1,
+    alignItems: 'stretch',
+    paddingHorizontal: theme.spacing[2],
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.semantic.bgTertiary,
-    backgroundColor: theme.colors.semantic.bgSecondary,
+    backgroundColor: theme.colors.semantic.bgPrimary,
   },
-  navButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  navigation: {
+    flex: 1,
+    paddingHorizontal: theme.spacing[1],
     gap: theme.spacing[1],
+  },
+  summary: {
+    flex: 1.4,
+    paddingHorizontal: theme.spacing[1],
+    gap: theme.spacing[1],
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
   },
 }));

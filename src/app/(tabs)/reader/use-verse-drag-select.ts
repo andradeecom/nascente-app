@@ -27,15 +27,18 @@ export default function useVerseDragSelect({ verses, onSelectStart, onSelectUpda
   const [selecting, setSelecting] = useState(false);
 
   const verseAtTouch = useCallback(
-    (yInList: number): number | null => {
+    (yInList: number, starting = false): number | null => {
+      const list = listRef.current;
       const count = verses?.length ?? 0;
-      if (count === 0) return null;
+      if (!list || count === 0) return null;
+      const y = scrollOffsetRef.current + yInList - list.getFirstItemOffset();
       const layouts: { index: number; y: number; height: number }[] = [];
       for (let i = 0; i < count; i += 1) {
-        const layout = listRef.current?.getLayout(i);
+        const layout = list.getLayout(i);
         if (layout) layouts.push({ index: i, y: layout.y, height: layout.height });
       }
-      const index = verseIndexAtOffset(layouts, scrollOffsetRef.current + yInList);
+      if (starting && !layouts.some((layout) => y >= layout.y && y < layout.y + layout.height)) return null;
+      const index = verseIndexAtOffset(layouts, y);
       return index != null ? (verses?.[index]?.verse ?? null) : null;
     },
     [verses]
@@ -72,11 +75,13 @@ export default function useVerseDragSelect({ verses, onSelectStart, onSelectUpda
 
   const handlePanStart = useCallback(
     (e: { y: number }) => {
+      scrollOffsetRef.current = listRef.current?.getAbsoluteLastScrollOffset() ?? 0;
+      const anchor = verseAtTouch(e.y, true);
+      if (anchor == null) return;
       selectingRef.current = true;
       setSelecting(true);
       touchYRef.current = e.y;
-      const anchor = verseAtTouch(e.y);
-      if (anchor != null) onSelectStart(anchor);
+      onSelectStart(anchor);
       rafRef.current = requestAnimationFrame(autoScrollTick);
     },
     [verseAtTouch, onSelectStart, autoScrollTick]
@@ -84,6 +89,7 @@ export default function useVerseDragSelect({ verses, onSelectStart, onSelectUpda
 
   const handlePanUpdate = useCallback(
     (e: { y: number }) => {
+      if (!selectingRef.current) return;
       touchYRef.current = e.y;
       const verse = verseAtTouch(e.y);
       if (verse != null) onSelectUpdate(verse);

@@ -2,7 +2,7 @@ import { apiOrigin } from '@/lib/api-config';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Trash2 } from 'lucide-react-native';
+import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { PostHogMaskView } from 'posthog-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { AppModal } from '@/components/molecules';
@@ -18,6 +18,8 @@ type NoteEditorModalProps = {
   onDelete: () => void;
   hasExistingNote: boolean;
   onClose: () => void;
+  onShow?: () => void;
+  onDismiss?: () => void;
 };
 
 export function NoteEditorModal({
@@ -28,9 +30,16 @@ export function NoteEditorModal({
   onDelete,
   hasExistingNote,
   onClose,
+  onShow,
+  onDismiss,
 }: NoteEditorModalProps) {
   const translate = useTranslate();
   const [body, setBody] = useState(initialBody);
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
+    if (visible) setBody(initialBody);
+  }
 
   const trimmed = body.trim();
 
@@ -38,7 +47,7 @@ export function NoteEditorModal({
   const theme = UnistylesRuntime.getTheme(themeName);
 
   return (
-    <AppModal visible={visible} onClose={onClose}>
+    <AppModal visible={visible} onClose={onClose} onShow={onShow} onDismiss={onDismiss}>
       <View style={styles.content}>
         <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.label}>
           {translate('study.note.title')}
@@ -72,7 +81,7 @@ export function NoteEditorModal({
           <Button
             variant={BUTTON_VARIANTS.Ghost}
             label={translate('study.note.delete')}
-            icon={<Trash2 size={18} color={theme.colors.semantic.danger} strokeWidth={2} />}
+            icon={<TrashIcon size={18} color={theme.colors.semantic.danger} />}
             onPress={onDelete}
             fullWidth
             style={styles.delete}

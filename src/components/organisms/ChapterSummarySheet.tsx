@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { useCallback } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
-import { useFocusEffect } from 'expo-router';
-import BottomSheet, {
+import {
+  BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetScrollView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
+import { useReaderSheet } from '@/hooks/use-reader-sheet';
 import { useThemeStore } from '@/stores/theme';
 import type { AiGenerateError } from '@/types/ai';
 
@@ -34,39 +36,17 @@ export function ChapterSummarySheet({
   onRetry,
 }: ChapterSummarySheetProps) {
   const translate = useTranslate();
-  const sheetRef = useRef<BottomSheet>(null);
+  const { top, bottom } = useSafeAreaInsets();
+  const { sheetRef, onChange, onDismiss } = useReaderSheet(visible, visible ? onClose : undefined);
 
   const themeName = useThemeStore((s) => s.theme);
-  const { colors, radius } = UnistylesRuntime.getTheme(themeName);
+  const { colors, radius, spacing } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
     backgroundColor: colors.semantic.bgPrimary,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
   };
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
-
-  useEffect(() => {
-    if (visible) {
-      sheetRef.current?.expand();
-    } else {
-      sheetRef.current?.close();
-    }
-  }, [visible]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        sheetRef.current?.close();
-      };
-    }, [])
-  );
-
-  const handleChange = useCallback(
-    (index: number) => {
-      if (index === -1 && visible) onClose();
-    },
-    [visible, onClose]
-  );
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -76,13 +56,19 @@ export function ChapterSummarySheet({
   );
 
   return (
-    <BottomSheet
+    <BottomSheetModal
       ref={sheetRef}
-      index={-1}
+      index={1}
+      stackBehavior="push"
+      accessible={false}
+      accessibilityLabel={null}
+      accessibilityRole={null}
+      topInset={top}
       enablePanDownToClose
       enableDynamicSizing={false}
       snapPoints={['55%', '93%']}
-      onChange={handleChange}
+      onChange={onChange}
+      onDismiss={onDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={sheetBackgroundStyle}
       handleIndicatorStyle={handleIndicatorStyle}
@@ -96,7 +82,10 @@ export function ChapterSummarySheet({
         </Text>
       </View>
 
-      <BottomSheetScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <BottomSheetScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottom, spacing[4]) }]}
+        showsVerticalScrollIndicator={false}
+      >
         {isLoading ? (
           <View style={styles.centered}>
             <UniActivityIndicator size="large" />
@@ -121,7 +110,7 @@ export function ChapterSummarySheet({
           </Text>
         ) : null}
       </BottomSheetScrollView>
-    </BottomSheet>
+    </BottomSheetModal>
   );
 }
 
@@ -141,7 +130,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   scrollContent: {
     paddingHorizontal: theme.spacing[5],
-    paddingBottom: Platform.OS === 'ios' ? theme.spacing[28] : theme.spacing[4],
     flexGrow: 1,
   },
   centered: {

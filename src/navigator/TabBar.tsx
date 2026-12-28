@@ -6,12 +6,23 @@ import { Text } from '@/components/atoms';
 import { useThemeStore } from '@/stores/theme';
 import { tabIcons } from '@/navigator/tab-icons';
 
-export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+export function TabBar({
+  state,
+  descriptors,
+  emitter,
+  navigateToTab,
+  insets,
+  accessibilityHidden,
+}: BottomTabBarProps & { accessibilityHidden: boolean }) {
   const name = useThemeStore((s) => s.theme);
   const { colors, spacing } = UnistylesRuntime.getTheme(name);
 
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
+    <View
+      accessibilityElementsHidden={accessibilityHidden}
+      importantForAccessibility={accessibilityHidden ? 'no-hide-descendants' : 'auto'}
+      style={[styles.bar, { paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}
+    >
       {state.routes.map((route, index) => {
         const selected = index === state.index;
         const label = descriptors[route.key].options.title;

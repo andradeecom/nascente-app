@@ -1,10 +1,12 @@
 import { useVerseJumpTarget } from '@/hooks/use-verse-jump';
-import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { Check } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { ReaderHeader, ChapterNavBar } from '@/components/molecules';
 import {
@@ -22,13 +24,14 @@ import { useTranslate } from '@/i18n';
 import { highlightInk, highlights as HIGHLIGHT_HEX } from '@/theme/colors';
 import { typography } from '@/theme/typography';
 import { verseInRange } from '@/lib/verse-range';
+import { SetTabBarAccessibilityHidden } from '@/navigator/tab-bar-accessibility';
 import type { Verse } from '@/types/bible';
 import useReaderScreen from './use-reader-screen';
 import useVerseDragSelect from './use-verse-drag-select';
 import { BUTTON_SIZES } from '@/components/atoms/Button';
 
 const ThemedActivityIndicator = withUnistyles(ActivityIndicator, (theme) => ({ color: theme.colors.semantic.accent }));
-const ThemedCheck = withUnistyles(Check, (theme) => ({ color: theme.colors.semantic.bgPrimary }));
+const ThemedCheck = withUnistyles(CheckIcon, (theme) => ({ color: theme.colors.semantic.onAccent }));
 
 export default function ReaderScreen() {
   const {
@@ -46,6 +49,8 @@ export default function ReaderScreen() {
     handleBookChapterSelect,
     handleTranslationSelect,
     handleTranslationUpsell,
+    canGoPrev,
+    canGoNext,
     handlePrevChapter,
     handleNextChapter,
     isPlanDayEnd,
@@ -107,6 +112,52 @@ export default function ReaderScreen() {
     retryPrayer,
   } = useReaderScreen();
   const t = useTranslate();
+  const focused = useIsFocused();
+  const setTabBarAccessibilityHidden = useContext(SetTabBarAccessibilityHidden);
+  const verseRefs = useRef(new Map<number, ComponentRef<typeof View>>());
+  const bookButtonRef = useRef<ComponentRef<typeof View>>(null);
+  const verseFocusTarget = useRef<{ verse: number; chapterKey: string } | null>(null);
+  const [restoreVerseFocus, setRestoreVerseFocus] = useState(false);
+  const [noteModalPresented, setNoteModalPresented] = useState(false);
+  const chapterKey = `${translationId}:${bookId}:${chapter}`;
+  const hasOtherOverlay =
+    bookPickerVisible ||
+    translationPickerVisible ||
+    noteEditorVisible ||
+    noteModalPresented ||
+    explainVisible ||
+    summaryVisible ||
+    prayerVisible ||
+    planComplete != null;
+  const hasOverlay = selection != null || hasOtherOverlay;
+
+  useLayoutEffect(() => {
+    if (!focused || !hasOverlay) return;
+    setTabBarAccessibilityHidden(true);
+    return () => setTabBarAccessibilityHidden(false);
+  }, [focused, hasOverlay, setTabBarAccessibilityHidden]);
+
+  useEffect(() => {
+    if (!restoreVerseFocus || hasOverlay || !focused) return;
+    const frame = requestAnimationFrame(() => {
+      const target = verseFocusTarget.current;
+      verseFocusTarget.current = null;
+      setRestoreVerseFocus(false);
+      if (!target || target.chapterKey !== chapterKey) return;
+      const row = verseRefs.current.get(target.verse);
+      const focus = row ?? bookButtonRef.current;
+      if (focus) AccessibilityInfo.sendAccessibilityEvent(focus, 'focus');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chapterKey, focused, hasOverlay, restoreVerseFocus]);
+
+  const startDrag = useCallback(
+    (verse: number) => {
+      verseFocusTarget.current = { verse, chapterKey };
+      handleDragSelectStart(verse);
+    },
+    [chapterKey, handleDragSelectStart]
+  );
 
   const {
     listRef,
@@ -116,7 +167,7 @@ export default function ReaderScreen() {
     selecting,
   } = useVerseDragSelect({
     verses,
-    onSelectStart: handleDragSelectStart,
+    onSelectStart: startDrag,
     onSelectUpdate: handleDragSelectUpdate,
     onSelectEnd: handleDragSelectEnd,
   });
@@ -151,14 +202,24 @@ export default function ReaderScreen() {
 
       return (
         <Pressable
-          onPress={() => handleVersePress(item.verse)}
+          ref={(row) => {
+            if (row) verseRefs.current.set(item.verse, row);
+            else verseRefs.current.delete(item.verse);
+          }}
+          accessibilityRole="button"
+          testID={`reader-verse-${item.verse}`}
+          accessibilityState={{ selected }}
+          onPress={() => {
+            verseFocusTarget.current = { verse: item.verse, chapterKey };
+            handleVersePress(item.verse);
+          }}
           style={[styles.verseRow, selected && styles.verseSelected]}
         >
           {content}
         </Pressable>
       );
     },
-    [readerFontSize, readerLineHeight, chapterHighlights, handleVersePress, tintRange]
+    [readerFontSize, readerLineHeight, chapterHighlights, chapterKey, handleVersePress, tintRange]
   );
 
   const listFooter = isPlanDayEnd ? (
@@ -169,53 +230,73 @@ export default function ReaderScreen() {
         label={t('plans.reading.finishButton')}
         onPress={handleFinishPlanDay}
         disabled={isFinishingPlanDay}
-        icon={<ThemedCheck size={18} strokeWidth={3} />}
+        icon={<ThemedCheck size={18} weight="bold" />}
       />
     </View>
   ) : null;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ReaderHeader
-        bookName={bookName}
-        chapter={chapter}
-        translationId={translationId}
-        onBookPress={() => setBookPickerVisible(true)}
-        onTranslationPress={() => setTranslationPickerVisible(true)}
-      />
+      <View
+        style={styles.flexFill}
+        accessibilityElementsHidden={hasOverlay}
+        importantForAccessibility={hasOverlay ? 'no-hide-descendants' : 'auto'}
+      >
+        <ReaderHeader
+          bookName={bookName}
+          chapter={chapter}
+          translationId={translationId}
+          bookButtonRef={bookButtonRef}
+          onBookPress={() => setBookPickerVisible(true)}
+          onTranslationPress={() => setTranslationPickerVisible(true)}
+        />
 
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ThemedActivityIndicator size="large" />
-        </View>
-      ) : (
-        <GestureDetector gesture={selectGesture}>
-          <View style={styles.flexFill} onLayout={onListLayout}>
-            <FlashList
-              key={jump.revision}
-              initialScrollIndex={jump.initialScrollIndex}
-              ref={listRef}
-              data={verses ?? []}
-              keyExtractor={(item) => String(item.id)}
-              renderItem={renderVerse}
-              contentContainerStyle={styles.listContent}
-              showsVerticalScrollIndicator={false}
-              ListFooterComponent={listFooter}
-              onScroll={onListScroll}
-              extraData={tintRange}
-              scrollEnabled={!selecting}
-            />
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ThemedActivityIndicator size="large" />
           </View>
-        </GestureDetector>
-      )}
+        ) : (
+          <GestureDetector gesture={selectGesture}>
+            <View style={styles.flexFill} onLayout={onListLayout}>
+              <FlashList
+                key={`${translationId}:${bookId}:${chapter}:${jump.revision}`}
+                initialScrollIndex={jump.initialScrollIndex}
+                ref={listRef}
+                data={verses ?? []}
+                keyExtractor={(item) => String(item.id)}
+                renderItem={renderVerse}
+                contentContainerStyle={styles.listContent}
+                showsVerticalScrollIndicator={false}
+                ListHeaderComponent={
+                  bookName ? (
+                    <View style={styles.chapterHeading}>
+                      <Text accessibilityRole="header" variant={TEXT_VARIANTS.Display} style={styles.chapterTitle}>
+                        {bookName}
+                      </Text>
+                      <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+                        {t('reader.chapterNumber', { chapter })}
+                      </Text>
+                    </View>
+                  ) : null
+                }
+                ListFooterComponent={listFooter}
+                onScroll={onListScroll}
+                extraData={tintRange}
+                scrollEnabled={!selecting}
+              />
+            </View>
+          </GestureDetector>
+        )}
 
-      <ChapterNavBar
-        bookName={bookName}
-        chapter={chapter}
-        onPrev={handlePrevChapter}
-        onNext={handleNextChapter}
-        onSummary={isPro ? handleOpenSummary : undefined}
-      />
+        <ChapterNavBar
+          canGoPrev={canGoPrev}
+          canGoNext={canGoNext}
+          summaryLocked={!isPro}
+          onPrev={handlePrevChapter}
+          onNext={handleNextChapter}
+          onSummary={handleOpenSummary}
+        />
+      </View>
 
       <BookChapterPicker
         visible={bookPickerVisible}
@@ -245,6 +326,7 @@ export default function ReaderScreen() {
         onPick={handlePickColor}
         onRemove={handleRemoveHighlight}
         onClose={closeVerseSheet}
+        onDismissed={() => setRestoreVerseFocus(true)}
         isBookmarked={selectionAllBookmarked}
         onToggleBookmark={handleToggleBookmark}
         hasNote={selectionHasNote}
@@ -254,7 +336,6 @@ export default function ReaderScreen() {
       />
 
       <NoteEditorModal
-        key={noteEditorReference}
         visible={noteEditorVisible}
         reference={noteEditorReference}
         initialBody={noteEditorBody}
@@ -262,6 +343,8 @@ export default function ReaderScreen() {
         onSave={handleSaveNote}
         onDelete={handleDeleteNote}
         onClose={closeNoteEditor}
+        onShow={Platform.OS === 'ios' ? () => setNoteModalPresented(true) : undefined}
+        onDismiss={Platform.OS === 'ios' ? () => setNoteModalPresented(false) : undefined}
       />
 
       <AiExplainSheet
@@ -310,7 +393,7 @@ export default function ReaderScreen() {
 const styles = StyleSheet.create((theme) => ({
   safe: {
     flex: 1,
-    backgroundColor: theme.colors.semantic.bgSecondary,
+    backgroundColor: theme.colors.semantic.bgPrimary,
   },
   flexFill: {
     flex: 1,
@@ -322,21 +405,34 @@ const styles = StyleSheet.create((theme) => ({
   },
   listContent: {
     paddingHorizontal: theme.spacing[5],
-    paddingVertical: theme.spacing[4],
+    paddingTop: theme.spacing[4],
+    paddingBottom: theme.spacing[6],
+  },
+  chapterHeading: {
+    marginBottom: theme.spacing[5],
+    paddingBottom: theme.spacing[4],
+    gap: theme.spacing[1],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
+  },
+  chapterTitle: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontWeight: theme.font.weights.semibold,
   },
   verseRow: {
     flexDirection: 'row',
     marginBottom: theme.spacing[2],
   },
   verseNumber: {
-    width: 28,
+    minWidth: theme.spacing[5],
     textAlign: 'right',
-    marginRight: theme.spacing[2],
-    marginTop: 3,
+    marginRight: theme.spacing[3],
+    marginTop: theme.spacing[1],
+    color: theme.colors.semantic.accent,
   },
   verseText: {
     flex: 1,
-    fontFamily: theme.typography.reader.families.serif,
+    fontFamily: theme.typography.reader.families.editorial,
     color: theme.colors.semantic.textPrimary,
   },
   verseSelected: {

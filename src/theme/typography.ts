@@ -3,10 +3,6 @@ export const typography = {
     families: {
       editorial: 'Crimson Pro',
       ui: 'Commissioner',
-      serif: 'Literata',
-      serifAlt: 'Source Serif 4',
-      sans: 'Lato',
-      dyslexic: 'OpenDyslexic',
     },
     sizes: {
       small: 16,

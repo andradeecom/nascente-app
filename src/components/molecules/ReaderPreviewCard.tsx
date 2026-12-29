@@ -18,7 +18,7 @@ export function ReaderPreviewCard({ reference, previewText, fontSize, lineHeight
       <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary}>
         {reference}
       </Text>
-      <Text style={[styles.text, { fontFamily: typography.reader.families.serif, fontSize, lineHeight }]}>
+      <Text style={[styles.text, { fontFamily: typography.reader.families.editorial, fontSize, lineHeight }]}>
         <Text style={styles.verseNumber}>1 </Text>
         {previewText}
       </Text>

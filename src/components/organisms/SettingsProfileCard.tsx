@@ -11,6 +11,7 @@ type SettingsProfileCardProps = {
   isAuthenticated: boolean;
   name?: string;
   email?: string;
+  accountStatus?: string;
   avatar?: string;
   title: string;
   subtitle: string;
@@ -21,6 +22,7 @@ export function SettingsProfileCard({
   isAuthenticated,
   name,
   email,
+  accountStatus,
   avatar,
   title,
   subtitle,
@@ -38,7 +40,7 @@ export function SettingsProfileCard({
       <View style={styles.info}>
         <Text variant={TEXT_VARIANTS.BodyEmphasis}>{isAuthenticated ? name : title}</Text>
         <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
-          {isAuthenticated ? email : subtitle}
+          {isAuthenticated ? [email, accountStatus].filter(Boolean).join(' · ') : subtitle}
         </Text>
       </View>
       <ThemedChevronRight size={18} />

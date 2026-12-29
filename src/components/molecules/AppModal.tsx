@@ -49,7 +49,13 @@ export function AppModal({
           >
             <Pressable style={styles.card} onPress={() => {}}>
               {showClose ? (
-                <Pressable onPress={onClose} hitSlop={8} style={styles.close} accessibilityRole="button">
+                <Pressable
+                  onPress={onClose}
+                  hitSlop={8}
+                  style={styles.close}
+                  accessibilityRole="button"
+                  accessibilityLabel={translate('common.close')}
+                >
                   <ThemedX size={20} />
                 </Pressable>
               ) : null}
@@ -74,7 +80,7 @@ const styles = StyleSheet.create((theme) => ({
     width: '100%',
     maxWidth: 380,
     backgroundColor: theme.colors.semantic.bgPrimary,
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.none,
     padding: theme.spacing[6],
     ...theme.shadows.lg,
   },

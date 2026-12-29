@@ -36,7 +36,7 @@ export function TranslationPicker({ visible, currentId, onSelect, onUpsell, onCl
   ].filter((section): section is Section => section.data.length > 0);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <View style={styles.headerSpacer} />

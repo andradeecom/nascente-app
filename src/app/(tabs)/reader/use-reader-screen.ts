@@ -77,7 +77,7 @@ export default function useReaderScreen() {
 
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
   const [explainRange, setExplainRange] = useState<VerseRange | null>(null);
-  const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain');
+  const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain_simple');
   const [summaryVisible, setSummaryVisible] = useState(false);
   const [prayerRange, setPrayerRange] = useState<VerseRange | null>(null);
 
@@ -350,7 +350,7 @@ export default function useReaderScreen() {
       return;
     }
     setExplainRange(selection);
-    setExplainMode('explain');
+    setExplainMode('explain_simple');
     setSelection(null);
   }, [selection]);
 

@@ -183,7 +183,7 @@ test('retained note writes and AI callbacks are inert after downgrade', async ()
   expect(mockOpenPro).not.toHaveBeenCalled();
   expect(mockCapture).not.toHaveBeenCalledWith('note_saved', expect.anything());
   expect(mockCapture).not.toHaveBeenCalledWith('note_deleted', expect.anything());
-  expect(result.current.explainMode).toBe('explain');
+  expect(result.current.explainMode).toBe('explain_simple');
 });
 
 test('open summary sheet and note editor close after downgrade', async () => {
@@ -240,5 +240,23 @@ test.each([
     expect(result.current.canGoNext).toBe(canGoNext);
   } finally {
     mockPosition = { bookId: 1, chapter: 1 };
+  }
+});
+
+test('opens each verse explanation in simple mode before offering the detailed mode', async () => {
+  mockIsPro = true;
+  try {
+    const { result } = await renderHook(() => useReaderScreen());
+    await act(() => result.current.handleVersePress(1));
+    await act(() => result.current.handleOpenExplain());
+    expect(result.current.explainMode).toBe('explain_simple');
+    await act(() => result.current.handleToggleExplainMode('explain'));
+    expect(result.current.explainMode).toBe('explain');
+    await act(() => result.current.closeExplainSheet());
+    await act(() => result.current.handleVersePress(2));
+    await act(() => result.current.handleOpenExplain());
+    expect(result.current.explainMode).toBe('explain_simple');
+  } finally {
+    mockIsPro = false;
   }
 });

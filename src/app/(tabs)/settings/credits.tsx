@@ -1,7 +1,7 @@
 import { Linking, ScrollView } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { PressableScale } from 'pressto';
-import { ExternalLink } from 'lucide-react-native';
+import { ArrowSquareOutIcon } from 'phosphor-react-native/src/icons/ArrowSquareOut';
 import { SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { Card } from '@/components/molecules';
 import { ScreenHeader } from '@/components/organisms';
@@ -9,7 +9,7 @@ import { TRANSLATION_CREDITS } from '@/types/bible';
 import { spacing } from '@/theme/spacing';
 import { useTranslate } from '@/i18n';
 
-const ThemedExternalLink = withUnistyles(ExternalLink, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedExternalLink = withUnistyles(ArrowSquareOutIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 export default function CreditsScreen() {
   const translate = useTranslate();

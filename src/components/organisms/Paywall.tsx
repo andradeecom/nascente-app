@@ -1,12 +1,14 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { Check, Target, X } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { TargetIcon } from 'phosphor-react-native/src/icons/Target';
+import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PlanOption } from '@/components/molecules';
 import type { ProBillingCycle } from '@/types/subscription';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
 
-const ThemedCheck = withUnistyles(Check, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedCheck = withUnistyles(CheckIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 export type PaywallOffer = {
   cycle: ProBillingCycle;
@@ -68,7 +70,7 @@ export function Paywall({
         <View style={styles.hero}>
           <View style={styles.heroTopRow}>
             <View style={styles.brandRow}>
-              <Target size={22} color={styles.heroText.color} strokeWidth={2} />
+              <TargetIcon size={22} color={styles.heroText.color} />
               <Text variant={TEXT_VARIANTS.Overline} style={styles.heroOverline}>
                 {overline}
               </Text>
@@ -80,7 +82,7 @@ export function Paywall({
               accessibilityRole="button"
               accessibilityLabel={closeLabel}
             >
-              <X size={20} color={styles.heroText.color} />
+              <XIcon size={20} color={styles.heroText.color} />
             </Pressable>
           </View>
 
@@ -115,7 +117,7 @@ export function Paywall({
             {features.map((feature) => (
               <View key={feature} style={styles.featureRow}>
                 <View style={styles.featureCheck}>
-                  <ThemedCheck size={14} strokeWidth={3} />
+                  <ThemedCheck size={14} weight="bold" />
                 </View>
                 <Text variant={TEXT_VARIANTS.Callout} style={styles.featureText}>
                   {feature}

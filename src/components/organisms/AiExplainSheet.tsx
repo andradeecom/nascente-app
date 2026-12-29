@@ -56,8 +56,8 @@ export function AiExplainSheet({
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
 
   const segments: Segment<ExplainMode>[] = [
-    { key: 'explain', label: translate('ai.explain.label') },
     { key: 'explain_simple', label: translate('ai.explainSimple.label') },
+    { key: 'explain', label: translate('ai.explain.label') },
   ];
 
   const renderBackdrop = useCallback(

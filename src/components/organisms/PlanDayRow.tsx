@@ -1,14 +1,14 @@
-import { View } from 'react-native';
-import { PressableScale } from 'pressto';
+import { Pressable, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
-import { Check, ChevronRight } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
 import { hapticConfirm } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
 import type { PlanDayGroup } from '@/types/reading-plans';
 
-const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.textTertiary }));
+const ThemedChevronRight = withUnistyles(CaretRightIcon, (theme) => ({ color: theme.colors.semantic.textTertiary }));
 
 type PlanDayRowProps = {
   item: PlanDayGroup;
@@ -26,8 +26,8 @@ export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onO
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: theme.spacing[3],
-    backgroundColor: theme.colors.semantic.bgSecondary,
-    borderRadius: theme.radius.lg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[3],
   };
@@ -44,9 +44,9 @@ export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onO
   const checkDoneIconColor = theme.colors.semantic.bgPrimary;
 
   return (
-    <PressableScale style={dayRowStyle} onPress={() => onOpenReading(item)}>
+    <View style={dayRowStyle}>
       {isEnrolled ? (
-        <PressableScale
+        <Pressable
           onPress={() => {
             hapticConfirm();
             onToggleComplete(item);
@@ -57,8 +57,8 @@ export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onO
           accessibilityState={{ checked: item.completed }}
           style={checkStyle}
         >
-          {item.completed ? <Check size={16} color={checkDoneIconColor} strokeWidth={3} /> : null}
-        </PressableScale>
+          {item.completed ? <CheckIcon size={16} color={checkDoneIconColor} weight="bold" /> : null}
+        </Pressable>
       ) : (
         <View style={styles.dayBadge}>
           <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent} style={styles.dayBadgeText}>
@@ -67,21 +67,24 @@ export function PlanDayRow({ item, isEnrolled, markingDay, onToggleComplete, onO
         </View>
       )}
 
-      <View style={styles.dayBody}>
-        <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary}>
-          {translate('plans.day', { count: item.day })}
-        </Text>
-        <Text variant={TEXT_VARIANTS.Body} numberOfLines={1}>
-          {item.label}
-        </Text>
-      </View>
+      <Pressable onPress={() => onOpenReading(item)} accessibilityRole="button" style={styles.reading}>
+        <View style={styles.dayBody}>
+          <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary}>
+            {translate('plans.day', { count: item.day })}
+          </Text>
+          <Text variant={TEXT_VARIANTS.Body} numberOfLines={1}>
+            {item.label}
+          </Text>
+        </View>
 
-      <ThemedChevronRight size={18} />
-    </PressableScale>
+        <ThemedChevronRight size={18} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  reading: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing[3], minHeight: theme.spacing[12] },
   dayBadge: {
     width: 28,
     height: 28,

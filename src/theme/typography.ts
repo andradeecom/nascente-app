@@ -1,10 +1,8 @@
 export const typography = {
   reader: {
     families: {
-      serif: 'Literata',
-      serifAlt: 'Source Serif 4',
-      sans: 'Lato',
-      dyslexic: 'OpenDyslexic',
+      editorial: 'Crimson Pro',
+      ui: 'Commissioner',
     },
     sizes: {
       small: 16,

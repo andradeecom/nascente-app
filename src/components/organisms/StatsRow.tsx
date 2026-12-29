@@ -1,49 +1,35 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { Card } from '../molecules';
+import { Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 
-type Stat = {
-  value: string | number;
-  label: string;
-  muted?: boolean;
-};
-
-type StatsRowProps = {
-  stats: Stat[];
-};
-
-export function StatsRow({ stats }: StatsRowProps) {
+export function StatsRow({ stats }: { stats: { label: string; value: string }[] }) {
   return (
-    <View style={styles.row}>
-      {stats.map((stat) => (
-        <Card key={stat.label} style={[styles.card, stat.muted && styles.cardMuted]}>
-          <Text variant={TEXT_VARIANTS.Title1} color={stat.muted ? TEXT_COLORS.TextTertiary : TEXT_COLORS.TextPrimary}>
-            {stat.value}
+    <View style={styles.column}>
+      {stats.map(({ label, value }, i) => (
+        <View key={label} style={[styles.row, i > 0 && styles.divider]}>
+          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+            {label}
           </Text>
-          <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
-            {stat.label}
+          <Text variant={TEXT_VARIANTS.Title3} style={styles.value}>
+            {value}
           </Text>
-        </Card>
+        </View>
       ))}
     </View>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((t) => ({
+  column: { flexGrow: 1, flexBasis: '35%', borderLeftColor: t.colors.semantic.bgTertiary, borderLeftWidth: 1 },
   row: {
+    flexGrow: 1,
     flexDirection: 'row',
-    gap: theme.spacing[3],
-  },
-  card: {
-    flex: 1,
-    backgroundColor: theme.colors.semantic.bgPrimary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing[4],
-    gap: theme.spacing[1],
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: t.spacing[1],
+    paddingHorizontal: t.spacing[4],
+    paddingVertical: t.spacing[3.5],
   },
-  cardMuted: {
-    opacity: 0.6,
-  },
+  divider: { borderTopColor: t.colors.semantic.bgTertiary, borderTopWidth: 1 },
+  value: { fontFamily: t.typography.reader.families.editorial, fontVariant: ['tabular-nums'] },
 }));

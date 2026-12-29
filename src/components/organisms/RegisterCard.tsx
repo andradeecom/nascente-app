@@ -1,21 +1,23 @@
+import { authStyles as styles } from '@/components/organisms/auth-styles';
 import { useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
-import { StyleSheet, withUnistyles } from 'react-native-unistyles';
+import { withUnistyles } from 'react-native-unistyles';
 import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { Button, Divider, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { Card, InputField, SocialButton } from '@/components/molecules';
+import { InputField, SocialButton } from '@/components/molecules';
 import { createRegisterSchema, type RegisterFormData } from '@/schemas/register';
 import { useTranslate } from '@/i18n';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { PROVIDERS } from '@/types/providers';
 
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || 'https://nascente.app/terms';
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://nascente.app/privacy';
 
-const ThemedEye = withUnistyles(Eye, (theme) => ({ color: theme.colors.semantic.textSecondary }));
-const ThemedEyeOff = withUnistyles(EyeOff, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEye = withUnistyles(EyeIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEyeOff = withUnistyles(EyeSlashIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
 
 type RegisterCardProps = {
   onRegister: (data: { email: string; password: string; firstName: string; lastName: string }) => void;
@@ -56,7 +58,7 @@ export function RegisterCard({
     return (
       <Pressable
         onPress={onToggle}
-        hitSlop={8}
+        style={styles.passwordToggle}
         accessibilityRole="button"
         accessibilityLabel={t(visible ? 'login.hidePassword' : 'login.showPassword')}
       >
@@ -67,31 +69,31 @@ export function RegisterCard({
 
   if (needsConfirmation) {
     return (
-      <Card style={styles.card}>
-        <Card.Header style={styles.header}>
-          <Text variant={TEXT_VARIANTS.Title1} style={styles.title}>
+      <>
+        <View style={styles.header}>
+          <Text accessibilityRole="header" variant={TEXT_VARIANTS.Display} style={styles.title}>
             {t('register.confirmEmailTitle')}
           </Text>
-          <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} style={styles.title}>
+          <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
             {t('register.confirmEmailMessage', { email: submittedEmail ?? '' })}
           </Text>
-        </Card.Header>
-      </Card>
+        </View>
+      </>
     );
   }
 
   return (
-    <Card style={styles.card}>
-      <Card.Header style={styles.header}>
-        <Text variant={TEXT_VARIANTS.Title2} style={styles.title}>
+    <>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" variant={TEXT_VARIANTS.Display} style={styles.title}>
           {t('register.title')}
         </Text>
         <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
           {t('register.subtitle')}
         </Text>
-      </Card.Header>
+      </View>
 
-      <Card.Body style={styles.form}>
+      <View style={styles.form}>
         <View style={styles.nameRow}>
           <View style={styles.nameField}>
             <Controller
@@ -189,80 +191,41 @@ export function RegisterCard({
           onPress={() => handleSubmit(onSubmit)()}
           disabled={isLoading}
         />
-      </Card.Body>
+      </View>
 
-      <Card.Footer style={styles.footer}>
+      <View style={styles.footer}>
         <Divider label={t('register.or')} />
 
         <View style={styles.socialButtons}>
-          <SocialButton provider={PROVIDERS.Google} onPress={onRegisterWithGoogle} />
-          {Platform.OS === 'ios' && <SocialButton provider={PROVIDERS.Apple} onPress={onRegisterWithApple} />}
+          <SocialButton disabled={isLoading} provider={PROVIDERS.Google} onPress={onRegisterWithGoogle} />
+          {Platform.OS === 'ios' && (
+            <SocialButton disabled={isLoading} provider={PROVIDERS.Apple} onPress={onRegisterWithApple} />
+          )}
         </View>
 
-        <View style={styles.legalRow}>
-          <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary}>
-            {t('register.legalPrefix')}
+        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextTertiary} style={styles.legal}>
+          {t('register.legalPrefix')}{' '}
+          <Text
+            variant={TEXT_VARIANTS.Label}
+            color={TEXT_COLORS.TextSecondary}
+            style={styles.legalLink}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(TERMS_URL)}
+          >
+            {t('register.termsOfService')}
+          </Text>{' '}
+          {t('register.legalAnd')}{' '}
+          <Text
+            variant={TEXT_VARIANTS.Label}
+            color={TEXT_COLORS.TextSecondary}
+            style={styles.legalLink}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(PRIVACY_URL)}
+          >
+            {t('register.privacyPolicy')}
           </Text>
-          <Pressable onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8} accessibilityRole="button">
-            <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary} style={styles.legalLink}>
-              {t('register.termsOfService')}
-            </Text>
-          </Pressable>
-          <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary}>
-            {t('register.legalAnd')}
-          </Text>
-          <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8} accessibilityRole="button">
-            <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary} style={styles.legalLink}>
-              {t('register.privacyPolicy')}
-            </Text>
-          </Pressable>
-        </View>
-      </Card.Footer>
-    </Card>
+        </Text>
+      </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  card: {
-    backgroundColor: theme.colors.semantic.bgTertiary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing[6],
-    gap: theme.spacing[6],
-  },
-  header: {
-    alignItems: 'center',
-    gap: theme.spacing[1],
-  },
-  title: {
-    textAlign: 'center',
-  },
-  form: {
-    gap: theme.spacing[4],
-  },
-  nameRow: {
-    flexDirection: 'row',
-    gap: theme.spacing[3],
-  },
-  nameField: {
-    flex: 1,
-  },
-  footer: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'flex-start',
-    gap: theme.spacing[4],
-  },
-  socialButtons: {
-    gap: theme.spacing[3],
-  },
-  legalRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: theme.spacing[1],
-  },
-  legalLink: {
-    textDecorationLine: 'underline',
-  },
-}));

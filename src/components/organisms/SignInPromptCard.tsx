@@ -1,12 +1,13 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import type { Icon } from 'phosphor-react-native';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PressableCard } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
 
 type SignInPromptCardProps = {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description: string;
   actionLabel: string;
@@ -20,7 +21,7 @@ export function SignInPromptCard({ icon: Icon, title, description, actionLabel, 
   return (
     <PressableCard style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.iconBadge}>
-        <Icon size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+        <Icon size={26} color={theme.colors.semantic.accent} />
       </View>
       <Text variant={TEXT_VARIANTS.Title3} style={styles.title}>
         {title}
@@ -32,7 +33,7 @@ export function SignInPromptCard({ icon: Icon, title, description, actionLabel, 
         <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
           {actionLabel}
         </Text>
-        <ChevronRight size={18} color={theme.colors.semantic.accent} strokeWidth={2.5} />
+        <CaretRightIcon size={18} color={theme.colors.semantic.accent} />
       </View>
     </PressableCard>
   );

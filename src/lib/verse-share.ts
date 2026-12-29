@@ -1,14 +1,13 @@
 import { formatRangeReference, normalizeRange } from '@/lib/verse-range';
-import { colors } from '@/theme/colors';
 import { TRANSLATIONS, TRANSLATION_CREDITS, type TranslationId, type Verse } from '@/types/bible';
 
 export const SHARE_PRESETS = {
-  forest: { background: [colors.light.primary, colors.dark.accent], text: colors.light.primaryForeground },
-  sage: { background: [colors.dark.primary, colors.light.accent], text: colors.dark.background },
-  mist: { background: [colors.light.accent, colors.light.background], text: colors.light.foreground },
-  paper: { background: [colors.light.background, colors.light.card], text: colors.light.foreground },
-  parchment: { background: [colors.sepia.background, colors.sepia.card], text: colors.sepia.foreground },
-  night: { background: [colors.dark.background, colors.dark.accent], text: colors.dark.foreground },
+  forest: { background: ['#2E4432', '#1B291E'], text: '#F4F4F0' },
+  sage: { background: ['#7D9B80', '#EDF1ED'], text: '#121210' },
+  mist: { background: ['#D2DCD3', '#F5F7F5'], text: '#121210' },
+  paper: { background: ['#FFFFFF', '#FFFFFF'], text: '#121210' },
+  parchment: { background: ['#EAE2D0', '#F7F4EC'], text: '#121210' },
+  night: { background: ['#1C201D', '#2B312C'], text: '#F4F4F0' },
 } as const;
 
 export type ShareSource = 'reader' | 'verse_of_the_day';
@@ -67,23 +66,19 @@ export function buildShareCard(params: ShareParams, bookName: string, verses: Ve
   const credit = TRANSLATION_CREDITS.find((item) => item.id === params.translationId);
   if (!credit) return null;
   // NTBT §7 permits image quotes with text and reference; its one-time linked credit is in Settings.
-  const footer = [
-    params.translationId === 'NTBT' ? `${credit.title} (${credit.id})` : credit.title,
-    ...(credit.requiresAttribution && params.translationId !== 'NTBT'
-      ? [
-          credit.copyright,
-          credit.attribution,
-          credit.attributionUrl,
-          credit.license,
-          credit.licenseUrl,
-          credit.sourceUrl,
-        ].filter(Boolean)
-      : []),
-  ].join(', ');
+  const credits =
+    params.translationId === 'NTBT'
+      ? [`${credit.title} (${credit.id})`]
+      : credit.requiresAttribution
+        ? [
+            [credit.title, credit.copyright, credit.attribution, credit.license].filter(Boolean).join(' · '),
+            ...[credit.attributionUrl, credit.licenseUrl, credit.sourceUrl].filter((url): url is string => !!url),
+          ]
+        : [credit.title];
   return {
     reference: formatRangeReference(bookName, params.chapter, { start: params.verseStart, end: params.verseEnd }),
     text: selected.map((verse) => verse.text).join('\n'),
-    footer,
+    credits,
   };
 }
 

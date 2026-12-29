@@ -1,9 +1,12 @@
 import { typography } from './typography';
 
 export const font = {
-  family: typography.reader.families.serif,
+  family: typography.reader.families.ui,
   sizes: {
     display: 34,
+    verse: 28,
+    metadata: 12,
+    action: 14,
     title1: 28,
     title2: 22,
     title3: 18,
@@ -16,6 +19,9 @@ export const font = {
   },
   lineHeights: {
     display: 40,
+    verse: 36,
+    metadata: 16,
+    action: 20,
     title1: 38,
     title2: 28,
     title3: 24,

@@ -1,9 +1,9 @@
 import { Pressable, View, type PressableProps, type ViewStyle } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronRight } from 'lucide-react-native';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 
-const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.textTertiary }));
+const ThemedChevronRight = withUnistyles(CaretRightIcon, (theme) => ({ color: theme.colors.semantic.textTertiary }));
 
 type SettingsRowProps = Omit<PressableProps, 'children'> & {
   icon?: React.ReactNode;

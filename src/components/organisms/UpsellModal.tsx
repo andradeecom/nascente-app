@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Sparkles, type LucideIcon } from 'lucide-react-native';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import type { Icon } from 'phosphor-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { AppModal } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
@@ -13,7 +14,7 @@ type UpsellModalProps = {
   ctaLabel: string;
   onCta: () => void;
   onClose: () => void;
-  icon?: LucideIcon;
+  icon?: Icon;
 };
 
 export function UpsellModal({
@@ -23,7 +24,7 @@ export function UpsellModal({
   ctaLabel,
   onCta,
   onClose,
-  icon: Icon = Sparkles,
+  icon: Icon = LockKeyIcon,
 }: UpsellModalProps) {
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
@@ -32,7 +33,7 @@ export function UpsellModal({
     <AppModal visible={visible} onClose={onClose}>
       <View style={styles.content}>
         <View style={styles.iconBadge}>
-          <Icon size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+          <Icon size={26} color={theme.colors.semantic.accent} />
         </View>
         <Text variant={TEXT_VARIANTS.Title3} style={styles.title}>
           {title}

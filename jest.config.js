@@ -46,7 +46,6 @@ const transformIgnore = [
       'react-native-.*',
       '@shopify/flash-list',
       '@gorhom/bottom-sheet',
-      'lucide-react-native',
       'pressto',
       'zustand',
       'i18n-js',

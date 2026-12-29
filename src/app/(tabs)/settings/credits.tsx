@@ -1,19 +1,14 @@
-import { Linking, ScrollView } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { PressableScale } from 'pressto';
-import { ExternalLink } from 'lucide-react-native';
+import { ArrowSquareOutIcon } from 'phosphor-react-native/src/icons/ArrowSquareOut';
 import { SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { Card } from '@/components/molecules';
 import { ScreenHeader } from '@/components/organisms';
 import { TRANSLATION_CREDITS } from '@/types/bible';
-import { spacing } from '@/theme/spacing';
 import { useTranslate } from '@/i18n';
 
-const ThemedExternalLink = withUnistyles(ExternalLink, (theme) => ({ color: theme.colors.semantic.accent }));
-
+const ThemedExternalLink = withUnistyles(ArrowSquareOutIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 export default function CreditsScreen() {
   const translate = useTranslate();
-
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={translate('settings.credits.title')} />
@@ -21,71 +16,58 @@ export default function CreditsScreen() {
         <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} style={styles.intro}>
           {translate('settings.credits.intro')}
         </Text>
-
         {TRANSLATION_CREDITS.map((credit) => (
-          <Card key={credit.id}>
-            <Card.Header>
-              <Text variant={TEXT_VARIANTS.BodyEmphasis}>{credit.title}</Text>
+          <View key={credit.id} style={styles.credit}>
+            <Text style={styles.title}>{credit.title}</Text>
+            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+              {credit.license}
+            </Text>
+            {credit.copyright ? (
               <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
-                {credit.license}
+                {credit.copyright}
               </Text>
-            </Card.Header>
-            <Card.Body>
-              {credit.copyright && (
-                <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary}>
-                  {credit.copyright}
-                </Text>
-              )}
-              {credit.attribution && credit.attributionUrl && (
-                <CreditLink label={credit.attribution} url={credit.attributionUrl} />
-              )}
-              <CreditLink
-                label={translate('settings.credits.viewLicense')}
-                url={credit.licenseUrl ?? credit.sourceUrl}
-              />
-            </Card.Body>
-          </Card>
+            ) : null}
+            {credit.attribution && credit.attributionUrl ? (
+              <CreditLink label={credit.attribution} url={credit.attributionUrl} />
+            ) : null}
+            <CreditLink label={translate('settings.credits.viewLicense')} url={credit.licenseUrl ?? credit.sourceUrl} />
+          </View>
         ))}
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-type CreditLinkProps = {
-  label: string;
-  url: string;
-};
-
-function CreditLink({ label, url }: CreditLinkProps) {
+function CreditLink({ label, url }: { label: string; url: string }) {
   return (
-    <PressableScale style={linkRow} onPress={() => Linking.openURL(url)}>
-      <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
+    <Pressable style={styles.link} onPress={() => void Linking.openURL(url)} accessibilityRole="link">
+      <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
         {label}
       </Text>
-      <ThemedExternalLink size={13} />
-    </PressableScale>
+      <ThemedExternalLink size={16} />
+    </Pressable>
   );
 }
-
 const styles = StyleSheet.create((theme) => ({
-  safe: {
-    flex: 1,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-  },
-  scroll: {
-    paddingHorizontal: theme.spacing[5],
-    paddingTop: theme.spacing[6],
-    paddingBottom: theme.spacing[24],
-    gap: theme.spacing[3],
-  },
+  safe: { flex: 1, backgroundColor: theme.colors.semantic.bgPrimary },
+  scroll: { paddingBottom: theme.spacing[24] },
   intro: {
-    marginBottom: theme.spacing[2],
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
   },
+  credit: {
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[4],
+    gap: theme.spacing[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  title: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title2,
+    lineHeight: theme.font.lineHeights.title2,
+    fontWeight: theme.font.weights.medium,
+  },
+  link: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[1], minHeight: theme.spacing[12] },
 }));
-
-// Plain object: a Unistyles style on PressableScale throws.
-const linkRow = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: spacing[1],
-} as const;

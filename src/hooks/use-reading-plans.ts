@@ -130,6 +130,16 @@ export function useStartPlan() {
       if (!user) throw new Error('Not authenticated');
 
       if (plan.owner_id !== null && plan.owner_id !== user.id) throw new Error('Plan not found in catalog');
+      const existing = enrollmentFor(user.id, plan.id);
+      if (existing && existing.status !== 'archived') {
+        const done = completedDaysFor(usePlanCompletionsStore.getState().byKey, user.id, existing.id);
+        return toUserReadingPlan(
+          existing,
+          deriveCurrentDay(done, plan.total_days),
+          deriveStatus(existing, done.size, plan.total_days),
+          null
+        );
+      }
       const tier = queryClient.getQueryData<{ tier: AccountTier }>(profileKeys.me)?.tier ?? 'free';
       const limit = ACTIVE_PLAN_LIMIT[tier];
 

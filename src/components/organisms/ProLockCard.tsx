@@ -1,13 +1,15 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Sparkles, type LucideIcon } from 'lucide-react-native';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import type { Icon } from 'phosphor-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PressableCard } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
 import { BUTTON_VARIANTS } from '../atoms/Button';
 
 type ProLockCardProps = {
-  icon?: LucideIcon;
+  compact?: boolean;
+  icon?: Icon;
   title: string;
   description: string;
   ctaLabel: string;
@@ -15,14 +17,34 @@ type ProLockCardProps = {
   onPress: () => void;
 };
 
-export function ProLockCard({ icon: Icon = Sparkles, title, description, ctaLabel, hint, onPress }: ProLockCardProps) {
+export function ProLockCard({
+  compact,
+  icon: Icon = LockKeyIcon,
+  title,
+  description,
+  ctaLabel,
+  hint,
+  onPress,
+}: ProLockCardProps) {
   const themeName = useThemeStore((s) => s.theme);
   const theme = UnistylesRuntime.getTheme(themeName);
 
+  if (compact)
+    return (
+      <View style={styles.strip}>
+        <View style={styles.copy}>
+          <Text variant={TEXT_VARIANTS.BodyEmphasis}>{title}</Text>
+          <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+            {hint ?? description}
+          </Text>
+        </View>
+        <Button variant={BUTTON_VARIANTS.Secondary} label={ctaLabel} onPress={onPress} />
+      </View>
+    );
   return (
     <PressableCard style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.iconBadge}>
-        <Icon size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+        <Icon size={26} color={theme.colors.semantic.accent} />
       </View>
       <Text variant={TEXT_VARIANTS.Title3} style={styles.title}>
         {title}
@@ -41,6 +63,14 @@ export function ProLockCard({ icon: Icon = Sparkles, title, description, ctaLabe
 }
 
 const styles = StyleSheet.create((theme) => ({
+  strip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing[3],
+    padding: theme.spacing[5],
+  },
+  copy: { flexGrow: 1, flexBasis: theme.spacing[36], gap: theme.spacing[1] },
   card: {
     alignItems: 'center',
     padding: theme.spacing[6],

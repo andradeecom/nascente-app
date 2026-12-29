@@ -26,6 +26,7 @@ type ButtonProps = CustomPressableProps & {
   label: string;
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
+  suffix?: React.ReactNode;
   fullWidth?: boolean;
 };
 
@@ -51,6 +52,7 @@ export function Button({
   label,
   icon,
   iconPosition = 'left',
+  suffix,
   fullWidth = false,
   style,
   disabled,
@@ -62,31 +64,31 @@ export function Button({
   const variantStyle: ViewStyle = {
     primary: { backgroundColor: theme.colors.semantic.accent },
     secondary: {
-      backgroundColor: theme.colors.semantic.bgSecondary,
+      backgroundColor: theme.colors.semantic.bgPrimary,
       borderWidth: 1,
-      borderColor: theme.colors.semantic.accent,
+      borderColor: theme.colors.semantic.outline,
     },
     ghost: { backgroundColor: 'transparent' },
     destructive: { backgroundColor: theme.colors.semantic.danger },
     pro: {
       backgroundColor: theme.colors.semantic.accentSubtle,
       borderWidth: 1,
-      borderStyle: 'dashed' as const,
       borderColor: theme.colors.semantic.accent,
     },
   }[variant];
 
   const sizeStyle: ViewStyle = {
-    sm: { paddingHorizontal: theme.spacing[3], paddingVertical: theme.spacing[1.5], borderRadius: theme.radius.sm },
-    md: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[3], borderRadius: theme.radius.md },
-    lg: { paddingHorizontal: theme.spacing[6], paddingVertical: theme.spacing[4], borderRadius: theme.radius.lg },
+    sm: { paddingHorizontal: theme.spacing[3], paddingVertical: theme.spacing[1.5], borderRadius: theme.radius.none },
+    md: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[3], borderRadius: theme.radius.none },
+    lg: { paddingHorizontal: theme.spacing[6], paddingVertical: theme.spacing[4], borderRadius: theme.radius.none },
   }[size];
 
   const containerStyle: ViewStyle = {
+    minHeight: theme.spacing[12],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.none,
     gap: theme.spacing[2],
     ...sizeStyle,
     ...variantStyle,
@@ -100,23 +102,25 @@ export function Button({
     <PressableScale style={plainStyle} disabled={disabled} {...rest}>
       {iconPosition === 'left' && icon}
       <Text
-        variant={size === BUTTON_SIZES.Small ? TEXT_VARIANTS.Overline : TEXT_VARIANTS.Label}
-        style={[textVariantStyles[variant]]}
+        variant={size === BUTTON_SIZES.Small ? TEXT_VARIANTS.Label : TEXT_VARIANTS.Callout}
+        style={[textVariantStyles.label, textVariantStyles[variant]]}
       >
         {label}
       </Text>
+      {suffix}
       {iconPosition === 'right' && icon}
     </PressableScale>
   );
 }
 
 const textVariantStyles = StyleSheet.create((theme) => ({
+  label: { flexShrink: 1, textAlign: 'center' },
   primary: {
-    color: theme.colors.semantic.bgPrimary,
+    color: theme.colors.semantic.onAccent,
     fontWeight: theme.font.weights.semibold,
   },
   secondary: {
-    color: theme.colors.semantic.accent,
+    color: theme.colors.semantic.textPrimary,
     fontWeight: theme.font.weights.medium,
   },
   ghost: {

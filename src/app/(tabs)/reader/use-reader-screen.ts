@@ -4,6 +4,7 @@ import Toast from 'react-native-toast-message';
 import {
   useVerses,
   useBookName,
+  useChapters,
   useIsPro,
   useProGate,
   useMarkPlanDayComplete,
@@ -37,6 +38,7 @@ import {
   type VerseRange,
 } from '@/lib/verse-range';
 
+const LAST_BOOK_ID = 66;
 const STREAK_MILESTONES = [3, 7, 14, 30, 100];
 
 export default function useReaderScreen() {
@@ -70,12 +72,12 @@ export default function useReaderScreen() {
   const { setNote, removeNote } = useNoteActions(translationId);
   const [selection, setSelection] = useState<VerseRange | null>(null);
   const [dragSelection, setDragSelection] = useState<VerseRange | null>(null);
-  const dragRef = useRef<{ key: string; range: VerseRange } | null>(null);
+  const dragRef = useRef<{ key: string; anchor: number; range: VerseRange } | null>(null);
   const [noteRange, setNoteRange] = useState<VerseRange | null>(null);
 
   const locale = useLocaleStore((s) => s.locale) ?? 'pt';
   const [explainRange, setExplainRange] = useState<VerseRange | null>(null);
-  const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain');
+  const [explainMode, setExplainMode] = useState<'explain' | 'explain_simple'>('explain_simple');
   const [summaryVisible, setSummaryVisible] = useState(false);
   const [prayerRange, setPrayerRange] = useState<VerseRange | null>(null);
 
@@ -85,6 +87,10 @@ export default function useReaderScreen() {
   const [translationPickerVisible, setTranslationPickerVisible] = useState(false);
 
   const { data: verses, isLoading } = useVerses(translationId, bookId, chapter);
+  const { data: chapters } = useChapters(translationId, bookId);
+  const lastChapter = chapters?.at(-1)?.chapter;
+  const canGoPrev = chapter > 1 || bookId > 1;
+  const canGoNext = lastChapter != null && (chapter < lastChapter || bookId < LAST_BOOK_ID);
   const { data: bookName } = useBookName(translationId, bookId);
 
   const explainPassageText = useMemo(() => buildPassageText(verses, explainRange), [verses, explainRange]);
@@ -136,15 +142,10 @@ export default function useReaderScreen() {
   });
 
   useEffect(() => {
-    if (!isLoading && verses && verses.length > 0) {
-      markChapterRead(bookId, chapter);
-    }
-  }, [isLoading, verses, bookId, chapter, markChapterRead]);
-
-  useEffect(() => {
     if (!isFocused || isLoading || !verses?.length) return;
+    markChapterRead(bookId, chapter);
     capture('chapter_read', { book_id: bookId, chapter, translation_id: translationId });
-  }, [isFocused, isLoading, verses, bookId, chapter, translationId]);
+  }, [isFocused, isLoading, verses, bookId, chapter, translationId, markChapterRead]);
 
   useEffect(() => {
     if (!isPro && computeStreak(readDays) === 3) void maybeRequestReview();
@@ -195,6 +196,7 @@ export default function useReaderScreen() {
     setDragSelection(null);
     setExplainRange(null);
     setPrayerRange(null);
+    setSummaryVisible(false);
     setNoteRange(null);
   }
 
@@ -203,40 +205,36 @@ export default function useReaderScreen() {
     setSelection({ start: verse, end: verse });
   };
 
-  const setDrag = useCallback(
-    (range: VerseRange | null) => {
-      dragRef.current = range != null ? { key: contentKey, range } : null;
+  const handleDragSelectStart = useCallback(
+    (verse: number) => {
+      const range = { start: verse, end: verse };
+      dragRef.current = { key: contentKey, anchor: verse, range };
+      hapticSelect();
+      setSelection(null);
       setDragSelection(range);
     },
     [contentKey]
   );
 
-  const handleDragSelectStart = useCallback(
-    (verse: number) => {
-      hapticSelect();
-      setSelection(null);
-      setDrag({ start: verse, end: verse });
-    },
-    [setDrag]
-  );
-
   const handleDragSelectUpdate = useCallback(
     (verse: number) => {
-      const prev = dragRef.current;
-      if (prev == null || prev.key !== contentKey) return;
-      const next = normalizeRange(prev.range.start, verse);
-      if (next.start === prev.range.start && next.end === prev.range.end) return;
+      const drag = dragRef.current;
+      if (drag == null || drag.key !== contentKey) return;
+      const next = normalizeRange(drag.anchor, verse);
+      if (next.start === drag.range.start && next.end === drag.range.end) return;
+      drag.range = next;
       hapticSelect();
-      setDrag(next);
+      setDragSelection(next);
     },
-    [setDrag, contentKey]
+    [contentKey]
   );
 
   const handleDragSelectEnd = useCallback(() => {
-    const prev = dragRef.current;
-    setDrag(null);
-    if (prev != null && prev.key === contentKey) setSelection(prev.range);
-  }, [setDrag, contentKey]);
+    const drag = dragRef.current;
+    dragRef.current = null;
+    setDragSelection(null);
+    if (drag != null && drag.key === contentKey) setSelection(drag.range);
+  }, [contentKey]);
 
   const handlePickColor = useCallback(
     (color: HighlightColor) => {
@@ -352,7 +350,7 @@ export default function useReaderScreen() {
       return;
     }
     setExplainRange(selection);
-    setExplainMode('explain');
+    setExplainMode('explain_simple');
     setSelection(null);
   }, [selection]);
 
@@ -406,7 +404,7 @@ export default function useReaderScreen() {
         to: id,
         tier: TRANSLATIONS[id]?.tier ?? 'free',
       });
-      setTranslation(id);
+      setTranslation(id, { keepPosition: true });
       setTranslationPickerVisible(false);
     },
     [setTranslation, translationId]
@@ -421,19 +419,26 @@ export default function useReaderScreen() {
     if (chapter > 1) {
       setChapter(chapter - 1);
     } else if (bookId > 1) {
-      const prevMaxCh = await getMaxChapter(translationId, bookId - 1);
-      setPosition(bookId - 1, prevMaxCh);
+      try {
+        const previousLastChapter = await getMaxChapter(translationId, bookId - 1);
+        const current = useReaderStore.getState();
+        if (current.translationId === translationId && current.bookId === bookId && current.chapter === chapter) {
+          setPosition(bookId - 1, previousLastChapter);
+        }
+      } catch {
+        Toast.show({ type: 'error', text1: translate('reader.chapterLoadError') });
+      }
     }
-  }, [chapter, bookId, translationId, setChapter, setPosition]);
+  }, [chapter, bookId, translationId, setChapter, setPosition, translate]);
 
-  const handleNextChapter = useCallback(async () => {
-    const maxCh = await getMaxChapter(translationId, bookId);
-    if (chapter < maxCh) {
+  const handleNextChapter = useCallback(() => {
+    if (lastChapter == null) return;
+    if (chapter < lastChapter) {
       setChapter(chapter + 1);
-    } else if (bookId < 66) {
+    } else if (bookId < LAST_BOOK_ID) {
       setPosition(bookId + 1, 1);
     }
-  }, [chapter, bookId, translationId, setChapter, setPosition]);
+  }, [chapter, bookId, lastChapter, setChapter, setPosition]);
 
   const selectionColors = selection != null ? rangeVerses(selection).map((v) => chapterHighlights[v] ?? null) : [];
   const selectionHasHighlight = selectionColors.some((c) => c != null);
@@ -484,6 +489,8 @@ export default function useReaderScreen() {
     handleBookChapterSelect,
     handleTranslationSelect,
     handleTranslationUpsell,
+    canGoPrev,
+    canGoNext,
     handlePrevChapter,
     handleNextChapter,
     isPlanDayEnd,

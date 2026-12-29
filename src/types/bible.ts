@@ -8,6 +8,7 @@ export type TranslationTier = 'free' | 'pro';
 export type TranslationMeta = {
   id: TranslationId;
   label: string;
+  shortLabel: string;
   lang: 'pt' | 'es' | 'en';
   tier: TranslationTier;
   dbFile: string;
@@ -44,6 +45,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   BibliaLivre: {
     id: 'BibliaLivre',
     label: 'Bíblia Livre',
+    shortLabel: 'BL',
     lang: 'pt',
     tier: 'free',
     dbFile: 'BibliaLivre.db',
@@ -53,6 +55,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   RV1909: {
     id: 'RV1909',
     label: 'Reina-Valera 1909',
+    shortLabel: 'RV1909',
     lang: 'es',
     tier: 'free',
     dbFile: 'RV1909.db',
@@ -62,6 +65,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   NTBT: {
     id: 'NTBT',
     label: 'Nueva Traducción BibliaTodo',
+    shortLabel: 'NTBT',
     lang: 'es',
     tier: 'free',
     dbFile: 'NTBT.db',
@@ -71,6 +75,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   WEB: {
     id: 'WEB',
     label: 'World English Bible',
+    shortLabel: 'WEB',
     lang: 'en',
     tier: 'free',
     dbFile: 'WEB.db',
@@ -80,6 +85,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   Almeida: {
     id: 'Almeida',
     label: 'Almeida 1911',
+    shortLabel: 'Almeida',
     lang: 'pt',
     tier: 'free',
     dbFile: 'Almeida.db',
@@ -89,6 +95,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   ONBV: {
     id: 'ONBV',
     label: 'Open Nova Bíblia Viva (Biblica)',
+    shortLabel: 'ONBV',
     lang: 'pt',
     tier: 'free',
     dbFile: 'ONBV.db',
@@ -98,6 +105,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   ONBVes: {
     id: 'ONBVes',
     label: 'Open Nueva Biblia Viva (Biblica)',
+    shortLabel: 'ONBVes',
     lang: 'es',
     tier: 'free',
     dbFile: 'ONBVes.db',
@@ -106,7 +114,8 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   },
   KJV: {
     id: 'KJV',
-    label: 'KJV',
+    label: 'King James Version',
+    shortLabel: 'KJV',
     lang: 'en',
     tier: 'free',
     dbFile: 'KJV.db',
@@ -116,6 +125,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   SSE: {
     id: 'SSE',
     label: 'Sagradas Escrituras 1569',
+    shortLabel: 'SSE',
     lang: 'es',
     tier: 'free',
     dbFile: 'SSE.db',
@@ -125,6 +135,7 @@ export const TRANSLATIONS: Record<TranslationId, TranslationMeta> = {
   ASV: {
     id: 'ASV',
     label: 'American Standard Version',
+    shortLabel: 'ASV',
     lang: 'en',
     tier: 'free',
     dbFile: 'ASV.db',

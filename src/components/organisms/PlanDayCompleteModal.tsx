@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Check } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { AppModal } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
@@ -21,7 +21,7 @@ export function PlanDayCompleteModal({ visible, title, body, ctaLabel, onContinu
     <AppModal visible={visible} onClose={onContinue} showClose={false} dismissOnBackdrop={false}>
       <View style={styles.content}>
         <View style={styles.iconBadge}>
-          <Check size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+          <CheckIcon size={26} color={theme.colors.semantic.accent} />
         </View>
         <Text variant={TEXT_VARIANTS.Title3} style={styles.title}>
           {title}

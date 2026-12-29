@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { useCallback } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
-import { useFocusEffect } from 'expo-router';
-import BottomSheet, {
+import {
+  BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetScrollView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { SegmentedControl, type Segment } from '@/components/molecules';
+import { hapticSelect } from '@/lib/haptics';
 import { useTranslate } from '@/i18n';
+import { useReaderSheet } from '@/hooks/use-reader-sheet';
 import { useThemeStore } from '@/stores/theme';
 import type { AiGenerateError } from '@/types';
 
@@ -41,44 +43,22 @@ export function AiExplainSheet({
   onRetry,
 }: AiExplainSheetProps) {
   const translate = useTranslate();
-  const sheetRef = useRef<BottomSheet>(null);
+  const { top, bottom } = useSafeAreaInsets();
+  const { sheetRef, onChange, onDismiss } = useReaderSheet(visible, visible ? onClose : undefined);
 
   const themeName = useThemeStore((s) => s.theme);
-  const { colors, radius } = UnistylesRuntime.getTheme(themeName);
+  const { colors, radius, spacing } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
     backgroundColor: colors.semantic.bgPrimary,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.none,
+    borderTopRightRadius: radius.none,
   };
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
 
-  const segments: Segment<ExplainMode>[] = [
-    { key: 'explain', label: translate('ai.explain.label') },
+  const segments: { key: ExplainMode; label: string }[] = [
     { key: 'explain_simple', label: translate('ai.explainSimple.label') },
+    { key: 'explain', label: translate('ai.explain.label') },
   ];
-
-  useEffect(() => {
-    if (visible) {
-      sheetRef.current?.expand();
-    } else {
-      sheetRef.current?.close();
-    }
-  }, [visible]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        sheetRef.current?.close();
-      };
-    }, [])
-  );
-
-  const handleChange = useCallback(
-    (index: number) => {
-      if (index === -1 && visible) onClose();
-    },
-    [visible, onClose]
-  );
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -88,13 +68,19 @@ export function AiExplainSheet({
   );
 
   return (
-    <BottomSheet
+    <BottomSheetModal
       ref={sheetRef}
-      index={-1}
+      index={1}
+      stackBehavior="push"
+      accessible={false}
+      accessibilityLabel={null}
+      accessibilityRole={null}
+      topInset={top}
       enablePanDownToClose
       enableDynamicSizing={false}
       snapPoints={['55%', '93%']}
-      onChange={handleChange}
+      onChange={onChange}
+      onDismiss={onDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={sheetBackgroundStyle}
       handleIndicatorStyle={handleIndicatorStyle}
@@ -103,10 +89,35 @@ export function AiExplainSheet({
         <Text variant={TEXT_VARIANTS.Title3} style={styles.reference}>
           {reference}
         </Text>
-        <SegmentedControl segments={segments} value={promptType} onChange={onSwitchMode} />
+        <View style={styles.segments}>
+          {segments.map((segment) => (
+            <Pressable
+              key={segment.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: promptType === segment.key }}
+              onPress={() => {
+                if (segment.key !== promptType) {
+                  hapticSelect();
+                  onSwitchMode(segment.key);
+                }
+              }}
+              style={[styles.segment, promptType === segment.key && styles.activeSegment]}
+            >
+              <Text
+                variant={TEXT_VARIANTS.Label}
+                color={promptType === segment.key ? TEXT_COLORS.Accent : TEXT_COLORS.TextSecondary}
+              >
+                {segment.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
-      <BottomSheetScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <BottomSheetScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(bottom, spacing[4]) }]}
+        showsVerticalScrollIndicator={false}
+      >
         {isLoading ? (
           <View style={styles.centered}>
             <UniActivityIndicator size="large" />
@@ -131,7 +142,7 @@ export function AiExplainSheet({
           </Text>
         ) : null}
       </BottomSheetScrollView>
-    </BottomSheet>
+    </BottomSheetModal>
   );
 }
 
@@ -143,11 +154,26 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[3],
   },
   reference: {
-    textAlign: 'center',
+    textAlign: 'left',
+    fontFamily: theme.typography.reader.families.editorial,
   },
+  segments: {
+    flexDirection: 'row',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
+  },
+  segment: {
+    flex: 1,
+    minHeight: theme.spacing[12],
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing[2],
+    borderBottomWidth: theme.spacing[0.5],
+    borderBottomColor: 'transparent',
+  },
+  activeSegment: { borderBottomColor: theme.colors.semantic.accent },
   scrollContent: {
     paddingHorizontal: theme.spacing[5],
-    paddingBottom: Platform.OS === 'ios' ? theme.spacing[28] : theme.spacing[4],
     flexGrow: 1,
   },
   centered: {
@@ -165,7 +191,7 @@ const styles = StyleSheet.create((theme) => ({
   retryButton: {
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.none,
     backgroundColor: theme.colors.semantic.bgSecondary,
   },
   contentText: {

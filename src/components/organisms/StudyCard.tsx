@@ -1,80 +1,68 @@
-import { View } from 'react-native';
-import { PressableScale } from 'pressto';
-import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Bookmark, NotebookPen } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { StyleSheet, withUnistyles } from 'react-native-unistyles';
+import { BookmarkSimpleIcon } from 'phosphor-react-native/src/icons/BookmarkSimple';
+import { NotePencilIcon } from 'phosphor-react-native/src/icons/NotePencil';
 import { PostHogMaskView } from 'posthog-react-native';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { useThemeStore } from '@/stores/theme';
-import { highlights as HIGHLIGHT_HEX } from '@/theme/colors';
+import { useTranslate } from '@/i18n';
+import { highlights } from '@/theme/colors';
 import type { StudyItem } from '@/app/(tabs)/study/use-study-screen';
-
-type StudyCardProps = {
-  item: StudyItem;
-  onPress?: () => void;
-};
-
-export function StudyCard({ item, onPress }: StudyCardProps) {
-  const themeName = useThemeStore((s) => s.theme);
-  const theme = UnistylesRuntime.getTheme(themeName);
-  const cardStyle = {
-    flexDirection: 'row' as const,
-    gap: theme.spacing[3],
-    backgroundColor: theme.colors.semantic.bgPrimary,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing[4],
-    ...theme.shadows.sm,
-  };
-  const iconAccentColor = theme.colors.semantic.accent;
-
+const Bookmark = withUnistyles(BookmarkSimpleIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const Note = withUnistyles(NotePencilIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+export function StudyCard({ item, onPress }: { item: StudyItem; onPress?: () => void }) {
+  const translate = useTranslate();
   return (
-    <PressableScale onPress={onPress} style={cardStyle} accessibilityRole="button">
-      <View style={styles.leading}>
+    <Pressable
+      onPress={onPress}
+      style={styles.row}
+      accessibilityRole="button"
+      accessibilityLabel={
+        item.type === 'highlight' && item.color
+          ? `${translate(`study.highlightColors.${item.color}`)}, ${item.reference}, ${item.text}`
+          : undefined
+      }
+    >
+      <View style={styles.reference}>
         {item.type === 'highlight' && item.color ? (
-          <View style={[styles.colorDot, { backgroundColor: HIGHLIGHT_HEX[item.color] }]} />
+          <View style={[styles.dot, { backgroundColor: highlights[item.color] }]} />
         ) : item.type === 'bookmark' ? (
-          <Bookmark size={16} color={iconAccentColor} strokeWidth={2} fill={iconAccentColor} />
+          <Bookmark size={16} />
         ) : (
-          <NotebookPen size={16} color={iconAccentColor} strokeWidth={2} />
+          <Note size={16} />
         )}
-      </View>
-      <View style={styles.cardBody}>
-        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
+        <Text variant={TEXT_VARIANTS.BodyEmphasis} color={TEXT_COLORS.Accent}>
           {item.reference}
         </Text>
-        {item.type === 'note' ? (
-          <>
-            <PostHogMaskView>
-              <Text variant={TEXT_VARIANTS.Callout} numberOfLines={3}>
-                {item.body}
-              </Text>
-            </PostHogMaskView>
-            <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextTertiary} numberOfLines={1}>
-              {item.text}
-            </Text>
-          </>
-        ) : (
-          <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} numberOfLines={3}>
+      </View>
+      {item.type === 'note' ? (
+        <>
+          <PostHogMaskView>
+            <Text style={styles.excerpt}>{item.body}</Text>
+          </PostHogMaskView>
+          <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
             {item.text}
           </Text>
-        )}
-      </View>
-    </PressableScale>
+        </>
+      ) : (
+        <Text style={styles.excerpt}>{item.text}</Text>
+      )}
+    </Pressable>
   );
 }
-
 const styles = StyleSheet.create((theme) => ({
-  leading: {
-    width: 16,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  colorDot: {
-    width: 12,
-    height: 12,
-    borderRadius: theme.radius.full,
-  },
-  cardBody: {
-    flex: 1,
+  row: {
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[4],
     gap: theme.spacing[1],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  reference: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[2] },
+  dot: { width: 10, height: 10, borderRadius: theme.radius.full },
+  excerpt: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title3,
+    lineHeight: theme.font.lineHeights.title3,
+    fontWeight: theme.font.weights.medium,
   },
 }));

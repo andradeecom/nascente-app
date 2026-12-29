@@ -1,12 +1,8 @@
-import { View } from 'react-native';
-import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { CalendarDays } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { PressableCard } from '@/components/molecules';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import type { SuggestedReadingPlan } from '@/types/reading-plans';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
-
-const ThemedCalendarDays = withUnistyles(CalendarDays, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type SuggestedPlanCardProps = {
   plan: SuggestedReadingPlan;
@@ -16,21 +12,15 @@ type SuggestedPlanCardProps = {
   onPress?: () => void;
   loading?: boolean;
 };
-
 export function SuggestedPlanCard({ plan, meta, startLabel, onStart, onPress, loading }: SuggestedPlanCardProps) {
   return (
-    <PressableCard onPress={onPress} style={styles.card}>
-      <View style={styles.icon}>
-        <ThemedCalendarDays size={22} />
-      </View>
-      <View style={styles.body}>
-        <Text variant={TEXT_VARIANTS.BodyEmphasis} numberOfLines={2}>
-          {plan.title}
-        </Text>
-        <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} numberOfLines={1}>
+    <View style={styles.row}>
+      <Pressable onPress={onPress} style={styles.body} accessibilityRole="button">
+        <Text style={styles.title}>{plan.title}</Text>
+        <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
           {meta}
         </Text>
-      </View>
+      </Pressable>
       <Button
         variant={BUTTON_VARIANTS.Secondary}
         size={BUTTON_SIZES.Small}
@@ -38,27 +28,24 @@ export function SuggestedPlanCard({ plan, meta, startLabel, onStart, onPress, lo
         onPress={onStart}
         disabled={loading}
       />
-    </PressableCard>
+    </View>
   );
 }
-
 const styles = StyleSheet.create((theme) => ({
-  card: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: theme.spacing[4],
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[4],
     gap: theme.spacing[3],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
   },
-  icon: {
-    width: 44,
-    height: 44,
-    borderRadius: theme.radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.semantic.accentSubtle,
-  },
-  body: {
-    flex: 1,
-    gap: theme.spacing[0.5],
+  body: { flex: 1, gap: theme.spacing[1] },
+  title: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title2,
+    lineHeight: theme.font.lineHeights.title2,
+    fontWeight: theme.font.weights.medium,
   },
 }));

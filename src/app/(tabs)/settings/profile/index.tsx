@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
 import { PressableScale } from 'pressto';
 import { Controller } from 'react-hook-form';
-import { Camera } from 'lucide-react-native';
+import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { Avatar, Button, ProBadge, SafeAreaView, Switch, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { AppModal, InputField, KeyboardAwareScreen } from '@/components/molecules';
 import { ChangePasswordModal, ScreenHeader } from '@/components/organisms';
@@ -40,7 +40,7 @@ export default function ProfileScreen() {
   } = useProfileScreen();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title={t('settings.profileTitle')}
         right={
@@ -49,7 +49,7 @@ export default function ProfileScreen() {
               <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
                 {t('profile.editToggle')}
               </Text>
-              <Switch value={isEditing} onValueChange={handleToggleMode} />
+              <Switch value={isEditing} onValueChange={handleToggleMode} accessibilityLabel={t('profile.editToggle')} />
             </View>
           ) : undefined
         }
@@ -264,7 +264,7 @@ function CameraBadge({ onPress, accessibilityLabel }: { onPress: () => void; acc
       accessibilityLabel={accessibilityLabel}
       style={badgeStyle}
     >
-      <Camera size={16} color={theme.colors.semantic.bgPrimary} />
+      <CameraIcon size={16} color={theme.colors.semantic.bgPrimary} />
     </PressableScale>
   );
 }

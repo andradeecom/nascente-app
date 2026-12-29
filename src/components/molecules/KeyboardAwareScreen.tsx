@@ -1,7 +1,13 @@
-import { KeyboardAwareScrollView, type KeyboardAwareScrollViewProps } from 'react-native-keyboard-controller';
+import type { Ref } from 'react';
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewProps,
+  type KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 type KeyboardAwareScreenProps = KeyboardAwareScrollViewProps & {
   children: React.ReactNode;
+  ref?: Ref<KeyboardAwareScrollViewRef>;
 };
 
 export function KeyboardAwareScreen({ children, style, ...rest }: KeyboardAwareScreenProps) {

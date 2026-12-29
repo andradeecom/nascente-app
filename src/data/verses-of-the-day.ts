@@ -62,3 +62,9 @@ export const VERSES_OF_THE_DAY: VerseRef[] = [
   { bookId: 33, chapter: 6, verse: 8 },
   { bookId: 36, chapter: 3, verse: 17 },
 ];
+
+// Index by local calendar day, independent of launch time and daylight saving.
+export function dailyVerse(date: Date) {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+  return VERSES_OF_THE_DAY[day % VERSES_OF_THE_DAY.length];
+}

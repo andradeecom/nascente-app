@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useForgotPassword } from '@/hooks';
-import { translate } from '@/i18n';
+import { useTranslate } from '@/i18n';
 import Toast from 'react-native-toast-message';
 
-export default function useForgotPasswordScreen() {
+export function useForgotPasswordScreen() {
+  const translate = useTranslate();
   const forgotPasswordMutation = useForgotPassword();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
@@ -12,11 +13,10 @@ export default function useForgotPasswordScreen() {
       onSuccess: () => {
         setSubmittedEmail(email);
       },
-      onError: (error) => {
+      onError: () => {
         Toast.show({
           type: 'error',
           text1: translate('errors.resetPasswordFailed'),
-          text2: error instanceof Error ? error.message : translate('errors.generic'),
         });
       },
     });

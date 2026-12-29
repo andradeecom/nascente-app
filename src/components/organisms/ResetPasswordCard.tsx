@@ -1,17 +1,19 @@
+import { authStyles as styles } from '@/components/organisms/auth-styles';
 import { useMemo, useState } from 'react';
-import { Pressable } from 'react-native';
-import { StyleSheet, withUnistyles } from 'react-native-unistyles';
+import { Pressable, View } from 'react-native';
+import { withUnistyles } from 'react-native-unistyles';
 import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { Card, InputField } from '@/components/molecules';
+import { InputField } from '@/components/molecules';
 import { createResetPasswordSchema, type ResetPasswordFormData } from '@/schemas/reset-password';
 import { useTranslate } from '@/i18n';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../atoms/Button';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 
-const ThemedEye = withUnistyles(Eye, (theme) => ({ color: theme.colors.semantic.textSecondary }));
-const ThemedEyeOff = withUnistyles(EyeOff, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEye = withUnistyles(EyeIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEyeOff = withUnistyles(EyeSlashIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
 
 type ResetPasswordCardProps = {
   onSubmit: (password: string) => void;
@@ -41,7 +43,7 @@ export function ResetPasswordCard({ onSubmit, isLoading }: ResetPasswordCardProp
     return (
       <Pressable
         onPress={onToggle}
-        hitSlop={8}
+        style={styles.passwordToggle}
         accessibilityRole="button"
         accessibilityLabel={t(visible ? 'login.hidePassword' : 'login.showPassword')}
       >
@@ -51,17 +53,17 @@ export function ResetPasswordCard({ onSubmit, isLoading }: ResetPasswordCardProp
   }
 
   return (
-    <Card style={styles.card}>
-      <Card.Header style={styles.header}>
-        <Text variant={TEXT_VARIANTS.Title1} style={styles.title}>
+    <>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" variant={TEXT_VARIANTS.Display} style={styles.title}>
           {t('resetPassword.title')}
         </Text>
-        <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} style={styles.title}>
+        <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
           {t('resetPassword.subtitle')}
         </Text>
-      </Card.Header>
+      </View>
 
-      <Card.Body style={styles.form}>
+      <View style={styles.form}>
         <Controller
           control={control}
           name="password"
@@ -108,26 +110,7 @@ export function ResetPasswordCard({ onSubmit, isLoading }: ResetPasswordCardProp
           onPress={() => handleSubmit(handleFormSubmit)()}
           disabled={isLoading}
         />
-      </Card.Body>
-    </Card>
+      </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  card: {
-    backgroundColor: theme.colors.semantic.bgTertiary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing[6],
-    gap: theme.spacing[6],
-  },
-  header: {
-    alignItems: 'center',
-    gap: theme.spacing[1],
-  },
-  title: {
-    textAlign: 'center',
-  },
-  form: {
-    gap: theme.spacing[4],
-  },
-}));

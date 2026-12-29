@@ -1,56 +1,27 @@
-import { ThemeProvider, DarkTheme, DefaultTheme } from 'expo-router';
-import { NativeTabs } from 'expo-router/native-tabs';
-import { UnistylesRuntime } from 'react-native-unistyles';
+import { useState } from 'react';
+import { Tabs, usePathname } from 'expo-router';
 import { useTranslate } from '@/i18n';
-import { useThemeStore } from '@/stores/theme';
+import { TabBar } from '@/navigator/TabBar';
+import { SetTabBarAccessibilityHidden } from '@/navigator/tab-bar-accessibility';
 
 export default function TabsLayout() {
   const translate = useTranslate();
-
-  const themeName = useThemeStore((s) => s.theme);
-  const { colors } = UnistylesRuntime.getTheme(themeName);
-  const isDark = themeName === 'dark';
-
+  const pathname = usePathname();
+  const hideTabBar = pathname === '/plans/create';
+  const [accessibilityHidden, setAccessibilityHidden] = useState(false);
   return (
-    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-      <NativeTabs
-        tintColor={colors.semantic.accent}
-        iconColor={colors.semantic.textSecondary}
-        labelStyle={{ color: colors.semantic.textSecondary }}
-        backgroundColor={colors.semantic.bgPrimary}
-        indicatorColor={colors.semantic.accentSubtle}
-        disableTransparentOnScrollEdge
-        minimizeBehavior="onScrollDown"
-        unstable_nativeProps={{
-          colorScheme: isDark ? 'dark' : 'light',
-          nativeContainerStyle: { backgroundColor: colors.semantic.bgPrimary },
-        }}
+    <SetTabBarAccessibilityHidden.Provider value={setAccessibilityHidden}>
+      <Tabs
+        backBehavior="history"
+        screenOptions={{ headerShown: false }}
+        tabBar={(props) => (hideTabBar ? null : <TabBar {...props} accessibilityHidden={accessibilityHidden} />)}
       >
-        <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>{translate('tabs.home')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="reader">
-          <NativeTabs.Trigger.Label>{translate('tabs.reader')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="plans">
-          <NativeTabs.Trigger.Label>{translate('tabs.plans')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="study">
-          <NativeTabs.Trigger.Label>{translate('tabs.study')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'bookmark', selected: 'bookmark.fill' }} md="bookmark" />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="settings">
-          <NativeTabs.Trigger.Label>{translate('tabs.settings')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="slider.horizontal.3" md="tune" />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    </ThemeProvider>
+        <Tabs.Screen name="index" options={{ title: translate('tabs.home') }} />
+        <Tabs.Screen name="reader" options={{ title: translate('tabs.reader') }} />
+        <Tabs.Screen name="plans" options={{ title: translate('tabs.plans') }} />
+        <Tabs.Screen name="study" options={{ title: translate('tabs.study') }} />
+        <Tabs.Screen name="settings" options={{ title: translate('tabs.settings') }} />
+      </Tabs>
+    </SetTabBarAccessibilityHidden.Provider>
   );
 }

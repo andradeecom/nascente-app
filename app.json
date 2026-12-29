@@ -9,11 +9,7 @@
     "ios": {
       "icon": "./assets/images/nascente.icon",
       "infoPlist": {
-        "CFBundleLocalizations": [
-          "en",
-          "es",
-          "pt"
-        ],
+        "CFBundleLocalizations": ["en", "es", "pt"],
         "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "com.andradee.nascenteapp",
@@ -23,7 +19,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F9F7F2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -49,27 +45,21 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F5EFE0",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "backgroundColor": "#F9F7F2",
+          "dark": {
+            "backgroundColor": "#141311",
+            "image": "./assets/images/splash-icon-dark.png"
+          },
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
         }
       ],
       [
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": [
-              "en",
-              "es",
-              "pt"
-            ],
-            "android": [
-              "en",
-              "es",
-              "pt"
-            ]
+            "ios": ["en", "es", "pt"],
+            "android": ["en", "es", "pt"]
           }
         }
       ],
@@ -93,54 +83,49 @@
         "expo-font",
         {
           "ios": {
-            "fonts": [
-              "./assets/fonts/Literata-VariableFont_opsz,wght.ttf",
-              "./assets/fonts/SourceSerif4-VariableFont_opsz,wght.ttf",
-              "./assets/fonts/Lato-Regular.ttf"
-            ]
+            "fonts": ["./assets/fonts/CrimsonPro.ttf", "./assets/fonts/Commissioner.ttf"]
           },
           "android": {
             "fonts": [
               {
-                "fontFamily": "Literata",
+                "fontFamily": "Crimson Pro",
                 "fontDefinitions": [
                   {
-                    "path": "./assets/fonts/Literata-VariableFont_opsz,wght.ttf",
+                    "path": "./assets/fonts/CrimsonPro.ttf",
                     "weight": 400
                   },
                   {
-                    "path": "./assets/fonts/Literata-VariableFont_opsz,wght.ttf",
+                    "path": "./assets/fonts/CrimsonPro.ttf",
                     "weight": 500
                   },
                   {
-                    "path": "./assets/fonts/Literata-VariableFont_opsz,wght.ttf",
+                    "path": "./assets/fonts/CrimsonPro.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/CrimsonPro.ttf",
                     "weight": 700
                   }
                 ]
               },
               {
-                "fontFamily": "Source Serif 4",
+                "fontFamily": "Commissioner",
                 "fontDefinitions": [
                   {
-                    "path": "./assets/fonts/SourceSerif4-VariableFont_opsz,wght.ttf",
+                    "path": "./assets/fonts/Commissioner.ttf",
                     "weight": 400
                   },
                   {
-                    "path": "./assets/fonts/SourceSerif4-VariableFont_opsz,wght.ttf",
+                    "path": "./assets/fonts/Commissioner.ttf",
                     "weight": 500
                   },
                   {
-                    "path": "./assets/fonts/SourceSerif4-VariableFont_opsz,wght.ttf",
-                    "weight": 700
-                  }
-                ]
-              },
-              {
-                "fontFamily": "Lato",
-                "fontDefinitions": [
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 600
+                  },
                   {
-                    "path": "./assets/fonts/Lato-Regular.ttf",
-                    "weight": 400
+                    "path": "./assets/fonts/Commissioner.ttf",
+                    "weight": 700
                   }
                 ]
               }

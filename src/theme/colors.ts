@@ -1,29 +1,29 @@
 const light = {
-  background: '#FFFFFF',
-  foreground: '#1A1A1A',
+  background: '#F9F7F2',
+  foreground: '#121210',
 
-  card: '#F7F7F5',
-  cardForeground: '#1A1A1A',
+  card: '#F1EDE4',
+  cardForeground: '#121210',
 
   popover: '#FFFFFF',
-  popoverForeground: '#1A1A1A',
+  popoverForeground: '#121210',
 
-  primary: '#4A6C4F',
+  primary: '#B84A2E',
   primaryForeground: '#FFFFFF',
 
-  secondary: '#F7F7F5',
-  secondaryForeground: '#1A1A1A',
+  secondary: '#F1EDE4',
+  secondaryForeground: '#121210',
 
-  muted: '#F7F7F5',
-  mutedForeground: '#6B6B6B',
+  muted: '#F1EDE4',
+  mutedForeground: '#5C5A54',
 
-  accent: '#E8F0E9',
-  accentForeground: '#4A6C4F',
+  accent: '#F4E6E1',
+  accentForeground: '#B84A2E',
 
   destructive: '#C0392B',
   destructiveForeground: '#FFFFFF',
 
-  success: '#4A6C4F',
+  success: '#38523B',
   successForeground: '#FFFFFF',
 
   warning: '#D4A017',
@@ -32,21 +32,23 @@ const light = {
   info: '#3B6E8F',
   infoForeground: '#FFFFFF',
 
-  border: '#EBEBE5',
-  input: '#EBEBE5',
-  ring: '#4A6C4F',
+  border: '#D8D2C5',
+  input: '#D8D2C5',
+  ring: '#B84A2E',
 
   semantic: {
-    bgPrimary: '#FFFFFF',
-    bgSecondary: '#F7F7F5',
-    bgTertiary: '#EBEBE5',
+    bgPrimary: '#F9F7F2',
+    outline: '#6E6B64',
+    onAccent: '#FFFFFF',
+    bgSecondary: '#F1EDE4',
+    bgTertiary: '#D8D2C5',
 
-    textPrimary: '#1A1A1A',
-    textSecondary: '#6B6B6B',
-    textTertiary: '#9E9E9E',
+    textPrimary: '#121210',
+    textSecondary: '#5C5A54',
+    textTertiary: '#6E6B64',
 
-    accent: '#4A6C4F',
-    accentSubtle: '#E8F0E9',
+    accent: '#B4472C',
+    accentSubtle: '#FAEFEB',
 
     danger: '#C0392B',
     warning: '#D4A017',
@@ -55,54 +57,56 @@ const light = {
 } as const;
 
 const dark = {
-  background: '#121212',
-  foreground: '#F0F0F0',
+  background: '#141311',
+  foreground: '#F2EFE8',
 
-  card: '#1E1E1E',
-  cardForeground: '#F0F0F0',
+  card: '#1C1A17',
+  cardForeground: '#F2EFE8',
 
-  popover: '#121212',
-  popoverForeground: '#F0F0F0',
+  popover: '#141311',
+  popoverForeground: '#F2EFE8',
 
-  primary: '#7A9E7E',
-  primaryForeground: '#121212',
+  primary: '#C47757',
+  primaryForeground: '#121210',
 
-  secondary: '#1E1E1E',
-  secondaryForeground: '#F0F0F0',
+  secondary: '#1C1A17',
+  secondaryForeground: '#F2EFE8',
 
-  muted: '#1E1E1E',
-  mutedForeground: '#A0A0A0',
+  muted: '#1C1A17',
+  mutedForeground: '#A5A299',
 
-  accent: '#2A3D2C',
-  accentForeground: '#7A9E7E',
+  accent: '#24221F',
+  accentForeground: '#C47757',
 
   destructive: '#E74C3C',
-  destructiveForeground: '#121212',
+  destructiveForeground: '#141311',
 
-  success: '#7A9E7E',
-  successForeground: '#121212',
+  success: '#8AB08E',
+  successForeground: '#141311',
 
   warning: '#F1C40F',
-  warningForeground: '#121212',
+  warningForeground: '#141311',
 
   info: '#5A9EC4',
-  infoForeground: '#121212',
+  infoForeground: '#141311',
 
-  border: '#2C2C2C',
-  input: '#2C2C2C',
-  ring: '#7A9E7E',
+  border: '#33302B',
+  input: '#33302B',
+  ring: '#C47757',
 
   semantic: {
-    bgPrimary: '#121212',
-    bgSecondary: '#1E1E1E',
-    bgTertiary: '#2C2C2C',
+    bgPrimary: '#141311',
+    outline: '#8C887F',
+    onAccent: '#121210',
+    bgSecondary: '#1C1A17',
+    bgTertiary: '#33302B',
 
-    textPrimary: '#F0F0F0',
-    textSecondary: '#A0A0A0',
-    textTertiary: '#757575',
+    textPrimary: '#F2EFE8',
+    textSecondary: '#A5A299',
+    textTertiary: '#A5A299',
 
-    accent: '#7A9E7E',
-    accentSubtle: '#2A3D2C',
+    accent: '#C47757',
+    accentSubtle: '#24221F',
 
     danger: '#E74C3C',
     warning: '#F1C40F',
@@ -110,67 +114,12 @@ const dark = {
   },
 } as const;
 
-const sepia = {
-  background: '#F5F0E6',
-  foreground: '#2B2118',
-
-  card: '#EDE6D6',
-  cardForeground: '#2B2118',
-
-  popover: '#F5F0E6',
-  popoverForeground: '#2B2118',
-
-  primary: '#5D7B61',
-  primaryForeground: '#F5F0E6',
-
-  secondary: '#EDE6D6',
-  secondaryForeground: '#2B2118',
-
-  muted: '#EDE6D6',
-  mutedForeground: '#7A6B5A',
-
-  accent: '#DDE6D9',
-  accentForeground: '#5D7B61',
-
-  destructive: '#B23629',
-  destructiveForeground: '#F5F0E6',
-
-  success: '#5D7B61',
-  successForeground: '#F5F0E6',
-
-  warning: '#C69316',
-  warningForeground: '#F5F0E6',
-
-  info: '#4A6B85',
-  infoForeground: '#F5F0E6',
-
-  border: '#E3D9C5',
-  input: '#E3D9C5',
-  ring: '#5D7B61',
-
-  semantic: {
-    bgPrimary: '#F5F0E6',
-    bgSecondary: '#EDE6D6',
-    bgTertiary: '#E3D9C5',
-
-    textPrimary: '#2B2118',
-    textSecondary: '#7A6B5A',
-    textTertiary: '#A89B89',
-
-    accent: '#5D7B61',
-    accentSubtle: '#DDE6D9',
-
-    danger: '#B23629',
-    warning: '#C69316',
-    info: '#4A6B85',
-  },
-} as const;
-
 export const colors = {
   light,
   dark,
-  sepia,
 } as const;
+
+export const highlightInk = light.foreground;
 
 export const highlights = {
   yellow: '#FFF59D',

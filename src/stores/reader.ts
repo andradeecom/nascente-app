@@ -11,7 +11,7 @@ type ReaderState = {
   bookId: number;
   chapter: number;
   fontSize: ReaderFontSize;
-  setTranslation: (id: TranslationId) => void;
+  setTranslation: (id: TranslationId, options?: { keepPosition?: boolean }) => void;
   setBook: (bookId: number) => void;
   setChapter: (chapter: number) => void;
   setPosition: (bookId: number, chapter: number) => void;
@@ -26,7 +26,8 @@ export const useReaderStore = create<ReaderState>()(
       chapter: 1,
       fontSize: 'medium' as ReaderFontSize,
 
-      setTranslation: (translationId: TranslationId) => set({ translationId, bookId: 1, chapter: 1 }),
+      setTranslation: (translationId, options) =>
+        set(options?.keepPosition ? { translationId } : { translationId, bookId: 1, chapter: 1 }),
       setBook: (bookId: number) => set({ bookId, chapter: 1 }),
       setChapter: (chapter: number) => set({ chapter }),
       setPosition: (bookId: number, chapter: number) => set({ bookId, chapter }),

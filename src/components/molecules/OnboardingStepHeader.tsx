@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronLeft } from 'lucide-react-native';
+import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { Button, Text, TEXT_COLORS, TEXT_VARIANTS } from '@/components/atoms';
 import { BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useTranslate } from '@/i18n';
 
-const ThemedChevronLeft = withUnistyles(ChevronLeft, (theme) => ({
+const ThemedChevronLeft = withUnistyles(CaretLeftIcon, (theme) => ({
   color: theme.colors.semantic.accent,
   size: theme.spacing[5],
 }));

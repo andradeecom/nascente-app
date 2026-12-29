@@ -1,34 +1,62 @@
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { ChevronDown } from 'lucide-react-native';
+import { CaretDownIcon } from 'phosphor-react-native/src/icons/CaretDown';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
+import { useTranslate } from '@/i18n';
 import { TRANSLATIONS, type TranslationId } from '@/types/bible';
 
-const ThemedChevronDown = withUnistyles(ChevronDown, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedCaretDown = withUnistyles(CaretDownIcon, (theme) => ({ color: theme.colors.semantic.accent }));
 
 type ReaderHeaderProps = {
   bookName: string | undefined;
   chapter: number;
   translationId: TranslationId;
+  bookButtonRef?: Ref<ComponentRef<typeof View>>;
   onBookPress: () => void;
   onTranslationPress: () => void;
 };
 
-export function ReaderHeader({ bookName, chapter, translationId, onBookPress, onTranslationPress }: ReaderHeaderProps) {
+export function ReaderHeader({
+  bookName,
+  chapter,
+  translationId,
+  bookButtonRef,
+  onBookPress,
+  onTranslationPress,
+}: ReaderHeaderProps) {
+  const t = useTranslate();
+  const translation = TRANSLATIONS[translationId];
+  const reference = `${bookName ?? '…'} ${chapter}`;
+
   return (
     <View style={styles.header}>
-      <Pressable onPress={onBookPress} style={styles.bookButton}>
-        <Text variant={TEXT_VARIANTS.Title3} numberOfLines={1} style={styles.bookButtonText}>
-          {bookName ?? '...'} {chapter}
+      <Pressable
+        ref={bookButtonRef}
+        accessibilityRole="button"
+        testID="reader-book-chapter"
+        accessibilityLabel={reference}
+        accessibilityHint={t('reader.chooseBook')}
+        onPress={onBookPress}
+        style={styles.bookButton}
+      >
+        <Text variant={TEXT_VARIANTS.Title2} style={styles.bookTitle}>
+          {reference}
         </Text>
-        <ThemedChevronDown size={18} />
+        <ThemedCaretDown size={16} />
       </Pressable>
 
-      <Pressable onPress={onTranslationPress} style={styles.translationButton}>
-        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-          {TRANSLATIONS[translationId].label}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={translation.label}
+        accessibilityHint={t('reader.translation')}
+        onPress={onTranslationPress}
+        style={styles.translationButton}
+      >
+        <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent} style={styles.translationLabel}>
+          {translation.shortLabel}
         </Text>
-        <ThemedChevronDown size={18} />
+        <ThemedCaretDown size={16} />
       </Pressable>
     </View>
   );
@@ -37,29 +65,32 @@ export function ReaderHeader({ bookName, chapter, translationId, onBookPress, on
 const styles = StyleSheet.create((theme) => ({
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[3],
-    borderBottomWidth: 1,
+    alignItems: 'stretch',
+    marginHorizontal: theme.spacing[5],
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.semantic.bgTertiary,
   },
   bookButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing[1],
-    flexShrink: 1,
+    gap: theme.spacing[2],
+    minHeight: theme.spacing[12],
+    paddingVertical: theme.spacing[2],
+    paddingRight: theme.spacing[3],
   },
-  bookButtonText: {
+  bookTitle: {
     flexShrink: 1,
+    fontFamily: theme.typography.reader.families.editorial,
   },
   translationButton: {
+    maxWidth: '40%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing[1],
-    paddingHorizontal: theme.spacing[3],
-    paddingVertical: theme.spacing[1.5],
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.semantic.accentSubtle,
+    paddingLeft: theme.spacing[3],
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderLeftColor: theme.colors.semantic.bgTertiary,
   },
+  translationLabel: { flexShrink: 1 },
 }));

@@ -4,7 +4,8 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { withUnistyles } from 'react-native-unistyles';
 import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { Button, Divider, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { InputField, SocialButton } from '@/components/molecules';
 import { createRegisterSchema, type RegisterFormData } from '@/schemas/register';
@@ -15,8 +16,8 @@ import { PROVIDERS } from '@/types/providers';
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || 'https://nascente.app/terms';
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://nascente.app/privacy';
 
-const ThemedEye = withUnistyles(Eye, (theme) => ({ color: theme.colors.semantic.textSecondary }));
-const ThemedEyeOff = withUnistyles(EyeOff, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEye = withUnistyles(EyeIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedEyeOff = withUnistyles(EyeSlashIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
 
 type RegisterCardProps = {
   onRegister: (data: { email: string; password: string; firstName: string; lastName: string }) => void;

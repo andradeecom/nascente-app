@@ -38,7 +38,7 @@ export default function TextSizeScreen() {
           <Text
             variant={TEXT_VARIANTS.Body}
             style={{
-              fontFamily: typography.reader.families.serif,
+              fontFamily: typography.reader.families.editorial,
               fontSize: currentSize,
               lineHeight: currentLineHeight,
             }}

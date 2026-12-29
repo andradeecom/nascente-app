@@ -1,6 +1,8 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Check, Cloud, Lock } from 'lucide-react-native';
+import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { CloudIcon } from 'phosphor-react-native/src/icons/Cloud';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
 import { PressableScale } from 'pressto';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useThemeStore } from '@/stores/theme';
@@ -70,10 +72,10 @@ export function TranslationOption({
           backgroundColor: selected ? theme.colors.semantic.accent : 'transparent',
         }}
       >
-        <Check
+        <CheckIcon
           size={14}
           color={theme.colors.semantic.bgPrimary}
-          strokeWidth={3}
+          weight="bold"
           style={{ opacity: selected ? 1 : 0 }}
         />
       </View>
@@ -91,7 +93,7 @@ export function TranslationOption({
       <View style={styles.badge}>
         {tier === TRANSLATION_TIER.Available && (
           <View style={styles.offlineBadge}>
-            <Cloud size={14} color={theme.colors.semantic.accent} />
+            <CloudIcon size={14} color={theme.colors.semantic.accent} />
             <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
               {offlineLabel}
             </Text>
@@ -99,7 +101,7 @@ export function TranslationOption({
         )}
         {tier === TRANSLATION_TIER.Pro && (
           <View style={[styles.proBadge, { borderColor: theme.colors.semantic.accent }]}>
-            <Lock size={12} color={theme.colors.semantic.accent} />
+            <LockKeyIcon size={12} color={theme.colors.semantic.accent} />
             <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.Accent}>
               {proLabel}
             </Text>

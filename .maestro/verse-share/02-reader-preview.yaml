@@ -4,10 +4,10 @@
 # Verse 1 must have no bookmark or note.
 appId: com.andradee.nascenteapp
 ---
-- tapOn: "${VERSE_TEXT}"
-- assertVisible: "Pro required"
-- assertVisible: "^Add bookmark$"
-- assertVisible: "^Add note$"
-- tapOn: "^Share$"
-- assertVisible: "^Share verse$"
-- assertVisible: "^Genesis 1:1$"
+- tapOn: '${VERSE_TEXT}'
+- assertVisible: '.*Add note.*Pro required.*'
+- assertVisible: '.*Add bookmark.*'
+- assertVisible: '.*Add note.*'
+- tapOn: '^Share$'
+- assertVisible: '^Share verse$'
+- assertVisible: '^Genesis 1:1$'

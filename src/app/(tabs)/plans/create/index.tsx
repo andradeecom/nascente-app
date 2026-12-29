@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { Sparkles } from 'lucide-react-native';
+import { AiActionIcon } from '@/components/atoms/action-icons';
 import { Button, Input, SafeAreaView, Slider, Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { AppModal, KeyboardAwareScreen } from '@/components/molecules';
@@ -43,7 +43,7 @@ export default function CreatePlanScreen() {
         <ScreenHeader title={translate('aiPlan.title')} />
         <View style={styles.lockContent}>
           <ProLockCard
-            icon={Sparkles}
+            icon={AiActionIcon}
             title={translate('plans.proLock.title')}
             description={translate('plans.proLock.description')}
             ctaLabel={translate('plans.proLock.action')}

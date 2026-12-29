@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
 import { router } from 'expo-router';
-import { Compass } from 'lucide-react-native';
+import { CompassIcon } from 'phosphor-react-native/src/icons/Compass';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { useThemeStore } from '@/stores/theme';
@@ -16,7 +16,7 @@ export default function NotFoundScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
         <View style={styles.iconBadge}>
-          <Compass size={32} color={theme.colors.semantic.accent} strokeWidth={2} />
+          <CompassIcon size={32} color={theme.colors.semantic.accent} />
         </View>
         <Text variant={TEXT_VARIANTS.Title2} style={styles.text}>
           {t('notFound.title')}

@@ -1,9 +1,9 @@
 import { Pressable, View } from 'react-native';
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 
-const Arrow = withUnistyles(ArrowRight, (t) => ({ size: t.spacing[4], color: t.colors.semantic.accent }));
+const Arrow = withUnistyles(ArrowRightIcon, (t) => ({ size: t.spacing[4], color: t.colors.semantic.accent }));
 
 type Props = { title: string; bookName: string; chapter: number; translationLabel: string; onPress: () => void };
 

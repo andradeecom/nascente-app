@@ -2,26 +2,43 @@ import { Modal, Pressable } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { X } from 'lucide-react-native';
+import { XIcon } from 'phosphor-react-native/src/icons/X';
 import { useTranslate } from '@/i18n';
 
-const ThemedX = withUnistyles(X, (theme) => ({ color: theme.colors.semantic.textSecondary }));
+const ThemedX = withUnistyles(XIcon, (theme) => ({ color: theme.colors.semantic.textSecondary }));
 
 const flexFill = { flex: 1 } as const;
 
 type AppModalProps = {
   visible: boolean;
   onClose: () => void;
+  onShow?: () => void;
+  onDismiss?: () => void;
   children: React.ReactNode;
   showClose?: boolean;
   dismissOnBackdrop?: boolean;
 };
 
-export function AppModal({ visible, onClose, children, showClose = true, dismissOnBackdrop = true }: AppModalProps) {
+export function AppModal({
+  visible,
+  onClose,
+  onShow,
+  onDismiss,
+  children,
+  showClose = true,
+  dismissOnBackdrop = true,
+}: AppModalProps) {
   const translate = useTranslate();
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent
+      onRequestClose={onClose}
+      onShow={onShow}
+      onDismiss={onDismiss}
+    >
       <GestureHandlerRootView style={flexFill}>
         <KeyboardAvoidingView behavior="padding" style={flexFill}>
           <Pressable

@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 import { PressableScale } from 'pressto';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Bookmark, NotebookPen } from 'lucide-react-native';
+import { BookmarkSimpleIcon } from 'phosphor-react-native/src/icons/BookmarkSimple';
+import { NotePencilIcon } from 'phosphor-react-native/src/icons/NotePencil';
 import { PostHogMaskView } from 'posthog-react-native';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { useThemeStore } from '@/stores/theme';
@@ -32,9 +33,9 @@ export function StudyCard({ item, onPress }: StudyCardProps) {
         {item.type === 'highlight' && item.color ? (
           <View style={[styles.colorDot, { backgroundColor: HIGHLIGHT_HEX[item.color] }]} />
         ) : item.type === 'bookmark' ? (
-          <Bookmark size={16} color={iconAccentColor} strokeWidth={2} fill={iconAccentColor} />
+          <BookmarkSimpleIcon size={16} color={iconAccentColor} weight="fill" />
         ) : (
-          <NotebookPen size={16} color={iconAccentColor} strokeWidth={2} />
+          <NotePencilIcon size={16} color={iconAccentColor} />
         )}
       </View>
       <View style={styles.cardBody}>

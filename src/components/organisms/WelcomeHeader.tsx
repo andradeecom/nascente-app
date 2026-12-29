@@ -1,11 +1,14 @@
 import { View } from 'react-native';
-import { CircleCheck } from 'lucide-react-native';
+import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { Text, TEXT_VARIANTS } from '@/components/atoms';
 import { useTranslate } from '@/i18n';
 import { useReadingSaved } from '@/stores/reading-storage';
 
-const Check = withUnistyles(CircleCheck, (theme) => ({ color: theme.colors.semantic.accent, size: theme.spacing[3] }));
+const Check = withUnistyles(CheckCircleIcon, (theme) => ({
+  color: theme.colors.semantic.accent,
+  size: theme.spacing[3],
+}));
 
 export function WelcomeHeader({ date }: { date: string }) {
   const translate = useTranslate();

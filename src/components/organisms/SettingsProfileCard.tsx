@@ -1,10 +1,11 @@
 import { Pressable, View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { User, ChevronRight } from 'lucide-react-native';
+import { UserIcon } from 'phosphor-react-native/src/icons/User';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { Avatar, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 
-const ThemedUser = withUnistyles(User, (theme) => ({ color: theme.colors.semantic.accent }));
-const ThemedChevronRight = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.semantic.textTertiary }));
+const ThemedUser = withUnistyles(UserIcon, (theme) => ({ color: theme.colors.semantic.accent }));
+const ThemedChevronRight = withUnistyles(CaretRightIcon, (theme) => ({ color: theme.colors.semantic.textTertiary }));
 
 type SettingsProfileCardProps = {
   isAuthenticated: boolean;

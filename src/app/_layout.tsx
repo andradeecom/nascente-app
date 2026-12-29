@@ -2,6 +2,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import * as NativeSplash from 'expo-splash-screen';
 import { getLocales } from 'expo-localization';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { RootNavigator } from '@/navigator/root-navigator';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -32,7 +33,9 @@ export default function RootLayout() {
   const client = getPostHogClient();
   const content = (
     <>
-      <RootNavigator />
+      <BottomSheetModalProvider>
+        <RootNavigator />
+      </BottomSheetModalProvider>
       <ToastWithInsets />
     </>
   );

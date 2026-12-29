@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
-import { Crown } from 'lucide-react-native';
+import { CrownIcon } from 'phosphor-react-native/src/icons/Crown';
 import { Text, TEXT_VARIANTS } from './Text';
 
-const ThemedCrown = withUnistyles(Crown, (theme) => ({
+const ThemedCrown = withUnistyles(CrownIcon, (theme) => ({
   color: theme.colors.warningForeground,
   fill: theme.colors.warningForeground,
 }));
@@ -15,7 +15,7 @@ type ProBadgeProps = {
 export function ProBadge({ label }: ProBadgeProps) {
   return (
     <View style={styles.badge}>
-      <ThemedCrown size={12} strokeWidth={2.5} />
+      <ThemedCrown size={12} />
       <Text variant={TEXT_VARIANTS.Overline} style={styles.label}>
         {label}
       </Text>

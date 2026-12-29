@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
-import { Sparkles, type LucideIcon } from 'lucide-react-native';
+import { LockKeyIcon } from 'phosphor-react-native/src/icons/LockKey';
+import type { Icon } from 'phosphor-react-native';
 import { Button, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { PressableCard } from '@/components/molecules';
 import { useThemeStore } from '@/stores/theme';
@@ -8,7 +9,7 @@ import { BUTTON_VARIANTS } from '../atoms/Button';
 
 type ProLockCardProps = {
   compact?: boolean;
-  icon?: LucideIcon;
+  icon?: Icon;
   title: string;
   description: string;
   ctaLabel: string;
@@ -18,7 +19,7 @@ type ProLockCardProps = {
 
 export function ProLockCard({
   compact,
-  icon: Icon = Sparkles,
+  icon: Icon = LockKeyIcon,
   title,
   description,
   ctaLabel,
@@ -43,7 +44,7 @@ export function ProLockCard({
   return (
     <PressableCard style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.iconBadge}>
-        <Icon size={26} color={theme.colors.semantic.accent} strokeWidth={2} />
+        <Icon size={26} color={theme.colors.semantic.accent} />
       </View>
       <Text variant={TEXT_VARIANTS.Title3} style={styles.title}>
         {title}

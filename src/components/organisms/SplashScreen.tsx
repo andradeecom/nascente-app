@@ -1,125 +1,76 @@
-import { useEffect, useRef } from 'react';
-import { Text, View } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withSequence,
-  withDelay,
-  Easing,
-} from 'react-native-reanimated';
+import { useEffect, useRef, useState } from 'react';
+import { Appearance, Image, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { StyleSheet } from 'react-native-unistyles';
+import { colors } from '@/theme/colors';
 
 interface SplashScreenProps {
   onReady?: () => void;
   onFinish?: () => void;
 }
 
+// Capture the system appearance before the persisted in-app theme is applied.
+const launchTheme = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+
+const splashImages = {
+  light: require('../../../assets/images/splash-icon.png'),
+  dark: require('../../../assets/images/splash-icon-dark.png'),
+};
+
 export function SplashScreen({ onReady, onFinish }: SplashScreenProps) {
   const onFinishRef = useRef(onFinish);
+  const ready = useRef({ layout: false, image: false, notified: false });
+  const screenOpacity = useSharedValue(1);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     onFinishRef.current = onFinish;
   });
 
-  const scale = useSharedValue(0.3);
-  const opacity = useSharedValue(0);
-  const captionOpacity = useSharedValue(0);
-  const screenOpacity = useSharedValue(1);
-
   useEffect(() => {
-    opacity.value = withTiming(1, {
-      duration: 400,
-      easing: Easing.out(Easing.cubic),
-    });
-
-    scale.value = withSequence(
-      withTiming(1.08, {
-        duration: 600,
-        easing: Easing.out(Easing.cubic),
-      }),
-      withTiming(1, {
-        duration: 200,
-        easing: Easing.inOut(Easing.quad),
-      })
-    );
-
-    captionOpacity.value = withDelay(
-      500,
-      withTiming(1, {
-        duration: 400,
-        easing: Easing.out(Easing.quad),
-      })
-    );
-
-    const handleFinish = () => {
-      onFinishRef.current?.();
-    };
-
+    if (!isReady) return;
+    const handleFinish = () => onFinishRef.current?.();
     screenOpacity.value = withDelay(
-      1600,
+      1000,
       withTiming(0, { duration: 300, easing: Easing.in(Easing.quad) }, (finished) => {
-        if (finished) {
-          scheduleOnRN(handleFinish);
-        }
+        if (finished) scheduleOnRN(handleFinish);
       })
     );
-  }, [captionOpacity, opacity, scale, screenOpacity]);
+  }, [isReady, screenOpacity]);
 
-  const letterStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }],
-  }));
-
-  const captionStyle = useAnimatedStyle(() => ({
-    opacity: captionOpacity.value,
-  }));
-
-  const screenStyle = useAnimatedStyle(() => ({
-    opacity: screenOpacity.value,
-  }));
+  const screenStyle = useAnimatedStyle(() => ({ opacity: screenOpacity.value }));
+  const notifyReady = (part: 'layout' | 'image') => {
+    ready.current[part] = true;
+    if (ready.current.layout && ready.current.image && !ready.current.notified) {
+      ready.current.notified = true;
+      onReady?.();
+      setIsReady(true);
+    }
+  };
 
   return (
-    <View style={styles.container} onLayout={onReady}>
-      <Animated.View style={[flexFill, screenStyle]}>
-        <View style={styles.center}>
-          <Animated.Text style={letterStyle}>
-            <Text style={styles.letter}>N</Text>
-          </Animated.Text>
-        </View>
-        <Animated.Text style={captionStyle}>
-          <Text style={styles.caption}>nascente.app</Text>
-        </Animated.Text>
-      </Animated.View>
-    </View>
+    <Animated.View style={[flexFill, screenStyle]}>
+      <View
+        style={[styles.container, { backgroundColor: colors[launchTheme].background }]}
+        onLayout={() => notifyReady('layout')}
+      >
+        <Image source={splashImages[launchTheme]} style={styles.mark} onLoadEnd={() => notifyReady('image')} />
+      </View>
+    </Animated.View>
   );
 }
 
-const flexFill = { flex: 1, justifyContent: 'space-between', alignItems: 'center' } as const;
+const flexFill = { flex: 1 } as const;
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
-    paddingBottom: theme.spacing[8],
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  letter: {
-    fontFamily: theme.font.family,
-    fontSize: 120,
-    lineHeight: 140,
-    color: theme.colors.primary,
-    includeFontPadding: false,
+  mark: {
+    width: 160,
+    height: 160,
   },
-  caption: {
-    fontFamily: theme.font.family,
-    fontSize: theme.font.sizes.callout,
-    color: theme.colors.mutedForeground,
-    letterSpacing: theme.font.letterSpacing.wide,
-  },
-}));
+});

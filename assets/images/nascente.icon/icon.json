@@ -1,22 +1,73 @@
 {
   "fill-specializations": [
-    { "value": { "solid": "srgb:0.97647,0.96863,0.94902,1.00000" } },
-    { "appearance": "dark", "value": { "solid": "srgb:0.07843,0.07451,0.06667,1.00000" } },
-    { "appearance": "tinted", "value": "automatic" }
+    {
+      "value": {
+        "solid": "srgb:0.97647,0.96863,0.94902,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.07843,0.07451,0.06667,1.00000"
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": "automatic"
+    }
   ],
   "groups": [
     {
       "layers": [
         {
-          "name": "Nascente mark",
-          "image-name": "mark.png",
-          "image-name-specializations": [
-            { "appearance": "dark", "value": "mark-dark.png" },
-            { "appearance": "tinted", "value": "mark-tinted.png" }
+          "name": "Sun",
+          "image-name": "sun.png",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.72157,0.29020,0.18039,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.76863,0.46667,0.34118,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": "automatic"
+            }
+          ]
+        },
+        {
+          "name": "Book and sunrise",
+          "image-name": "lines.png",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.07059,0.07059,0.06275,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.94902,0.93725,0.90980,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": "automatic"
+            }
           ]
         }
       ]
     }
   ],
-  "supported-platforms": { "circles": ["watchOS"], "squares": "shared" }
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
 }

@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import NetInfo from '@react-native-community/netinfo';
 import { useGenerateAiPlan, useIsPro, useProGate, useSaveAiPlan } from '@/hooks';
 import { useReaderStore } from '@/stores/reader';
 import { getBookName } from '@/services/bible';
@@ -36,6 +37,8 @@ export default function useCreatePlanScreen() {
   const { openPro, requiresAccount } = useProGate();
   const translationId = useReaderStore((s) => s.translationId);
 
+  const generatingRef = useRef(false);
+  const [checkingNetwork, setCheckingNetwork] = useState(false);
   const [step, setStep] = useState<Step>('input');
   const [topic, setTopic] = useState('');
   const [inputHeight, setInputHeight] = useState(TOPIC_INPUT_MIN_HEIGHT);
@@ -44,7 +47,7 @@ export default function useCreatePlanScreen() {
   const [previewDays, setPreviewDays] = useState<PreviewDayVm[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const canGenerate = topic.trim().length > 0 && !generate.isPending;
+  const canGenerate = topic.trim().length > 0 && !generate.isPending && !checkingNetwork;
 
   const handleSelectExample = useCallback((example: string) => {
     setTopic(example);
@@ -60,8 +63,16 @@ export default function useCreatePlanScreen() {
       return;
     }
     const trimmed = topic.trim();
-    if (!trimmed) return;
+    if (!trimmed || generate.isPending || generatingRef.current) return;
+    generatingRef.current = true;
+    setCheckingNetwork(true);
     try {
+      const network = await NetInfo.fetch();
+      if (network.isConnected === false || network.isInternetReachable === false) {
+        Toast.show({ type: 'error', text1: translate('aiPlan.errors.offline') });
+        return;
+      }
+      setCheckingNetwork(false);
       const result = await generate.mutateAsync({ topic: trimmed, days });
 
       const bookIds = [...new Set(result.days.map((d) => d.book_id))];
@@ -89,6 +100,9 @@ export default function useCreatePlanScreen() {
       } else {
         Toast.show({ type: 'error', text1: translate('aiPlan.errors.generateFailed') });
       }
+    } finally {
+      generatingRef.current = false;
+      setCheckingNetwork(false);
     }
   }, [topic, days, generate, translationId, translate, isPro, openPro]);
 
@@ -133,7 +147,7 @@ export default function useCreatePlanScreen() {
     minDays: AI_PLAN_MIN_DAYS,
     maxDays: AI_PLAN_MAX_DAYS,
     canGenerate,
-    generating: generate.isPending,
+    generating: generate.isPending || checkingNetwork,
     saving: save.isPending,
     preview,
     previewDays,

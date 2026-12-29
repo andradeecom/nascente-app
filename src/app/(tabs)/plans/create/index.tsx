@@ -1,15 +1,19 @@
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { AiActionIcon } from '@/components/atoms/action-icons';
-import { Button, Input, SafeAreaView, Slider, Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
+import { Button, Input, SafeAreaView, Text, TEXT_VARIANTS, TEXT_COLORS } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { AppModal, KeyboardAwareScreen } from '@/components/molecules';
-import { ProLockCard, ScreenHeader } from '@/components/organisms';
+import { ProLockCard } from '@/components/organisms';
+import { useRouter } from 'expo-router';
 import useCreatePlanScreen from './use-create-plan-screen';
+
+const ThemedActivityIndicator = withUnistyles(ActivityIndicator, (theme) => ({ color: theme.colors.semantic.accent }));
 
 const EXAMPLE_KEYS = ['anxiety', 'gratitude', 'forgiveness', 'hope', 'grief'] as const;
 
 export default function CreatePlanScreen() {
+  const router = useRouter();
   const {
     translate,
     isPro,
@@ -40,7 +44,12 @@ export default function CreatePlanScreen() {
   if (!isPro) {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
-        <ScreenHeader title={translate('aiPlan.title')} />
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>{translate('aiPlan.title')}</Text>
+          <Pressable onPress={() => router.back()} accessibilityRole="button">
+            <Text color={TEXT_COLORS.Accent}>{translate('aiPlan.back')}</Text>
+          </Pressable>
+        </View>
         <View style={styles.lockContent}>
           <ProLockCard
             icon={AiActionIcon}
@@ -57,13 +66,16 @@ export default function CreatePlanScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScreenHeader title={translate('aiPlan.title')} onBack={step === 'preview' ? handleBackToInput : undefined} />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{translate('aiPlan.title')}</Text>
+        <Pressable onPress={step === 'preview' ? handleBackToInput : () => router.back()} accessibilityRole="button">
+          <Text color={TEXT_COLORS.Accent}>{translate('aiPlan.back')}</Text>
+        </Pressable>
+      </View>
 
       {step === 'input' ? (
         <KeyboardAwareScreen contentContainerStyle={styles.content}>
-          <Text variant={TEXT_VARIANTS.Body} color={TEXT_COLORS.TextSecondary}>
-            {translate('aiPlan.inputSubtitle')}
-          </Text>
+          <Text style={styles.question}>{translate('aiPlan.question')}</Text>
 
           <Input
             value={topic}
@@ -76,7 +88,7 @@ export default function CreatePlanScreen() {
           />
 
           <View style={styles.examples}>
-            <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.exampleLabel}>
+            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
               {translate('aiPlan.examplesLabel')}
             </Text>
             <View style={styles.exampleChips}>
@@ -89,9 +101,7 @@ export default function CreatePlanScreen() {
                     style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
                     disabled={generating}
                   >
-                    <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-                      {label}
-                    </Text>
+                    <Text variant={TEXT_VARIANTS.Label}>{label}</Text>
                   </Pressable>
                 );
               })}
@@ -99,34 +109,33 @@ export default function CreatePlanScreen() {
           </View>
 
           <View style={styles.daysSection}>
+            <Text variant={TEXT_VARIANTS.Label}>{translate('aiPlan.durationLabel')}</Text>
             <View style={styles.daysHeader}>
-              <Text variant={TEXT_VARIANTS.Label}>{translate('aiPlan.durationLabel')}</Text>
-              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-                {translate('aiPlan.daysValue', { count: days })}
-              </Text>
+              <Button
+                variant={BUTTON_VARIANTS.Secondary}
+                label="−"
+                accessibilityLabel={translate('aiPlan.decreaseDays')}
+                disabled={days <= minDays || generating}
+                onPress={() => {
+                  const value = Math.max(minDays, days - 1);
+                  setDays(value);
+                  AccessibilityInfo.announceForAccessibility(translate('aiPlan.daysValue', { count: value }));
+                }}
+              />
+              <Text style={styles.dayValue}>{translate('aiPlan.daysValue', { count: days })}</Text>
+              <Button
+                variant={BUTTON_VARIANTS.Secondary}
+                label="+"
+                accessibilityLabel={translate('aiPlan.increaseDays')}
+                disabled={days >= maxDays || generating}
+                onPress={() => {
+                  const value = Math.min(maxDays, days + 1);
+                  setDays(value);
+                  AccessibilityInfo.announceForAccessibility(translate('aiPlan.daysValue', { count: value }));
+                }}
+              />
             </View>
-            <Slider
-              steps={maxDays - minDays + 1}
-              value={days - minDays}
-              onChange={(index) => setDays(minDays + index)}
-            />
           </View>
-
-          <Button
-            size={BUTTON_SIZES.Large}
-            fullWidth
-            label={generating ? translate('aiPlan.generating') : translate('aiPlan.generateButton')}
-            onPress={handleGenerate}
-            disabled={!canGenerate}
-          />
-          {generating ? (
-            <View style={styles.generatingRow}>
-              <ActivityIndicator color={styles.accent.color} />
-              <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
-                {translate('aiPlan.generatingHint')}
-              </Text>
-            </View>
-          ) : null}
 
           <View style={styles.quotaNote}>
             <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextTertiary}>
@@ -135,7 +144,22 @@ export default function CreatePlanScreen() {
             <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextTertiary}>
               {translate('aiPlan.retentionNote')}
             </Text>
+            <Button
+              size={BUTTON_SIZES.Large}
+              fullWidth
+              label={generating ? translate('aiPlan.generating') : translate('aiPlan.generateButton')}
+              onPress={handleGenerate}
+              disabled={!canGenerate}
+            />
           </View>
+          {generating ? (
+            <View style={styles.generatingRow}>
+              <ThemedActivityIndicator />
+              <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
+                {translate('aiPlan.generatingHint')}
+              </Text>
+            </View>
+          ) : null}
         </KeyboardAwareScreen>
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -148,7 +172,7 @@ export default function CreatePlanScreen() {
                 </Text>
               ) : null}
 
-              <Text variant={TEXT_VARIANTS.Overline} color={TEXT_COLORS.TextTertiary} style={styles.exampleLabel}>
+              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
                 {translate('aiPlan.daysValue', { count: preview.totalDays })}
               </Text>
 
@@ -207,6 +231,35 @@ export default function CreatePlanScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  headerTitle: {
+    flexShrink: 1,
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title1,
+    lineHeight: theme.font.lineHeights.title1,
+    fontWeight: theme.font.weights.medium,
+  },
+  question: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title2,
+    lineHeight: theme.font.lineHeights.title2,
+    fontWeight: theme.font.weights.medium,
+  },
+  dayValue: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title2,
+    lineHeight: theme.font.lineHeights.title2,
+    fontWeight: theme.font.weights.medium,
+  },
   safe: {
     flex: 1,
     backgroundColor: theme.colors.semantic.bgPrimary,
@@ -214,7 +267,9 @@ const styles = StyleSheet.create((theme) => ({
   content: {
     paddingHorizontal: theme.spacing[5],
     paddingTop: theme.spacing[5],
-    gap: theme.spacing[8],
+    paddingBottom: theme.spacing[8],
+    flexGrow: 1,
+    gap: theme.spacing[5],
   },
   lockContent: {
     paddingHorizontal: theme.spacing[5],
@@ -228,19 +283,18 @@ const styles = StyleSheet.create((theme) => ({
   examples: {
     gap: theme.spacing[4],
   },
-  exampleLabel: {
-    textTransform: 'uppercase',
-  },
   exampleChips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: theme.spacing[4],
+    gap: theme.spacing[2],
   },
   chip: {
     paddingHorizontal: theme.spacing[3],
     paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.semantic.accentSubtle,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.outline,
+    minHeight: theme.spacing[12],
+    justifyContent: 'center',
   },
   chipPressed: {
     opacity: 0.6,
@@ -262,9 +316,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.spacing[2],
-  },
-  accent: {
-    color: theme.colors.semantic.accent,
   },
   dayList: {
     gap: theme.spacing[2],

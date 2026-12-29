@@ -173,6 +173,7 @@ export default function ReaderScreen() {
   });
 
   const fontSize = useReaderStore((s) => s.fontSize);
+  const readerFont = useReaderStore((s) => s.font);
   const readerFontSize = typography.reader.sizes[fontSize];
   const readerLineHeight = readerFontSize * typography.reader.lineHeightMultipliers[fontSize];
 
@@ -191,7 +192,11 @@ export default function ReaderScreen() {
           <Text
             style={[
               styles.verseText,
-              { fontSize: readerFontSize, lineHeight: readerLineHeight },
+              {
+                fontFamily: typography.reader.families[readerFont],
+                fontSize: readerFontSize,
+                lineHeight: readerLineHeight,
+              },
               color ? { backgroundColor: HIGHLIGHT_HEX[color], color: highlightInk } : null,
             ]}
           >
@@ -219,7 +224,7 @@ export default function ReaderScreen() {
         </Pressable>
       );
     },
-    [readerFontSize, readerLineHeight, chapterHighlights, chapterKey, handleVersePress, tintRange]
+    [readerFontSize, readerLineHeight, readerFont, chapterHighlights, chapterKey, handleVersePress, tintRange]
   );
 
   const listFooter = isPlanDayEnd ? (

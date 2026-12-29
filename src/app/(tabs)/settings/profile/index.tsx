@@ -49,7 +49,7 @@ export default function ProfileScreen() {
               <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
                 {t('profile.editToggle')}
               </Text>
-              <Switch value={isEditing} onValueChange={handleToggleMode} />
+              <Switch value={isEditing} onValueChange={handleToggleMode} accessibilityLabel={t('profile.editToggle')} />
             </View>
           ) : undefined
         }

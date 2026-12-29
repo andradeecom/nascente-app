@@ -24,7 +24,12 @@ export function DeveloperSettings({ onClose }: { onClose: () => void }) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.row}>
           <Text variant={TEXT_VARIANTS.BodyEmphasis}>{t('settings.developer.qa')}</Text>
-          <Switch value={qa} disabled={!cohort || busy} onValueChange={setQA} />
+          <Switch
+            value={qa}
+            disabled={!cohort || busy}
+            onValueChange={setQA}
+            accessibilityLabel={t('settings.developer.qa')}
+          />
         </View>
         <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
           {t('settings.developer.help')}

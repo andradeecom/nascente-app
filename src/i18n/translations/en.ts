@@ -194,6 +194,16 @@ const en = {
     saveFailed: 'Could not update profile',
   },
   settings: {
+    decreaseTextSize: 'Decrease text size',
+    increaseTextSize: 'Increase text size',
+    font: 'Font',
+    readingGroup: 'Reading',
+    accountGroup: 'Account and support',
+    manageSubscription: 'Manage subscription',
+    subscriptionError: 'Could not open subscription settings.',
+    freeAccount: 'Free account',
+    proAccount: 'Pro account',
+
     version: 'Version %{version}',
     developer: {
       title: 'Developer Settings',
@@ -521,6 +531,8 @@ const en = {
     },
   },
   aiPlan: {
+    back: 'Back',
+    question: 'What would you like to study?',
     title: 'Create with AI',
     createButton: 'Create with AI',
     inputSubtitle:
@@ -535,6 +547,8 @@ const en = {
       grief: 'Walking through grief',
     },
     durationLabel: 'Plan length',
+    decreaseDays: 'Decrease days',
+    increaseDays: 'Increase days',
     daysValue: '{{count}} days',
     dayLabel: 'Day {{day}}',
     quotaNote: 'Generating a plan counts toward your monthly AI usage — even if you don’t save it.',
@@ -554,6 +568,7 @@ const en = {
       message: 'You already have {{count}} active plans. Finish or remove one to add another.',
     },
     errors: {
+      offline: 'Connect to the internet to generate a plan.',
       generateFailed: 'Could not generate the plan. Please try again.',
       saveFailed: 'Could not save the plan. Please try again.',
     },

@@ -195,6 +195,16 @@ const es = {
     saveFailed: 'No se pudo actualizar el perfil',
   },
   settings: {
+    decreaseTextSize: 'Reducir tamaño del texto',
+    increaseTextSize: 'Aumentar tamaño del texto',
+    font: 'Fuente',
+    readingGroup: 'Lectura',
+    accountGroup: 'Cuenta y soporte',
+    manageSubscription: 'Gestionar suscripción',
+    subscriptionError: 'No se pudo abrir la configuración de suscripción.',
+    freeAccount: 'Cuenta gratuita',
+    proAccount: 'Cuenta Pro',
+
     version: 'Versión %{version}',
     developer: {
       title: 'Opciones de desarrollador',
@@ -522,6 +532,8 @@ const es = {
     },
   },
   aiPlan: {
+    back: 'Volver',
+    question: '¿Qué quieres estudiar?',
     title: 'Crear con IA',
     createButton: 'Crear con IA',
     inputSubtitle: 'Dinos un tema, sentimiento o algo que quieras aprender, y la IA creará un plan de lectura para ti.',
@@ -535,6 +547,8 @@ const es = {
       grief: 'Atravesar el duelo',
     },
     durationLabel: 'Duración del plan',
+    decreaseDays: 'Reducir días',
+    increaseDays: 'Aumentar días',
     daysValue: '{{count}} días',
     dayLabel: 'Día {{day}}',
     quotaNote: 'Generar un plan cuenta para tu cuota mensual de IA, incluso si no lo guardas.',
@@ -554,6 +568,7 @@ const es = {
       message: 'Ya tienes {{count}} planes activos. Termina o elimina uno para añadir otro.',
     },
     errors: {
+      offline: 'Conéctate a internet para generar un plan.',
       generateFailed: 'No se pudo generar el plan. Inténtalo de nuevo.',
       saveFailed: 'No se pudo guardar el plan. Inténtalo de nuevo.',
     },

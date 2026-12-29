@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { StyleSheet, withUnistyles } from 'react-native-unistyles';
 import { BookmarkSimpleIcon } from 'phosphor-react-native/src/icons/BookmarkSimple';
@@ -9,7 +9,7 @@ import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import type { Icon } from 'phosphor-react-native';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
-import { AppModal, SegmentedControl, type Segment } from '@/components/molecules';
+import { AppModal, type Segment } from '@/components/molecules';
 import { ProLockCard, StudyCard, StudyEmptyState } from '@/components/organisms';
 import useStudyScreen, { type StudyFilter, type StudyItem } from './use-study-screen';
 
@@ -61,7 +61,7 @@ export default function StudyScreen() {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
         <View style={styles.content}>
-          <Text variant={TEXT_VARIANTS.Title1}>{translate('study.title')}</Text>
+          <Text style={styles.title}>{translate('study.title')}</Text>
           <ProLockCard
             icon={NotePencilIcon}
             title={translate('study.proLock.title')}
@@ -100,15 +100,31 @@ export default function StudyScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text variant={TEXT_VARIANTS.Title1}>{translate('study.title')}</Text>
-        <SegmentedControl segments={segments} value={filter} onChange={setFilter} />
+        <Text style={styles.title}>{translate('study.title')}</Text>
+        <View style={styles.segments}>
+          {segments.map((segment) => (
+            <Pressable
+              key={segment.key}
+              style={[styles.segment, filter === segment.key && styles.segmentSelected]}
+              onPress={() => setFilter(segment.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: filter === segment.key }}
+            >
+              <Text
+                variant={TEXT_VARIANTS.Label}
+                style={filter === segment.key ? styles.selectedLabel : styles.segmentLabel}
+              >
+                {segment.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
       <FlashList<StudyItem>
         ref={listRef}
         data={items}
         keyExtractor={(item) => item.key}
         renderItem={({ item }) => <StudyCard item={item} onPress={() => handleOpenItem(item)} />}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={listEmpty}
         ListFooterComponent={
           clearFilter ? (
@@ -161,33 +177,53 @@ export default function StudyScreen() {
 const styles = StyleSheet.create((theme) => ({
   safe: {
     flex: 1,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-    paddingHorizontal: theme.spacing[3],
-    gap: theme.spacing[3],
+    backgroundColor: theme.colors.semantic.bgPrimary,
   },
   header: {
-    paddingTop: theme.spacing[3],
-    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[5],
+    paddingTop: theme.spacing[6],
+    paddingBottom: theme.spacing[5],
+    gap: theme.spacing[4],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
   },
   footer: {
     marginTop: theme.spacing[6],
     alignItems: 'center',
   },
   content: {
-    paddingTop: theme.spacing[3],
+    padding: theme.spacing[5],
     gap: theme.spacing[6],
   },
   listContent: {
-    paddingTop: theme.spacing[3],
     paddingBottom: theme.spacing[24],
-    paddingHorizontal: theme.spacing[2],
   },
   centered: {
     alignItems: 'center',
   },
-  separator: {
-    height: theme.spacing[3],
+  title: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title1,
+    lineHeight: theme.font.lineHeights.title1,
+    fontWeight: theme.font.weights.medium,
   },
+  segments: {
+    flexDirection: 'row',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  segment: {
+    flex: 1,
+    minHeight: theme.spacing[12],
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: theme.spacing[1],
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  segmentSelected: { backgroundColor: theme.colors.semantic.textPrimary },
+  segmentLabel: { textAlign: 'center', color: theme.colors.semantic.textSecondary },
+  selectedLabel: { textAlign: 'center', color: theme.colors.semantic.bgPrimary },
   confirm: {
     gap: theme.spacing[3],
   },

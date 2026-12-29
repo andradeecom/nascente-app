@@ -63,7 +63,7 @@ describe('verse share data', () => {
     expect(card).toMatchObject({
       reference: 'Juan 3:16–18',
       text: '[marker] Exact text\nVerse 17\nVerse 18',
-      footer: 'Nueva Traducción BibliaTodo (NTBT)',
+      credits: ['Nueva Traducción BibliaTodo (NTBT)'],
     });
   });
 
@@ -92,11 +92,11 @@ describe('verse share data', () => {
       ],
     ]) {
       const parsed = parseShareParams({ ...params, translationId })!;
-      const footer = buildShareCard(parsed, 'Juan', verses)!.footer;
+      const footer = buildShareCard(parsed, 'Juan', verses)!.credits.join(' ');
       for (const expected of [title, copyright, license, url]) expect(footer).toContain(expected);
     }
     const parsed = parseShareParams({ ...params, translationId: 'WEB' })!;
-    expect(buildShareCard(parsed, 'John', verses)?.footer).toBe('World English Bible');
+    expect(buildShareCard(parsed, 'John', verses)?.credits.join(' ')).toBe('World English Bible');
   });
 
   it('includes applicable attribution metadata and license URLs without changing wording', () => {
@@ -111,7 +111,7 @@ describe('verse share data', () => {
         credit.licenseUrl,
         credit.sourceUrl,
       ]) {
-        if (value) expect(card.footer).toContain(value);
+        if (value) expect(card.credits.join(' ')).toContain(value);
       }
     }
   });

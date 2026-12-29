@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { PixelRatio, Platform, type View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sharing from 'expo-sharing';
-import Toast from 'react-native-toast-message';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 import { useTranslate } from '@/i18n';
 import { capture } from '@/lib/posthog';
@@ -15,6 +14,7 @@ const PRESET_KEY = 'verse-share-preset';
 
 export default function useShareVerseScreen() {
   const raw = useLocalSearchParams();
+  const router = useRouter();
   const params = parseShareParams(raw);
   const translationId = params?.translationId;
   const bookId = params?.bookId;
@@ -32,6 +32,7 @@ export default function useShareVerseScreen() {
   } | null>(null);
   const [layoutCard, setLayoutCard] = useState<NonNullable<ReturnType<typeof buildShareCard>> | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failedRequest, setFailedRequest] = useState<string | null>(null);
   const [sharingAvailable, setSharingAvailable] = useState<boolean | null>(Platform.OS === 'web' ? false : null);
   const busyRef = useRef(false);
   const presetChosen = useRef(false);
@@ -116,10 +117,16 @@ export default function useShareVerseScreen() {
   }, [requestKey, translationId, bookId, chapter, verseStart, verseEnd, source]);
 
   function choosePreset(value: Preset) {
+    if (busyRef.current) return;
     presetChosen.current = true;
     setPreset(value);
     void AsyncStorage.setItem(PRESET_KEY, value).catch(() => {});
     capture('verse_share_preset_changed', { preset: value });
+  }
+
+  function goBack() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/reader');
   }
 
   async function run() {
@@ -135,12 +142,14 @@ export default function useShareVerseScreen() {
       cardRef.current === view;
     busyRef.current = true;
     setBusy(true);
+    setFailedRequest(null);
     let rawPath: string | undefined;
     let reason: 'capture_failed' | 'unavailable' | 'unknown' = 'unknown';
     try {
-      reason = 'unavailable';
-      if (!(await Sharing.isAvailableAsync())) throw new Error(reason);
-      reason = 'unknown';
+      if (!(await Sharing.isAvailableAsync())) {
+        reason = 'unavailable';
+        throw new Error(reason);
+      }
       if (!eligible()) return;
       reason = 'capture_failed';
       const ratio = Platform.OS === 'ios' ? PixelRatio.get() : 1;
@@ -152,9 +161,11 @@ export default function useShareVerseScreen() {
       await Sharing.shareAsync(uri, { mimeType: 'image/png' });
       capture('verse_share_sheet_opened', event);
     } catch {
-      if (reason === 'unavailable' && current.current.mounted) setSharingAvailable(false);
+      if (current.current.mounted && current.current.key === requestKey) {
+        if (reason === 'unavailable') setSharingAvailable(false);
+        else setFailedRequest(requestKey);
+      }
       capture('verse_share_failed', { action: 'share', reason });
-      Toast.show({ type: 'error', text1: translate('verseShare.error') });
     } finally {
       try {
         if (rawPath) releaseCapture(rawPath);
@@ -178,8 +189,10 @@ export default function useShareVerseScreen() {
     busy,
     canShare,
     sharingAvailable,
+    exportError: failedRequest != null && failedRequest === requestKey ? translate('verseShare.error') : null,
     loadState,
     requestKey,
+    goBack,
     share: run,
   };
 }

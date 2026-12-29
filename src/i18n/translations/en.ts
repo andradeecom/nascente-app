@@ -2,8 +2,11 @@ const en = {
   verseShare: {
     title: 'Share verse',
     share: 'Share',
-    backgroundColors: 'Background colors',
-    error: 'Could not export the image.',
+    shareImage: 'Share image',
+    back: 'Back',
+    selectedBackground: 'Background · {{preset}}',
+    preparing: 'Preparing image…',
+    error: 'Could not export the image. Try again.',
     unavailable: 'Sharing is not available on this device.',
     loadError: 'Could not load this passage. Go back and try again.',
     tooLong: 'This passage does not fit on the card.',

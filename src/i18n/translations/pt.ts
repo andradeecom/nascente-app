@@ -2,8 +2,11 @@ const pt = {
   verseShare: {
     title: 'Compartilhar versículo',
     share: 'Compartilhar',
-    backgroundColors: 'Cores de fundo',
-    error: 'Não foi possível exportar a imagem.',
+    shareImage: 'Compartilhar imagem',
+    back: 'Voltar',
+    selectedBackground: 'Fundo · {{preset}}',
+    preparing: 'Preparando imagem…',
+    error: 'Não foi possível exportar a imagem. Tente novamente.',
     unavailable: 'Compartilhar não está disponível neste dispositivo.',
     loadError: 'Não foi possível carregar a passagem. Volte e tente novamente.',
     tooLong: 'Esta passagem não cabe no cartão.',

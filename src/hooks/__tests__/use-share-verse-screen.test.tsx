@@ -18,6 +18,7 @@ let mockParams = {
 };
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
+  useRouter: () => ({ canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() }),
 }));
 jest.mock('@/i18n', () => ({ useTranslate: () => (key: string) => key }));
 jest.mock('@/lib/posthog', () => ({ capture: jest.fn() }));
@@ -159,7 +160,7 @@ it('hides a previously ready card when route parameters become invalid', async (
   mockParams = previous;
 });
 
-it('releases the raw capture path and clears busy after native delivery fails', async () => {
+it('releases the capture and can retry with the same preset after native delivery fails', async () => {
   jest.mocked(captureRef).mockResolvedValueOnce('/tmp/raw-card.png');
   jest.mocked(Sharing.shareAsync).mockRejectedValueOnce(new Error('native failure'));
   const { result } = await renderHook(() => useShareVerseScreen());
@@ -168,6 +169,7 @@ it('releases the raw capture path and clears busy after native delivery fails', 
   await act(() => {
     result.current.setFits(true);
     result.current.setLaidOut();
+    result.current.choosePreset('parchment');
   });
   await waitFor(() => expect(result.current.canShare).toBe(true));
   await act(async () => {
@@ -176,6 +178,14 @@ it('releases the raw capture path and clears busy after native delivery fails', 
   expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///tmp/raw-card.png', expect.anything());
   expect(releaseCapture).toHaveBeenCalledWith('/tmp/raw-card.png');
   expect(result.current.busy).toBe(false);
+  expect(result.current.exportError).toBe('verseShare.error');
+  expect(result.current.canShare).toBe(true);
+  expect(result.current.preset).toBe('parchment');
+  await act(async () => {
+    await result.current.share();
+  });
+  expect(result.current.exportError).toBeNull();
+  expect(result.current.preset).toBe('parchment');
 });
 
 it('captures the ready card, shares a PNG and releases the temporary file', async () => {
@@ -244,4 +254,30 @@ it('reports unavailable if sharing becomes unavailable at press time', async () 
   });
   expect(captureRef).not.toHaveBeenCalled();
   expect(capture).toHaveBeenCalledWith('verse_share_failed', { action: 'share', reason: 'unavailable' });
+});
+
+it('keeps the selected preset and allows retry after a transient availability error', async () => {
+  const { result } = await renderHook(() => useShareVerseScreen());
+  await waitFor(() => expect(result.current.card).not.toBeNull());
+  Object.defineProperty(result.current.cardRef, 'current', { value: {}, configurable: true });
+  await act(() => {
+    result.current.setFits(true);
+    result.current.setLaidOut();
+    result.current.choosePreset('parchment');
+  });
+  await waitFor(() => expect(result.current.canShare).toBe(true));
+
+  jest.mocked(Sharing.isAvailableAsync).mockRejectedValueOnce(new Error('temporary error'));
+  await act(async () => {
+    await result.current.share();
+  });
+  expect(result.current.canShare).toBe(true);
+  expect(result.current.exportError).toBe('verseShare.error');
+  expect(result.current.preset).toBe('parchment');
+
+  await act(async () => {
+    await result.current.share();
+  });
+  expect(result.current.exportError).toBeNull();
+  expect(Sharing.shareAsync).toHaveBeenCalled();
 });

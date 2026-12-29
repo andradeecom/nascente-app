@@ -48,7 +48,7 @@ export function RootNavigator() {
         <Stack.Protected guard={!shouldShowOnboarding} redirectTo="onboarding">
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="share-verse" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="share-verse" options={{ presentation: 'fullScreenModal' }} />
         </Stack.Protected>
         <Stack.Screen name="(auth)" />
       </Stack>

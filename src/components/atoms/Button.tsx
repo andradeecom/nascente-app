@@ -26,6 +26,7 @@ type ButtonProps = CustomPressableProps & {
   label: string;
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
+  suffix?: React.ReactNode;
   fullWidth?: boolean;
 };
 
@@ -51,6 +52,7 @@ export function Button({
   label,
   icon,
   iconPosition = 'left',
+  suffix,
   fullWidth = false,
   style,
   disabled,
@@ -106,6 +108,7 @@ export function Button({
       >
         {label}
       </Text>
+      {suffix}
       {iconPosition === 'right' && icon}
     </PressableScale>
   );

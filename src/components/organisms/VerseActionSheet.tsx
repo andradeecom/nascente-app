@@ -127,6 +127,17 @@ export function VerseActionSheet({
     { key: 'explain', onPress: onExplain, label: t('ai.explain.action'), icon: <UniAi size={20} /> },
     { key: 'prayer', onPress: onPray, label: t('ai.prayer.action'), icon: <UniAi size={20} /> },
   ];
+  const proLabel = (
+    <View style={styles.proLabel} accessible={false}>
+      <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+        (
+      </Text>
+      <UniLock size={14} />
+      <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+        Pro)
+      </Text>
+    </View>
+  );
 
   return (
     <BottomSheetModal
@@ -176,11 +187,14 @@ export function VerseActionSheet({
             />
           </View>
           <View style={styles.highlight}>
-            <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
-              {currentColor
-                ? t('study.selectedHighlight', { color: t(`study.highlightColors.${currentColor}`) })
-                : t('study.highlightVerse')}
-            </Text>
+            <View style={styles.highlightHeading}>
+              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+                {currentColor
+                  ? t('study.selectedHighlight', { color: t(`study.highlightColors.${currentColor}`) })
+                  : t('study.highlightVerse')}
+              </Text>
+              {studyLocked && proLabel}
+            </View>
             <View style={styles.swatches}>
               {HIGHLIGHT_COLORS.map((color) => (
                 <Pressable
@@ -209,14 +223,6 @@ export function VerseActionSheet({
                 style={styles.remove}
               />
             )}
-            {studyLocked && (
-              <View style={styles.lock}>
-                <UniLock size={14} />
-                <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
-                  {t('study.proRequired')}
-                </Text>
-              </View>
-            )}
           </View>
           <View style={styles.actions}>
             {actions.map((action) => (
@@ -225,6 +231,8 @@ export function VerseActionSheet({
                 onPress={action.onPress}
                 label={action.label}
                 icon={action.icon}
+                suffix={studyLocked ? proLabel : undefined}
+                accessibilityLabel={studyLocked ? `${action.label}, ${t('study.proRequired')}` : action.label}
                 accessibilityRole="button"
                 accessibilityHint={studyLocked ? t('study.proRequired') : undefined}
                 variant={BUTTON_VARIANTS.Secondary}
@@ -300,6 +308,7 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.semantic.bgTertiary,
     paddingHorizontal: theme.spacing[5],
   },
-  lock: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[2] },
+  highlightHeading: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: theme.spacing[2] },
+  proLabel: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[0.5] },
   share: { paddingHorizontal: theme.spacing[5], paddingVertical: theme.spacing[4], gap: theme.spacing[2] },
 }));

@@ -53,8 +53,8 @@ export function AiDevotionalSheet({
   const { colors, radius } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
     backgroundColor: colors.semantic.bgPrimary,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.none,
+    borderTopRightRadius: radius.none,
   };
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
 
@@ -169,8 +169,8 @@ const styles = StyleSheet.create((theme) => ({
     textAlign: 'center',
   },
   subtitle: {
-    textAlign: 'center',
-    textTransform: 'uppercase',
+    textAlign: 'left',
+    fontFamily: theme.typography.reader.families.editorial,
   },
   scrollContent: {
     paddingHorizontal: theme.spacing[5],
@@ -189,7 +189,7 @@ const styles = StyleSheet.create((theme) => ({
   retryButton: {
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.none,
     backgroundColor: theme.colors.semantic.bgSecondary,
   },
   sections: {
@@ -200,12 +200,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   journalSection: {
     backgroundColor: theme.colors.semantic.bgSecondary,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.none,
     padding: theme.spacing[4],
   },
-  sectionLabel: {
-    textTransform: 'uppercase',
-  },
+  sectionLabel: {},
   contentText: {
     lineHeight: 26,
   },

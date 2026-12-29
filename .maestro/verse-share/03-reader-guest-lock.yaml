@@ -4,10 +4,10 @@
 # Verse 1 must have no bookmark or note. Do not enter credentials or submit.
 appId: com.andradee.nascenteapp
 ---
-- tapOn: "${VERSE_TEXT}"
-- assertVisible: "Pro required"
-- assertVisible: "^Add bookmark$"
-- assertVisible: "^Add note$"
-- tapOn: "^Add bookmark$"
-- assertVisible: "^Create Account$"
-- assertVisible: "^Start your reading journey$"
+- tapOn: '${VERSE_TEXT}'
+- assertVisible: '.*Add note.*Pro required.*'
+- assertVisible: '.*Add bookmark.*'
+- assertVisible: '.*Add note.*'
+- tapOn: '.*Add bookmark.*'
+- assertVisible: '^Create Account$'
+- assertVisible: '^Start your reading journey$'

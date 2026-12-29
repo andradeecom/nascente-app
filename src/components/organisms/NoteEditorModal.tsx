@@ -107,7 +107,7 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 120,
     borderWidth: 1,
     borderColor: theme.colors.semantic.bgTertiary,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.none,
     backgroundColor: theme.colors.semantic.bgSecondary,
     padding: theme.spacing[3],
     fontSize: theme.font.sizes.callout,

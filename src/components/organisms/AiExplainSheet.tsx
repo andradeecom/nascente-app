@@ -9,7 +9,7 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
-import { SegmentedControl, type Segment } from '@/components/molecules';
+import { hapticSelect } from '@/lib/haptics';
 import { useTranslate } from '@/i18n';
 import { useReaderSheet } from '@/hooks/use-reader-sheet';
 import { useThemeStore } from '@/stores/theme';
@@ -50,12 +50,12 @@ export function AiExplainSheet({
   const { colors, radius, spacing } = UnistylesRuntime.getTheme(themeName);
   const sheetBackgroundStyle = {
     backgroundColor: colors.semantic.bgPrimary,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.none,
+    borderTopRightRadius: radius.none,
   };
   const handleIndicatorStyle = { backgroundColor: colors.semantic.bgTertiary, width: 36 };
 
-  const segments: Segment<ExplainMode>[] = [
+  const segments: { key: ExplainMode; label: string }[] = [
     { key: 'explain_simple', label: translate('ai.explainSimple.label') },
     { key: 'explain', label: translate('ai.explain.label') },
   ];
@@ -89,7 +89,29 @@ export function AiExplainSheet({
         <Text variant={TEXT_VARIANTS.Title3} style={styles.reference}>
           {reference}
         </Text>
-        <SegmentedControl segments={segments} value={promptType} onChange={onSwitchMode} />
+        <View style={styles.segments}>
+          {segments.map((segment) => (
+            <Pressable
+              key={segment.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: promptType === segment.key }}
+              onPress={() => {
+                if (segment.key !== promptType) {
+                  hapticSelect();
+                  onSwitchMode(segment.key);
+                }
+              }}
+              style={[styles.segment, promptType === segment.key && styles.activeSegment]}
+            >
+              <Text
+                variant={TEXT_VARIANTS.Label}
+                color={promptType === segment.key ? TEXT_COLORS.Accent : TEXT_COLORS.TextSecondary}
+              >
+                {segment.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       <BottomSheetScrollView
@@ -132,8 +154,24 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[3],
   },
   reference: {
-    textAlign: 'center',
+    textAlign: 'left',
+    fontFamily: theme.typography.reader.families.editorial,
   },
+  segments: {
+    flexDirection: 'row',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
+  },
+  segment: {
+    flex: 1,
+    minHeight: theme.spacing[12],
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing[2],
+    borderBottomWidth: theme.spacing[0.5],
+    borderBottomColor: 'transparent',
+  },
+  activeSegment: { borderBottomColor: theme.colors.semantic.accent },
   scrollContent: {
     paddingHorizontal: theme.spacing[5],
     flexGrow: 1,
@@ -153,7 +191,7 @@ const styles = StyleSheet.create((theme) => ({
   retryButton: {
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.none,
     backgroundColor: theme.colors.semantic.bgSecondary,
   },
   contentText: {

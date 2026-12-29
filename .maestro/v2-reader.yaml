@@ -38,8 +38,8 @@ appId: com.andradee.nascenteapp
     id: reader-verse-1
 - assertVisible: '^1 Corinthians 1:1$'
 - assertNotVisible: '^Home$'
-- assertVisible: 'Pro required'
-- assertVisible: '^Add note$'
+- assertVisible: '.*Add note.*Pro required.*'
+- assertVisible: '.*Add note.*'
 - assertVisible: '^Share$'
 - tapOn: '^Close$'
 - assertVisible: '^Home$'

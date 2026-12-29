@@ -6,7 +6,6 @@ import { CalendarCheckIcon } from 'phosphor-react-native/src/icons/CalendarCheck
 import { AiActionIcon } from '@/components/atoms/action-icons';
 import { Button, SafeAreaView, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
-import { SectionHeader } from '@/components/molecules';
 import { ActivePlanCard, ProLockCard, SuggestedPlanCard, UpsellModal } from '@/components/organisms';
 import type { ActiveReadingPlan, SuggestedReadingPlan } from '@/types/reading-plans';
 import usePlansScreen from './use-plans-screen';
@@ -69,7 +68,7 @@ export default function PlansScreen() {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
         <View style={styles.content}>
-          <Text variant={TEXT_VARIANTS.Title1}>{translate('plans.title')}</Text>
+          <Text style={styles.title}>{translate('plans.title')}</Text>
           <ProLockCard
             icon={CalendarCheckIcon}
             title={translate('plans.proLock.title')}
@@ -85,7 +84,7 @@ export default function PlansScreen() {
 
   const listHeader = (
     <View style={styles.listHeader}>
-      <Text variant={TEXT_VARIANTS.Title1}>{translate('plans.title')}</Text>
+      <Text style={styles.title}>{translate('plans.title')}</Text>
       <Button
         variant={BUTTON_VARIANTS.Pro}
         size={BUTTON_SIZES.Medium}
@@ -104,10 +103,16 @@ export default function PlansScreen() {
         renderItem={({ item }) => {
           switch (item.type) {
             case 'header':
-              return <SectionHeader title={item.title} />;
+              return (
+                <View style={styles.sectionHeader}>
+                  <Text variant={TEXT_VARIANTS.Caption} color={TEXT_COLORS.TextSecondary}>
+                    {item.title}
+                  </Text>
+                </View>
+              );
             case 'empty':
               return (
-                <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary}>
+                <Text variant={TEXT_VARIANTS.Callout} color={TEXT_COLORS.TextSecondary} style={styles.empty}>
                   {item.message}
                 </Text>
               );
@@ -134,7 +139,6 @@ export default function PlansScreen() {
         }}
         getItemType={(item) => item.type}
         ListHeaderComponent={listHeader}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
@@ -154,23 +158,35 @@ export default function PlansScreen() {
 const styles = StyleSheet.create((theme) => ({
   safe: {
     flex: 1,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-    paddingHorizontal: theme.spacing[3],
+    backgroundColor: theme.colors.semantic.bgPrimary,
   },
   content: {
-    paddingTop: theme.spacing[3],
+    padding: theme.spacing[5],
     gap: theme.spacing[6],
   },
   listHeader: {
     gap: theme.spacing[3],
-    marginBottom: theme.spacing[4],
+    paddingHorizontal: theme.spacing[5],
+    paddingTop: theme.spacing[6],
+    paddingBottom: theme.spacing[5],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.semantic.bgTertiary,
   },
   listContent: {
-    paddingTop: theme.spacing[3],
     paddingBottom: theme.spacing[24],
-    paddingHorizontal: theme.spacing[2],
   },
-  separator: {
-    height: theme.spacing[3],
+  empty: { paddingHorizontal: theme.spacing[5], paddingVertical: theme.spacing[4] },
+  sectionHeader: {
+    paddingHorizontal: theme.spacing[5],
+    paddingVertical: theme.spacing[2],
+    backgroundColor: theme.colors.semantic.bgSecondary,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.semantic.bgTertiary,
+  },
+  title: {
+    fontFamily: theme.typography.reader.families.editorial,
+    fontSize: theme.font.sizes.title1,
+    lineHeight: theme.font.lineHeights.title1,
+    fontWeight: theme.font.weights.medium,
   },
 }));

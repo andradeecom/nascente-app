@@ -133,7 +133,6 @@ export default function PlanDetailScreen() {
           data={days}
           keyExtractor={(item) => String(item.day)}
           renderItem={({ item }) => listItem(item)}
-          ItemSeparatorComponent={() => <View style={styles.daySeparator} />}
           ListHeaderComponent={listHeader}
           ListFooterComponent={listFooter}
           contentContainerStyle={styles.listContent}
@@ -190,17 +189,12 @@ const styles = StyleSheet.create((theme) => ({
   track: {
     flex: 1,
     height: 6,
-    borderRadius: theme.radius.full,
     backgroundColor: theme.colors.semantic.bgTertiary,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: theme.radius.full,
     backgroundColor: theme.colors.semantic.accent,
-  },
-  daySeparator: {
-    height: theme.spacing[2],
   },
   footer: {
     marginTop: theme.spacing[5],

@@ -195,6 +195,16 @@ const pt = {
     saveFailed: 'Não foi possível atualizar o perfil',
   },
   settings: {
+    decreaseTextSize: 'Diminuir tamanho do texto',
+    increaseTextSize: 'Aumentar tamanho do texto',
+    font: 'Fonte',
+    readingGroup: 'Leitura',
+    accountGroup: 'Conta e suporte',
+    manageSubscription: 'Gerenciar assinatura',
+    subscriptionError: 'Não foi possível abrir as configurações de assinatura.',
+    freeAccount: 'Conta gratuita',
+    proAccount: 'Conta Pro',
+
     version: 'Versão %{version}',
     developer: {
       title: 'Opções do desenvolvedor',
@@ -522,6 +532,8 @@ const pt = {
     },
   },
   aiPlan: {
+    back: 'Voltar',
+    question: 'O que você quer estudar?',
     title: 'Criar com IA',
     createButton: 'Criar com IA',
     inputSubtitle:
@@ -536,6 +548,8 @@ const pt = {
       grief: 'Atravessar o luto',
     },
     durationLabel: 'Duração do plano',
+    decreaseDays: 'Diminuir dias',
+    increaseDays: 'Aumentar dias',
     daysValue: '{{count}} dias',
     dayLabel: 'Dia {{day}}',
     quotaNote: 'Gerar um plano conta na sua cota mensal de IA — mesmo que você não salve.',
@@ -555,6 +569,7 @@ const pt = {
       message: 'Você já tem {{count}} planos ativos. Conclua ou remova um para adicionar outro.',
     },
     errors: {
+      offline: 'Conecte-se à internet para gerar um plano.',
       generateFailed: 'Não foi possível gerar o plano. Tente novamente.',
       saveFailed: 'Não foi possível salvar o plano. Tente novamente.',
     },

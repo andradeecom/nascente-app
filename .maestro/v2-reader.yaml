@@ -1,0 +1,66 @@
+# Fixture: dedicated English guest simulator, WEB translation, with onboarding complete.
+# Hide Expo’s floating developer button if running against a development build.
+
+appId: com.andradee.nascenteapp
+---
+- tapOn: '^Bible$'
+- tapOn:
+    id: reader-book-chapter
+- assertVisible: 'Choose a book'
+- assertNotVisible: '^Home$'
+- tapOn:
+    id: reader-book-query
+- inputText: 'zzznomatch'
+- assertVisible: 'No books found'
+- tapOn: 'Show all books'
+- assertVisible: 'Old Testament'
+- tapOn:
+    id: reader-book-query
+- inputText: '1co'
+- assertNotVisible: 'Old Testament'
+- assertVisible: 'New Testament'
+- tapOn: 'Clear search'
+- assertVisible: 'Genesis'
+- tapOn:
+    id: reader-book-query
+- inputText: '1co'
+- tapOn: '^1 Corinthians$'
+- assertVisible: 'Choose a chapter'
+- tapOn: '^Chapter 2$'
+- assertVisible: '^1 Corinthians 2$'
+- tapOn: 'Previous chapter'
+- assertVisible: '^1 Corinthians 1$'
+- tapOn:
+    id: reader-book-chapter
+- tapOn: '^Close$'
+- assertVisible: '^1 Corinthians 1$'
+- tapOn:
+    id: reader-verse-1
+- assertVisible: '^1 Corinthians 1:1$'
+- assertNotVisible: '^Home$'
+- assertVisible: 'Pro required'
+- assertVisible: '^Add note$'
+- assertVisible: '^Share$'
+- tapOn: '^Close$'
+- assertVisible: '^Home$'
+- tapOn:
+    id: reader-verse-1
+- tapOn: '^Share$'
+- assertVisible: '^Share verse$'
+- tapOn:
+    id: 'verse-share-preset-parchment'
+- assertVisible: 'Background · Parchment'
+- assertVisible: '^Share image$'
+- tapOn: '^Back$'
+- assertVisible: '^1 Corinthians 1$'
+- scrollUntilVisible:
+    element:
+      id: reader-verse-31
+    direction: DOWN
+    speed: 80
+    timeout: 35000
+- tapOn:
+    id: reader-book-chapter
+- tapOn: '^Close$'
+- assertVisible:
+    id: reader-verse-31

@@ -1,6 +1,5 @@
 # Fixture: dedicated English guest simulator/emulator, updated Nascente already running.
 # Before this file: Home shows Verse of the day and its Share action; no tour/modal.
-# The current preset is Forest (it is persisted); Sage is the nondefault choice.
 appId: com.andradee.nascenteapp
 ---
 - assertVisible: "Verse of the day"
@@ -8,10 +7,7 @@ appId: com.andradee.nascenteapp
     text: "^Share$"
 - assertVisible: "Share verse"
 - assertVisible: "Nascente · https://www[.]nascente[.]app/"
-- scrollUntilVisible:
-    element: "Background colors"
-    direction: DOWN
-- assertVisible: "Background colors"
+- assertVisible: "Background · .*"
 - assertVisible:
     id: "verse-share-preset-forest"
 - assertVisible:
@@ -26,8 +22,6 @@ appId: com.andradee.nascenteapp
     id: "verse-share-preset-night"
 - tapOn:
     id: "verse-share-preset-sage"
-- scrollUntilVisible:
-    element: "^Share$"
-    direction: DOWN
-- assertVisible: "^Share$"
+- assertVisible: "Background · Sage"
+- assertVisible: "^Share image$"
 - assertNotVisible: "^Save to photos$"

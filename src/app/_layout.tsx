@@ -1,3 +1,4 @@
+import { ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as NativeSplash from 'expo-splash-screen';
 import { getLocales } from 'expo-localization';
@@ -43,7 +44,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <KeyboardProvider>
-          <PressablesConfig animationType="spring" config={{ minScale: 0.97 }}>
+          <PressablesConfig
+            animationType="spring"
+            animationConfig={{ mass: 0.6, damping: 22, stiffness: 350, reduceMotion: ReduceMotion.System }}
+            config={{ minScale: 0.94 }}
+          >
             <QueryClientProvider client={queryClient}>
               {client ? (
                 <PostHogProvider client={client} autocapture={false}>

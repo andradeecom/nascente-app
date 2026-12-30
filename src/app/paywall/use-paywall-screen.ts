@@ -108,16 +108,7 @@ export default function usePaywallScreen() {
     [translate, packages]
   );
 
-  const features = useMemo(
-    () => [
-      translate('paywall.features.ai'),
-      translate('paywall.features.plans'),
-      translate('paywall.features.sync'),
-      translate('paywall.features.highlights'),
-      translate('paywall.features.notes'),
-    ],
-    [translate]
-  );
+  const features = useMemo(() => [translate('paywall.features.ai'), translate('paywall.features.plans')], [translate]);
 
   const selectedOffer = offers.find((o) => o.cycle === selectedCycle) ?? offers[0];
   const ctaLabel = translate('paywall.cta', {

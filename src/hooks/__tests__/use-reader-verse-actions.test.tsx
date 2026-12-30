@@ -10,9 +10,10 @@ const mockPush = jest.fn();
 const mockSetNote = jest.fn();
 const mockRemoveNote = jest.fn();
 const mockRefetch = jest.fn();
-const mockCurrentOpenPro = jest.fn();
 let mockGate = mockOpenPro;
 let mockIsPro = false;
+let mockAuthenticated = true;
+let mockUserId = 'user';
 let mockPosition = { bookId: 1, chapter: 1 };
 const mockVerses = [1, 2, 3, 4].map((verse) => ({ id: verse, bookId: 1, chapter: 1, verse, text: 'text' }));
 
@@ -40,6 +41,10 @@ jest.mock('@/lib/haptics', () => ({
   hapticSuccess: jest.fn(),
   hapticWarning: jest.fn(),
 }));
+jest.mock('@/stores/auth', () => ({
+  useAuthStore: (selector: (s: object) => unknown) =>
+    selector({ isAuthenticated: mockAuthenticated, user: mockAuthenticated ? { id: mockUserId } : null }),
+}));
 jest.mock('@/stores/reader', () => ({ useReaderStore: () => ({ translationId: 'WEB', ...mockPosition }) }));
 jest.mock('@/stores/plan-reading', () => ({
   usePlanReadingStore: (selector: (s: object) => unknown) => selector({ session: null, clearSession: mockNoop }),
@@ -54,16 +59,31 @@ jest.mock('@/stores/locale', () => ({ useLocaleStore: () => 'en' }));
 jest.mock('@/lib/review-prompt', () => ({ maybeRequestReview: mockNoop }));
 jest.mock('@/lib/posthog', () => ({ capture: (...args: unknown[]) => mockCapture(...args) }));
 
-test('free reader selects a verse and gates highlight without mutation or event', async () => {
+test('guest highlight opens account flow without mutation', async () => {
+  mockAuthenticated = false;
+  mockSetHighlight.mockClear();
+  mockPush.mockClear();
   const { result } = await renderHook(() => useReaderScreen());
   await act(() => result.current.handleVersePress(1));
-  expect(result.current.selection).toEqual({ start: 1, end: 1 });
   await act(() => result.current.handlePickColor('yellow'));
   expect(result.current.selection).toBeNull();
-  expect(mockOpenPro).toHaveBeenCalledTimes(1);
-  expect(mockOpenPro).toHaveBeenCalledWith('reader_verse_highlight');
+  expect(mockPush).toHaveBeenCalledWith('/register');
+  expect(mockCapture).toHaveBeenCalledWith('study_account_gate_hit', { source: 'reader_verse_highlight' });
   expect(mockSetHighlight).not.toHaveBeenCalled();
-  expect(mockCapture).not.toHaveBeenCalledWith('highlight_created', expect.anything());
+  mockAuthenticated = true;
+});
+
+test('free account can highlight and AI remains Pro', async () => {
+  mockIsPro = false;
+  mockSetHighlight.mockClear();
+  mockOpenPro.mockClear();
+  const { result } = await renderHook(() => useReaderScreen());
+  await act(() => result.current.handleVersePress(1));
+  await act(() => result.current.handlePickColor('yellow'));
+  expect(mockSetHighlight).toHaveBeenCalledWith(1, 1, [1], 'yellow');
+  await act(() => result.current.handleVersePress(1));
+  await act(() => result.current.handleOpenExplain());
+  expect(mockOpenPro).toHaveBeenCalledWith('reader_verse_explain');
 });
 
 test('shares a drag range and rejects a range of four', async () => {
@@ -94,129 +114,47 @@ test('Pro highlight still mutates', async () => {
   mockIsPro = false;
 });
 
-test('retained Pro highlight handler uses committed free access after downgrade', async () => {
-  mockIsPro = true;
+test('sign-out prevents retained annotation callbacks from writing', async () => {
+  mockAuthenticated = true;
   mockSetHighlight.mockClear();
-  mockCapture.mockClear();
-  mockOpenPro.mockClear();
+  mockPush.mockClear();
   const { result, rerender } = await renderHook(() => useReaderScreen());
   await act(() => result.current.handleVersePress(1));
   const retained = result.current.handlePickColor;
-  mockIsPro = false;
+  mockAuthenticated = false;
   await rerender({});
   await act(() => retained('yellow'));
   expect(mockSetHighlight).not.toHaveBeenCalled();
-  expect(mockCapture).not.toHaveBeenCalledWith('highlight_created', expect.anything());
-  expect(mockOpenPro).toHaveBeenCalledTimes(1);
-  expect(mockOpenPro).toHaveBeenCalledWith('reader_verse_highlight');
+  expect(mockPush).toHaveBeenCalledWith('/register');
+  mockAuthenticated = true;
 });
 
-test('retained study entry callbacks use the current gate after downgrade and do nothing after unmount', async () => {
-  mockIsPro = true;
-  mockCurrentOpenPro.mockClear();
-  mockOpenPro.mockClear();
-  const { result, rerender, unmount } = await renderHook(() => useReaderScreen());
-  await act(() => result.current.handleVersePress(1));
-  const {
-    handleRemoveHighlight,
-    handleToggleBookmark,
-    handleOpenNote,
-    handleOpenExplain,
-    handleOpenPray,
-    handleOpenSummary,
-  } = result.current;
-  mockIsPro = false;
-  mockGate = mockCurrentOpenPro;
-  await rerender({});
-  await act(() => {
-    handleRemoveHighlight();
-    handleToggleBookmark();
-    handleOpenNote();
-    handleOpenExplain();
-    handleOpenPray();
-    handleOpenSummary();
-  });
-  expect(mockOpenPro).not.toHaveBeenCalled();
-  expect(mockCurrentOpenPro.mock.calls.map(([source]) => source)).toEqual([
-    'reader_verse_highlight',
-    'reader_verse_bookmark',
-    'reader_verse_note',
-    'reader_verse_explain',
-    'reader_verse_prayer',
-    'chapter_summary',
-  ]);
-  expect(result.current.explainVisible).toBe(false);
-  expect(result.current.prayerVisible).toBe(false);
-  expect(result.current.summaryVisible).toBe(false);
-  await unmount();
-  mockCurrentOpenPro.mockClear();
-  await act(() => handleOpenSummary());
-  expect(mockCurrentOpenPro).not.toHaveBeenCalled();
-  mockGate = mockOpenPro;
-});
-
-test('retained note writes and AI callbacks are inert after downgrade', async () => {
-  mockIsPro = true;
+test('retained note callbacks cannot write after switching accounts', async () => {
   mockSetNote.mockClear();
-  mockRemoveNote.mockClear();
-  mockRefetch.mockClear();
-  mockCapture.mockClear();
-  mockOpenPro.mockClear();
   const { result, rerender } = await renderHook(() => useReaderScreen());
   await act(() => result.current.handleVersePress(1));
   await act(() => result.current.handleOpenNote());
-  const { handleSaveNote, handleDeleteNote, retryExplain, retryPrayer, retrySummary, handleToggleExplainMode } =
-    result.current;
-  mockIsPro = false;
+  const save = result.current.handleSaveNote;
+  mockUserId = 'other';
   await rerender({});
-  await act(() => {
-    handleSaveNote('note');
-    handleDeleteNote();
-    retryExplain();
-    retryPrayer();
-    retrySummary();
-    handleToggleExplainMode('explain_simple');
-  });
+  await act(() => save('private note'));
   expect(mockSetNote).not.toHaveBeenCalled();
-  expect(mockRemoveNote).not.toHaveBeenCalled();
-  expect(mockRefetch).not.toHaveBeenCalled();
-  expect(mockOpenPro).not.toHaveBeenCalled();
-  expect(mockCapture).not.toHaveBeenCalledWith('note_saved', expect.anything());
-  expect(mockCapture).not.toHaveBeenCalledWith('note_deleted', expect.anything());
-  expect(result.current.explainMode).toBe('explain_simple');
+  expect(result.current.noteEditorVisible).toBe(false);
+  mockUserId = 'user';
 });
 
-test('open summary sheet and note editor close after downgrade', async () => {
+test('note stays available after Pro expires while AI closes', async () => {
   mockIsPro = true;
   const { result, rerender } = await renderHook(() => useReaderScreen());
   await act(() => result.current.handleOpenSummary());
-  expect(result.current.summaryVisible).toBe(true);
   await act(() => result.current.handleVersePress(1));
   await act(() => result.current.handleOpenNote());
-  expect(result.current.noteEditorVisible).toBe(true);
   mockIsPro = false;
   await rerender({});
   expect(result.current.summaryVisible).toBe(false);
-  expect(result.current.noteEditorVisible).toBe(false);
-});
-
-test.each([
-  ['handleRemoveHighlight', 'reader_verse_highlight'],
-  ['handleToggleBookmark', 'reader_verse_bookmark'],
-  ['handleOpenNote', 'reader_verse_note'],
-  ['handleOpenExplain', 'reader_verse_explain'],
-  ['handleOpenPray', 'reader_verse_prayer'],
-] as const)('free %s closes selection and opens Pro', async (handler, source) => {
-  mockOpenPro.mockClear();
-  const { result } = await renderHook(() => useReaderScreen());
-  await act(() => result.current.handleVersePress(1));
-  await act(() => result.current[handler]());
-  expect(result.current.selection).toBeNull();
-  expect(mockOpenPro).toHaveBeenCalledTimes(1);
-  expect(mockOpenPro).toHaveBeenCalledWith(source);
-  expect(result.current.noteEditorVisible).toBe(false);
-  expect(result.current.explainVisible).toBe(false);
-  expect(result.current.prayerVisible).toBe(false);
+  expect(result.current.noteEditorVisible).toBe(true);
+  await act(() => result.current.handleSaveNote('note'));
+  expect(mockSetNote).toHaveBeenCalled();
 });
 
 test('keeps the original drag anchor when reversing an upward selection', async () => {

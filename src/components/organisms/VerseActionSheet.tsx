@@ -39,6 +39,7 @@ function VerseSheetHandle(props: ComponentProps<typeof BottomSheetHandle>) {
 type Props = {
   visible: boolean;
   studyLocked: boolean;
+  aiLocked: boolean;
   canShare: boolean;
   onShare: () => void;
   reference: string;
@@ -59,6 +60,7 @@ type Props = {
 export function VerseActionSheet({
   visible,
   studyLocked,
+  aiLocked,
   canShare,
   onShare,
   reference,
@@ -139,6 +141,15 @@ export function VerseActionSheet({
     </View>
   );
 
+  const accountLabel = (
+    <View style={styles.proLabel} accessible={false}>
+      <UniLock size={14} />
+      <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
+        {t('study.accountRequired')}
+      </Text>
+    </View>
+  );
+
   return (
     <BottomSheetModal
       ref={sheetRef}
@@ -193,7 +204,7 @@ export function VerseActionSheet({
                   ? t('study.selectedHighlight', { color: t(`study.highlightColors.${currentColor}`) })
                   : t('study.highlightVerse')}
               </Text>
-              {studyLocked && proLabel}
+              {studyLocked && accountLabel}
             </View>
             <View style={styles.swatches}>
               {HIGHLIGHT_COLORS.map((color) => (
@@ -204,7 +215,7 @@ export function VerseActionSheet({
                   accessibilityRole="button"
                   accessibilityLabel={t(`study.highlightColors.${color}`)}
                   accessibilityState={{ selected: currentColor === color }}
-                  accessibilityHint={studyLocked ? t('study.proRequired') : undefined}
+                  accessibilityHint={studyLocked ? t('study.accountRequired') : undefined}
                 >
                   <View style={[styles.swatch, { backgroundColor: HIGHLIGHT_HEX[color] }]}>
                     {currentColor === color && <CheckIcon size={18} color={highlightInk} weight="bold" />}
@@ -225,21 +236,26 @@ export function VerseActionSheet({
             )}
           </View>
           <View style={styles.actions}>
-            {actions.map((action) => (
-              <Button
-                key={action.key}
-                onPress={action.onPress}
-                label={action.label}
-                icon={action.icon}
-                suffix={studyLocked ? proLabel : undefined}
-                accessibilityLabel={studyLocked ? `${action.label}, ${t('study.proRequired')}` : action.label}
-                accessibilityRole="button"
-                accessibilityHint={studyLocked ? t('study.proRequired') : undefined}
-                variant={BUTTON_VARIANTS.Secondary}
-                size={BUTTON_SIZES.Medium}
-                style={styles.action}
-              />
-            ))}
+            {actions.map((action) => {
+              const isAi = action.key === 'explain' || action.key === 'prayer';
+              const locked = isAi ? aiLocked : studyLocked;
+              const hint = t(isAi ? 'study.proRequired' : 'study.accountRequired');
+              return (
+                <Button
+                  key={action.key}
+                  onPress={action.onPress}
+                  label={action.label}
+                  icon={action.icon}
+                  suffix={locked ? (isAi ? proLabel : accountLabel) : undefined}
+                  accessibilityLabel={locked ? `${action.label}, ${hint}` : action.label}
+                  accessibilityRole="button"
+                  accessibilityHint={locked ? hint : undefined}
+                  variant={BUTTON_VARIANTS.Secondary}
+                  size={BUTTON_SIZES.Medium}
+                  style={styles.action}
+                />
+              );
+            })}
           </View>
           <View style={styles.share}>
             <Button

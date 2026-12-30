@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslate } from '@/i18n';
+import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
 import { useLocaleStore } from '@/stores/locale';
 import { computeStreak, useReadingProgressStore } from '@/stores/reading-progress';
@@ -56,6 +57,7 @@ export function useHomeScreen() {
   const activePlans = useActivePlans();
 
   const isPro = useIsPro();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { openPro, requiresAccount } = useProGate();
 
   const verseRef = dailyVerse(today);
@@ -102,7 +104,7 @@ export function useHomeScreen() {
       value: translate(stats.streak === 1 ? 'home.oneDay' : 'home.days', { n: stats.streak }),
       label: translate('home.streak'),
     },
-    ...(isPro ? [{ value: String(stats.highlightCount), label: translate('home.highlights') }] : []),
+    ...(isAuthenticated ? [{ value: String(stats.highlightCount), label: translate('home.highlights') }] : []),
   ];
 
   const handleContinueReading = () => {

@@ -26,7 +26,7 @@ const ThemedActivityIndicator = withUnistyles(ActivityIndicator, (theme) => ({ c
 export default function StudyScreen() {
   const {
     translate,
-    isPro,
+    isAuthenticated,
     filter,
     setFilter,
     items,
@@ -39,8 +39,7 @@ export default function StudyScreen() {
     requestClearAll,
     cancelClearAll,
     confirmClearAll,
-    handleUpgrade,
-    proRequiresAccount,
+    handleSignIn,
     handleOpenReader,
     handleOpenItem,
   } = useStudyScreen();
@@ -57,18 +56,17 @@ export default function StudyScreen() {
     { key: 'bookmarks', label: translate('study.filters.bookmarks') },
   ];
 
-  if (!isPro) {
+  if (!isAuthenticated) {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
         <View style={styles.content}>
           <Text style={styles.title}>{translate('study.title')}</Text>
           <ProLockCard
             icon={NotePencilIcon}
-            title={translate('study.proLock.title')}
-            description={translate('study.proLock.description')}
-            ctaLabel={translate('study.proLock.action')}
-            hint={proRequiresAccount ? translate('paywall.requiresAccount') : undefined}
-            onPress={handleUpgrade}
+            title={translate('study.signIn.title')}
+            description={translate('study.signIn.description')}
+            ctaLabel={translate('study.signIn.action')}
+            onPress={handleSignIn}
           />
         </View>
       </SafeAreaView>

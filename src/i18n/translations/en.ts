@@ -175,7 +175,7 @@ const en = {
     explore: 'Explore',
     noActivePlans: 'No active plans',
     proTitle: 'Discover Nascente Pro',
-    proDescription: 'AI study tools, highlights, notes, reading plans, and sync.',
+    proDescription: 'AI study tools and reading plans.',
   },
   profile: {
     proBadge: 'PRO',
@@ -271,6 +271,7 @@ const en = {
     settings: 'Settings',
   },
   study: {
+    accountRequired: 'Free account required',
     proRequired: 'Pro required',
     shareHint: 'Select 1–3 consecutive verses to share.',
     title: 'Study',
@@ -341,14 +342,8 @@ const en = {
     },
     signIn: {
       title: 'Save your highlights and notes',
-      description: 'Create an account to highlight verses and access them across all your devices.',
+      description: 'Sign in or create a free account to save highlights, notes, and bookmarks across devices.',
       action: 'Create account',
-    },
-    proLock: {
-      title: 'Highlights, notes & bookmarks are Pro',
-      description:
-        'Subscribe to Pro to highlight verses, write notes, and save bookmarks — synced across your devices.',
-      action: 'See Pro',
     },
   },
   reader: {
@@ -481,11 +476,8 @@ const en = {
     },
     featuresTitle: 'EVERYTHING IN PRO',
     features: {
-      highlights: 'Unlimited highlights — all colors and custom labels',
-      notes: 'Unlimited notes',
       plans: 'Up to 50 active plans + custom plan builder',
       ai: 'AI study tools — explain passages, chapter summaries, devotionals, generated plans',
-      sync: 'Priority sync across devices',
     },
     cta: 'Subscribe · {{price}}{{period}}',
     finePrint: 'Auto-renews. Cancel anytime.',

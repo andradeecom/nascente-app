@@ -41,6 +41,7 @@ export default function ReaderScreen() {
     verses,
     isLoading,
     isPro,
+    isAuthenticated,
     bookName,
     bookPickerVisible,
     translationPickerVisible,
@@ -322,7 +323,8 @@ export default function ReaderScreen() {
 
       <VerseActionSheet
         visible={selection != null}
-        studyLocked={!isPro}
+        studyLocked={!isAuthenticated}
+        aiLocked={!isPro}
         canShare={canShare}
         onShare={handleShare}
         reference={selectionReference}

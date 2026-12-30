@@ -1,6 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
-import { supabase } from '@/lib/supabase';
-
 export type AuthLinkParams = {
   token?: string;
   verified?: string;
@@ -17,15 +14,5 @@ export async function resolveAuthLink(params: AuthLinkParams): Promise<AuthLinkR
     return { status: 'error', code: params.error_code, description: params.error_description };
   }
 
-  if (apiOrigin()) return params.token || params.verified === 'true' ? { status: 'success' } : { status: 'error' };
-  if (!params.code) {
-    return { status: 'error' };
-  }
-
-  try {
-    const { error } = await supabase.auth.exchangeCodeForSession(params.code);
-    return error ? { status: 'error', code: error.code } : { status: 'success' };
-  } catch {
-    return { status: 'error' };
-  }
+  return params.token || params.verified === 'true' ? { status: 'success' } : { status: 'error' };
 }

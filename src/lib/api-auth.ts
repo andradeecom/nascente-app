@@ -9,7 +9,6 @@ import type { AppUser, RegisterRequest } from '@/types/auth';
 
 function createClient() {
   const origin = apiOrigin();
-  if (!origin) throw new Error('API_DISABLED');
   return createAuthClient({
     baseURL: origin,
     basePath: '/v1/auth',

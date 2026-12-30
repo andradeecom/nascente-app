@@ -1,5 +1,3 @@
-import { useAuthExit } from '@/hooks/use-auth-exit';
-import { apiOrigin } from '@/lib/api-config';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -26,8 +24,7 @@ export default function useConfirmEmailScreen() {
     );
   }, [verified, code, error, errorCode, errorDescription]);
 
-  const exit = useAuthExit();
-  const handleContinue = () => (apiOrigin() ? handleGoToLogin() : exit());
+  const handleContinue = () => handleGoToLogin();
   const handleGoToLogin = () =>
     router.replace(useOnboardingStore.getState().hasCompleted ? '/login' : '/onboarding/account/login');
 

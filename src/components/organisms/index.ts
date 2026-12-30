@@ -4,7 +4,6 @@ export { SplashScreen } from './SplashScreen';
 export { RegisterCard } from './RegisterCard';
 export { ForgotPasswordCard } from './ForgotPasswordCard';
 export { ResetPasswordCard } from './ResetPasswordCard';
-export { ChangePasswordModal } from './ChangePasswordModal';
 export { AuthLinkStatus } from './AuthLinkStatus';
 export { SettingsList } from './SettingsList';
 export { DeveloperSettings } from './DeveloperSettings';

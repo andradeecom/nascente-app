@@ -3,8 +3,10 @@ import { createQueryWrapper } from '@/test-utils/query-wrapper';
 import { useIsPro, useProGate, useTier } from '../use-profile';
 import { useIsProRevenueCat } from '../use-revenuecat';
 import { useAuthStore } from '@/stores/auth';
-import { supabase } from '@/lib/supabase';
+import { apiRequest } from '@/lib/api';
 import { capture } from '@/lib/posthog';
+
+jest.mock('@/lib/api', () => ({ apiRequest: jest.fn(), apiUserId: jest.fn() }));
 
 jest.mock('../use-revenuecat', () => ({
   useIsProRevenueCat: jest.fn(() => false),
@@ -18,9 +20,8 @@ jest.mock('expo-router', () => ({
 }));
 
 function mockProfileRow(row: { tier: 'free' | 'pro' } | null, error: unknown = null) {
-  (supabase.from as jest.Mock).mockReturnValue({
-    select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: row, error }) }) }),
-  });
+  if (error) (apiRequest as jest.Mock).mockRejectedValue(error);
+  else (apiRequest as jest.Mock).mockResolvedValue(row ?? { tier: 'free' });
 }
 
 function signIn() {
@@ -36,6 +37,7 @@ function signOut() {
 
 beforeEach(() => {
   signOut();
+  (apiRequest as jest.Mock).mockReset();
   mockedIsProRevenueCat.mockReturnValue(false);
   mockedPush.mockClear();
   (capture as jest.Mock).mockClear();
@@ -57,7 +59,7 @@ describe('useTier', () => {
     const { result } = await renderHook(() => useTier(), createQueryWrapper());
 
     expect(result.current).toBe('free');
-    expect(supabase.from).not.toHaveBeenCalled();
+    expect(apiRequest).not.toHaveBeenCalled();
   });
 
   it('degrades to free when the profile row is missing', async () => {
@@ -71,9 +73,7 @@ describe('useTier', () => {
 
   it('stays free while the query is still loading', async () => {
     signIn();
-    (supabase.from as jest.Mock).mockReturnValue({
-      select: () => ({ eq: () => ({ maybeSingle: () => new Promise(() => {}) }) }),
-    });
+    (apiRequest as jest.Mock).mockReturnValue(new Promise(() => {}));
 
     const { result } = await renderHook(() => useTier(), createQueryWrapper());
 

@@ -9,7 +9,6 @@ import { syncEnrollments, syncPlanCompletions, syncPlanCatalog } from '../readin
 import { usePlanEnrollmentsStore } from '@/stores/plan-enrollments';
 import { usePlanCompletionsStore } from '@/stores/plan-completions';
 import { usePlanCatalogStore } from '@/stores/plan-catalog';
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async () => null, setItem: async () => {} }));
 const note = {
   userId: 'a',

@@ -1,11 +1,9 @@
 import { useReadingProgressStore } from '@/stores/reading-progress';
-import { apiOrigin } from '@/lib/api-config';
 import { queryClient } from '@/lib/query-client';
 import { create } from 'zustand';
-import { supabase } from '@/lib/supabase';
 import { identifyRevenueCat, resetRevenueCat } from '@/lib/revenuecat';
 import { identifyUser, resetIdentity } from '@/lib/posthog';
-import { toAppUser, type AppUser } from '@/types/auth';
+import { type AppUser } from '@/types/auth';
 
 let revenueCatSync: { userId: string | null } | undefined = { userId: null };
 
@@ -58,64 +56,37 @@ export const useAuthStore = create<AuthState>((set) => ({
   isHydrated: false,
 
   setAuth: (user: AppUser) => {
-    if (apiOrigin()) {
-      const previous = useAuthStore.getState().user?.id;
-      if (previous && previous !== user.id) queryClient.clear();
-      switchProgress(user.id);
-      syncPostHogIdentity(user.id);
-    }
+    const previous = useAuthStore.getState().user?.id;
+    if (previous && previous !== user.id) queryClient.clear();
+    switchProgress(user.id);
+    syncPostHogIdentity(user.id);
     syncRevenueCatIdentity(user.id);
     set({ user, isAuthenticated: true });
   },
 
   clearAuth: () => {
     syncRevenueCatIdentity(null);
-    if (apiOrigin()) switchProgress(null);
+    switchProgress(null);
     set({ user: null, isAuthenticated: false });
   },
 
   hydrate: async () => {
-    if (apiOrigin()) {
-      const clear = () => {
-        switchProgress(null);
-        set({ user: null, isAuthenticated: false });
-        queryClient.clear();
-        syncRevenueCatIdentity(null);
-        syncPostHogIdentity(null);
-      };
-      try {
-        const { restoreSession } = await import('@/lib/api-auth');
-        const user = await restoreSession(clear);
-        if (user) useAuthStore.getState().setAuth(user);
-        else clear();
-      } catch {
-        clear();
-      } finally {
-        set({ isHydrated: true });
-      }
-      return;
-    }
-    const { data } = await supabase.auth.getSession();
-    const sessionUser = data.session?.user;
-
-    if (sessionUser) {
-      set({ user: toAppUser(sessionUser), isAuthenticated: true, isHydrated: true });
-      syncRevenueCatIdentity(sessionUser.id);
-      syncPostHogIdentity(sessionUser.id);
-    } else {
+    const clear = () => {
+      switchProgress(null);
+      set({ user: null, isAuthenticated: false });
+      queryClient.clear();
+      syncRevenueCatIdentity(null);
+      syncPostHogIdentity(null);
+    };
+    try {
+      const { restoreSession } = await import('@/lib/api-auth');
+      const user = await restoreSession(clear);
+      if (user) useAuthStore.getState().setAuth(user);
+      else clear();
+    } catch {
+      clear();
+    } finally {
       set({ isHydrated: true });
     }
-
-    supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        set({ user: toAppUser(session.user), isAuthenticated: true });
-        syncRevenueCatIdentity(session.user.id);
-        syncPostHogIdentity(session.user.id);
-      } else {
-        set({ user: null, isAuthenticated: false });
-        syncRevenueCatIdentity(null);
-        syncPostHogIdentity(null);
-      }
-    });
   },
 }));

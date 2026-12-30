@@ -5,7 +5,7 @@ import { Controller } from 'react-hook-form';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { Avatar, Button, ProBadge, SafeAreaView, Switch, TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
 import { AppModal, InputField, KeyboardAwareScreen } from '@/components/molecules';
-import { ChangePasswordModal, ScreenHeader } from '@/components/organisms';
+import { ScreenHeader } from '@/components/organisms';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/Button';
 import { hapticSelect } from '@/lib/haptics';
 import { useThemeStore } from '@/stores/theme';
@@ -27,11 +27,7 @@ export default function ProfileScreen() {
     handlePickPhoto,
     handleSave,
     logout,
-    isChangePasswordVisible,
     openChangePassword,
-    closeChangePassword,
-    handleChangePassword,
-    isChangingPassword,
     isDeleteAccountVisible,
     openDeleteAccount,
     closeDeleteAccount,
@@ -141,13 +137,6 @@ export default function ProfileScreen() {
           </View>
         )}
       </KeyboardAwareScreen>
-
-      <ChangePasswordModal
-        visible={isChangePasswordVisible}
-        onClose={closeChangePassword}
-        onSubmit={handleChangePassword}
-        isLoading={isChangingPassword}
-      />
 
       <AppModal visible={isDeleteAccountVisible} onClose={closeDeleteAccount}>
         <View style={styles.confirm}>

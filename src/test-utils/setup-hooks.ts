@@ -51,19 +51,6 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-jest.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: {
-      getSession: jest.fn().mockResolvedValue({ data: { session: null }, error: null }),
-      onAuthStateChange: jest.fn(() => ({ data: { subscription: { unsubscribe: jest.fn() } } })),
-      signInWithPassword: jest.fn(),
-      signOut: jest.fn().mockResolvedValue({ error: null }),
-    },
-    from: jest.fn(),
-    functions: { invoke: jest.fn() },
-  },
-}));
-
 jest.mock('@/lib/posthog', () => ({
   capture: jest.fn(),
   captureError: jest.fn(),

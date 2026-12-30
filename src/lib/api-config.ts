@@ -1,6 +1,5 @@
-export function apiOrigin(): string | undefined {
-  const value = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (!value) return undefined;
+export function apiOrigin(): string {
+  const value = process.env.EXPO_PUBLIC_API_URL?.trim() || 'https://api.nascente.app';
   const url = new URL(value);
   if (
     (url.protocol !== 'https:' && !(url.protocol === 'http:' && __DEV__)) ||

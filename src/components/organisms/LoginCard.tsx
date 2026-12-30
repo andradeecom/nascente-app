@@ -1,5 +1,4 @@
 import { authStyles as styles } from '@/components/organisms/auth-styles';
-import { apiOrigin } from '@/lib/api-config';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { withUnistyles } from 'react-native-unistyles';
@@ -122,11 +121,11 @@ export function LoginCard({
       </View>
 
       <View style={styles.footer}>
-        {apiOrigin() && (
+        {
           <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.TextSecondary}>
             {t('login.recoveryNotice')}
           </Text>
-        )}
+        }
         <Divider label={t('login.or')} />
         <View style={styles.socialButtons}>
           <SocialButton disabled={isLoading} provider={PROVIDERS.Google} onPress={onLoginWithGoogle} />

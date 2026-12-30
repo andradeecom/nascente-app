@@ -31,7 +31,6 @@ export function verifyProfile<T extends { id: string }>(candidate: Session) {
 async function request<T>(path: string, options: Options, active: Session | null): Promise<T> {
   const initial = session;
   const origin = apiOrigin();
-  if (!origin) throw new Error('API_DISABLED');
 
   if (options.owner && active?.id !== options.owner) throw new Error('SESSION_CHANGED');
   if (!active && !options.guest) throw new ApiError(401, 'NOT_AUTHENTICATED');

@@ -1,6 +1,5 @@
 export const AI_PROMPT_TYPES = ['explain', 'explain_simple', 'chapter_summary', 'devotional', 'prayer_prompt'] as const;
 export type AiPromptType = (typeof AI_PROMPT_TYPES)[number];
-// Keep in sync with PROMPT_VERSION in supabase/functions/ai-generate/index.ts.
 export const AI_PROMPT_VERSION = 7;
 
 export type AiGenerateRequest = {

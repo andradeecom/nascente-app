@@ -1,5 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
-import { useAuthExit } from '@/hooks/use-auth-exit';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -11,7 +9,6 @@ import { useTranslate } from '@/i18n';
 type LinkStatus = 'resolving' | 'ready' | 'error';
 
 export default function useResetPasswordScreen() {
-  const exit = useAuthExit();
   const translate = useTranslate();
   const params = useLocalSearchParams<AuthLinkParams>();
   const [linkStatus, setLinkStatus] = useState<LinkStatus>('resolving');
@@ -42,7 +39,6 @@ export default function useResetPasswordScreen() {
           type: 'success',
           text1: translate('resetPassword.successTitle'),
         });
-        if (!apiOrigin()) return exit();
         router.replace(useOnboardingStore.getState().hasCompleted ? '/login' : '/onboarding/account/login');
       },
       onError: (error) => {

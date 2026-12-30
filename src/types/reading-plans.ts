@@ -1,14 +1,48 @@
-import type { Enums, Tables, TablesInsert } from '@/types/database.types';
-
-export type ReadingPlan = Tables<'reading_plans'>;
-export type ReadingPlanDay = Tables<'reading_plan_days'>;
-export type UserReadingPlan = Tables<'user_reading_plans'>;
-export type UserReadingPlanCompletion = Tables<'user_reading_plan_completions'>;
-
-export type PlanCadence = Enums<'plan_cadence'>;
-export type UserPlanStatus = Enums<'user_plan_status'>;
-
-export type StartReadingPlanInput = Pick<TablesInsert<'user_reading_plans'>, 'plan_id'>;
+export type PlanCadence = 'daily';
+export type UserPlanStatus = 'active' | 'completed' | 'archived';
+export type ReadingPlan = {
+  cadence: PlanCadence;
+  created_at: string;
+  description: string | null;
+  id: string;
+  is_ai_generated: boolean;
+  lang: string;
+  owner_id: string | null;
+  slug: string | null;
+  title: string;
+  total_days: number;
+  updated_at: string;
+};
+export type ReadingPlanDay = {
+  book_id: number | null;
+  chapter_end: number | null;
+  chapter_start: number | null;
+  created_at: string;
+  day: number;
+  id: string;
+  plan_id: string;
+  ref_label: string;
+  sort_order: number;
+};
+export type UserReadingPlan = {
+  completed_at: string | null;
+  created_at: string;
+  current_day: number;
+  id: string;
+  plan_id: string;
+  started_at: string;
+  status: UserPlanStatus;
+  updated_at: string;
+  user_id: string;
+};
+export type UserReadingPlanCompletion = {
+  completed_at: string;
+  day: number;
+  id: string;
+  user_id: string;
+  user_plan_id: string;
+};
+export type StartReadingPlanInput = { plan_id: string };
 
 export type ActiveReadingPlan = {
   userPlan: UserReadingPlan;

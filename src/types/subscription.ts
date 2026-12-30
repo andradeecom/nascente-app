@@ -1,6 +1,4 @@
-import type { Enums } from '@/types/database.types';
-
-export type AccountTier = Enums<'account_tier'>;
+export type AccountTier = 'free' | 'pro';
 
 export const ACTIVE_PLAN_LIMIT: Record<AccountTier, number> = {
   free: 2,

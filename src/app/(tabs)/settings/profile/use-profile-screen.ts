@@ -1,4 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
@@ -6,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/stores/auth';
-import { useIsPro, useDeleteAccount, useLogout, useResetPassword, useUpdateProfile } from '@/hooks';
+import { useIsPro, useDeleteAccount, useLogout, useUpdateProfile } from '@/hooks';
 import { uploadAvatar } from '@/lib/avatar-storage';
 import { createProfileSchema, type ProfileFormData } from '@/schemas/profile';
 import { translate } from '@/i18n';
@@ -25,27 +24,7 @@ export default function useProfileScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [pendingPhotoUri, setPendingPhotoUri] = useState<string | null>(null);
 
-  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
-  const changePasswordMutation = useResetPassword();
-
-  const openChangePassword = () => (apiOrigin() ? router.push('/forgot-password') : setIsChangePasswordVisible(true));
-  const closeChangePassword = () => setIsChangePasswordVisible(false);
-
-  const handleChangePassword = (password: string) => {
-    changePasswordMutation.mutate(password, {
-      onSuccess: () => {
-        setIsChangePasswordVisible(false);
-        Toast.show({ type: 'success', text1: translate('changePassword.successTitle') });
-      },
-      onError: (error) => {
-        Toast.show({
-          type: 'error',
-          text1: translate('changePassword.failedTitle'),
-          text2: error instanceof Error ? error.message : translate('errors.generic'),
-        });
-      },
-    });
-  };
+  const openChangePassword = () => router.push('/forgot-password');
 
   const [isDeleteAccountVisible, setIsDeleteAccountVisible] = useState(false);
   const deleteAccountMutation = useDeleteAccount();
@@ -172,11 +151,7 @@ export default function useProfileScreen() {
     handlePickPhoto,
     handleSave,
     logout,
-    isChangePasswordVisible,
     openChangePassword,
-    closeChangePassword,
-    handleChangePassword,
-    isChangingPassword: changePasswordMutation.isPending,
     isDeleteAccountVisible,
     openDeleteAccount,
     closeDeleteAccount,

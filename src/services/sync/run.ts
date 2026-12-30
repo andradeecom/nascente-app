@@ -1,4 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
 import { apiRequest } from '@/lib/api';
 import { syncCollection } from './collection';
 import { syncReadingProgress } from './reading-progress';
@@ -28,9 +27,7 @@ export async function syncAll(userId: string): Promise<SyncResult> {
       return { pushed: 0, pulled: 0, errored: true };
     };
   try {
-    const subscriptionPromise = apiOrigin()
-      ? apiRequest<{ tier: string }>('/me/subscription', { owner: userId }).catch(() => null)
-      : Promise.resolve({ tier: 'pro' });
+    const subscriptionPromise = apiRequest<{ tier: string }>('/me/subscription', { owner: userId }).catch(() => null);
     const results = [
       await syncReadingProgress(userId).catch(safe('reading_progress')),
       await syncPlanCatalog(userId).catch(safe('plan_catalog')),

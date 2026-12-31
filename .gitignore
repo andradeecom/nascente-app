@@ -80,4 +80,8 @@ keys/private-key.pem
 # Docs — generated documentation, not source.
 .docs/
 
+# Generated Markdown files — generated documentation, not source.
 AGENTS.md
+
+# Generated Agents — generated documentation, not source.
+.agents/

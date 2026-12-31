@@ -2,7 +2,6 @@ import { savePlan } from '../api-plans';
 import { bindSession } from '@/lib/api';
 import { callAiPlanGenerate } from '../ai-plan';
 import { callAiGenerate } from '../ai';
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 beforeEach(() => {
   process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test';
   bindSession({ id: 'a', cookie: 'session=a' });

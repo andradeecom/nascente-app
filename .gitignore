@@ -77,9 +77,11 @@ keys/private-key.pem
 .hot-updater/output
 .hot-updater/log
 
-# Agent topic docs: local only (contain product/monetization details; repo is public)
-.docs/agents/
-.docs/release-runbook.md
-.docs/design-v2/
+# Docs — generated documentation, not source.
+.docs/
 
+# Generated Markdown files — generated documentation, not source.
 AGENTS.md
+
+# Generated Agents — generated documentation, not source.
+.agents/

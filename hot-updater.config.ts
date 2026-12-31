@@ -5,8 +5,7 @@ import { apiKeys, insights, remoteConfig } from 'hot-updater/plugins';
 
 // OTA deploy configuration (see .docs/ota-updates.md). Dedicated Cloudflare
 // infrastructure — a Worker serves update checks, D1 stores release metadata,
-// and a private R2 bucket holds bundles — fully isolated from the Supabase
-// product backend. Credentials come from .env.hotupdater locally (gitignored)
+// and a private R2 bucket holds bundles, isolated from the product backend. Credentials come from .env.hotupdater locally (gitignored)
 // or GitHub Secrets in CI; nothing here is bundled into the app.
 try {
   process.loadEnvFile('.env.hotupdater');

@@ -10,7 +10,6 @@ import Purchases, {
 } from 'react-native-purchases';
 
 import { apiUserId } from '@/lib/api';
-import { apiOrigin } from '@/lib/api-config';
 
 export class BillingAccountChanged extends Error {}
 
@@ -99,7 +98,7 @@ export async function getCustomerInfo(userId: string | null): Promise<CustomerIn
 // A cached offline profile can exist before the API session is verified.
 function withStoreSession(userId: string, operation: () => Promise<CustomerInfo>) {
   return withCustomer(userId, () => {
-    if (apiOrigin() && apiUserId() !== userId) throw new Error('BILLING_SESSION_UNVERIFIED');
+    if (apiUserId() !== userId) throw new Error('BILLING_SESSION_UNVERIFIED');
     return operation();
   });
 }

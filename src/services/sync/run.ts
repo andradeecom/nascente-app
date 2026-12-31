@@ -1,4 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
 import { apiRequest } from '@/lib/api';
 import { syncCollection } from './collection';
 import { syncReadingProgress } from './reading-progress';
@@ -28,19 +27,18 @@ export async function syncAll(userId: string): Promise<SyncResult> {
       return { pushed: 0, pulled: 0, errored: true };
     };
   try {
-    const subscription = apiOrigin()
-      ? await apiRequest<{ tier: string }>('/me/subscription', { owner: userId }).catch(() => null)
-      : { tier: 'pro' };
-    if (!subscription) aggregate.errored = true;
+    const subscriptionPromise = apiRequest<{ tier: string }>('/me/subscription', { owner: userId }).catch(() => null);
     const results = [
       await syncReadingProgress(userId).catch(safe('reading_progress')),
       await syncPlanCatalog(userId).catch(safe('plan_catalog')),
+      await syncCollection(highlightsSync, userId).catch(safe('highlights')),
+      await syncCollection(bookmarksSync, userId).catch(safe('bookmarks')),
+      await syncCollection(notesSync, userId).catch(safe('notes')),
     ];
+    const subscription = await subscriptionPromise;
+    if (!subscription) aggregate.errored = true;
     if (subscription?.tier === 'pro')
       results.push(
-        await syncCollection(highlightsSync, userId).catch(safe('highlights')),
-        await syncCollection(bookmarksSync, userId).catch(safe('bookmarks')),
-        await syncCollection(notesSync, userId).catch(safe('notes')),
         await syncEnrollments(userId).catch(safe('plan_enrollments')),
         await syncPlanCompletions(userId).catch(safe('plan_completions'))
       );

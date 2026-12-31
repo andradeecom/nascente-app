@@ -2,13 +2,13 @@
 
 A premium, offline-first Bible reading experience for Portuguese and Spanish speakers, with AI-powered study tools (explain, chapter summary, devotionals, prayer prompts, AI-generated reading plans) layered into the reader.
 
-Public-domain and freely licensed translations ship bundled in SQLite for zero-network reading; Pro unlocks additional translations, reading plans, highlights/notes/bookmarks, and the AI study layer.
+Public-domain and freely licensed translations ship bundled in SQLite for zero-network reading. Reading and bundled translations are free. Signed-in accounts can use and sync highlights, notes, and bookmarks for free; reading plans and AI study tools require Pro.
 
 ## Tech stack
 
 - **App:** [Expo](https://expo.dev) / React Native / TypeScript, file-based routing via `expo-router`
 - **Styling:** [react-native-unistyles](https://www.unistyles.dev)
-- **Backend:** [Supabase](https://supabase.com) (Postgres, Auth, RLS, Storage, Edge Functions)
+- **Backend:** Dedicated NestJS API (Postgres, Better Auth, Cloudflare R2)
 - **Data fetching:** TanStack Query
 - **Billing:** RevenueCat
 - **Analytics:** PostHog
@@ -20,11 +20,11 @@ Requires the Node version pinned in `.nvmrc` and the pnpm version pinned via `pa
 
 ```bash
 pnpm install
-cp .env.example .env.local   # fill in Supabase / RevenueCat / PostHog keys
+cp .env.example .env.local   # fill in API URL / RevenueCat / PostHog keys
 pnpm start                   # expo start (dev server)
 ```
 
-Several features (Supabase auth, Google/Apple sign-in, RevenueCat, native tabs, the keyboard controller) are native modules and require a dev/standalone build rather than Expo Go:
+Several features (Authentication, Google/Apple sign-in, RevenueCat, native tabs, the keyboard controller) are native modules and require a dev/standalone build rather than Expo Go:
 
 ```bash
 pnpm ios       # expo run:ios
@@ -44,8 +44,7 @@ src/
   stores/       # Zustand stores (local-first state)
   theme/        # design tokens (react-native-unistyles)
   i18n/         # pt / es / en translations
-supabase/
-  functions/    # Edge Functions (AI generation, auth emails, RevenueCat webhook)
+
 ```
 
 ## Releases & OTA updates

@@ -262,15 +262,6 @@ it('retries a delayed grant without repeating the purchase or showing a failure 
   expect(Toast.show).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
 });
 
-it('leaves legacy Supabase purchases on their existing webhook flow', async () => {
-  delete process.env.EXPO_PUBLIC_API_URL;
-  signIn(alice);
-  const { result } = await renderHook(usePaywallScreen, createQueryWrapper());
-  await act(() => result.current.handleSubscribe());
-  expect(sdk.purchasePackage).toHaveBeenCalledTimes(1);
-  expect(fetch).not.toHaveBeenCalled();
-});
-
 it('reconciles a new purchase even while an empty restore is pending', async () => {
   signIn(alice);
   let resolve!: (response: Response) => void;

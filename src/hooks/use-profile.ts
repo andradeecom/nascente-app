@@ -1,9 +1,7 @@
-import { apiOrigin } from '@/lib/api-config';
 import { apiRequest } from '@/lib/api';
 import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/auth';
 import { useIsProRevenueCat } from '@/hooks/use-revenuecat';
 import { capture } from '@/lib/posthog';
@@ -21,15 +19,11 @@ export function useProfile() {
 
   return useQuery({
     queryKey: profileKeys.me,
-    initialData: apiOrigin() && user?.tier ? { tier: user.tier } : undefined,
+    initialData: user?.tier ? { tier: user.tier } : undefined,
     initialDataUpdatedAt: 0,
     enabled: isAuthenticated && !!user,
     queryFn: async (): Promise<{ tier: AccountTier }> => {
-      if (apiOrigin()) return apiRequest<{ tier: AccountTier }>('/me/subscription', { owner: user!.id });
-      const { data, error } = await supabase.from('profiles').select('tier').eq('id', user!.id).maybeSingle();
-
-      if (error) throw error;
-      return { tier: data?.tier ?? 'free' };
+      return apiRequest<{ tier: AccountTier }>('/me/subscription', { owner: user!.id });
     },
     staleTime: 1000 * 60 * 5,
   });

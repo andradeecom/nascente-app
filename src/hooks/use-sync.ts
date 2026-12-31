@@ -1,4 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
 import { apiUserId } from '@/lib/api';
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -59,7 +58,7 @@ export function useSync(): void {
     };
 
     const refresh = async () => {
-      if (apiOrigin() && useAuthStore.getState().user?.id === userId) {
+      if (useAuthStore.getState().user?.id === userId) {
         const { profile, reconnect } = await import('@/lib/api-auth');
         if (disposed || useAuthStore.getState().user?.id !== userId) return;
         const user = apiUserId() ? await profile(userId).catch(() => null) : await reconnect(userId);
@@ -70,7 +69,7 @@ export function useSync(): void {
       }
       if (!disposed) runDebounced();
     };
-    if (!apiOrigin() || apiUserId()) run();
+    if (apiUserId()) run();
 
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refresh();
@@ -78,7 +77,7 @@ export function useSync(): void {
 
     const netSub = NetInfo.addEventListener((state) => {
       const connected = state.isConnected === true;
-      if (connected && (!wasConnected || (apiOrigin() && !apiUserId()))) void refresh();
+      if (connected && (!wasConnected || !apiUserId())) void refresh();
       wasConnected = connected;
     });
 

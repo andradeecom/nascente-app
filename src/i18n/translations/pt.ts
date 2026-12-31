@@ -176,7 +176,7 @@ const pt = {
     explore: 'Explorar',
     noActivePlans: 'Nenhum plano ativo',
     proTitle: 'Conheça o Nascente Pro',
-    proDescription: 'Estudo com IA, destaques, notas, planos de leitura e sincronização.',
+    proDescription: 'Ferramentas de estudo com IA e planos de leitura.',
   },
   profile: {
     proBadge: 'PRO',
@@ -272,6 +272,7 @@ const pt = {
     settings: 'Ajustes',
   },
   study: {
+    accountRequired: 'Conta gratuita necessária',
     proRequired: 'Requer Pro',
     shareHint: 'Selecione de 1 a 3 versículos consecutivos para compartilhar.',
     title: 'Estudo',
@@ -342,14 +343,9 @@ const pt = {
     },
     signIn: {
       title: 'Salve seus destaques e notas',
-      description: 'Crie uma conta para destacar versículos e acessá-los em todos os seus aparelhos.',
-      action: 'Criar conta',
-    },
-    proLock: {
-      title: 'Destaques, notas e marcadores pertencem ao Plano Pro',
       description:
-        'Assine o Pro para destacar versículos, escrever notas e salvar marcadores — sincronizados em todos os aparelhos.',
-      action: 'Conhecer o Pro',
+        'Entre ou crie uma conta gratuita para salvar destaques, notas e marcadores em todos os dispositivos.',
+      action: 'Criar conta',
     },
   },
   reader: {
@@ -482,11 +478,8 @@ const pt = {
     },
     featuresTitle: 'TUDO O QUE VEM NO PRO',
     features: {
-      highlights: 'Destaques ilimitados — todas as cores e etiquetas personalizadas',
-      notes: 'Notas ilimitadas',
       plans: 'Até 50 planos ativos + criador de planos personalizado',
       ai: 'Ferramentas de estudo com IA — explicações de passagens, resumos de capítulos, devocionais, planos gerados',
-      sync: 'Sincronização prioritária entre dispositivos',
     },
     cta: 'Assinar · {{price}}{{period}}',
     finePrint: 'Renovação automática. Cancele quando quiser.',

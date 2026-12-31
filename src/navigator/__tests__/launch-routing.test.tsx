@@ -15,9 +15,6 @@ import AuthLayout from '@/app/(auth)/_layout';
 import OnboardingLayout from '@/app/onboarding/_layout';
 
 jest.unmock('expo-router');
-jest.mock('@/lib/supabase', () => ({
-  supabase: { auth: { exchangeCodeForSession: jest.fn().mockResolvedValue({ error: null }) } },
-}));
 jest.mock('@/hooks', () => ({
   useHydrate: () => true,
   useLogin: () => ({ mutate: (_input: unknown, callbacks: { onSuccess(): void }) => callbacks.onSuccess() }),
@@ -150,12 +147,6 @@ it('keeps regular login available after onboarding', async () => {
   const app = await renderRouter(routes, { initialUrl: '/login' });
   expect(app.getPathname()).toBe('/login');
 });
-it('keeps the original Supabase first launch', async () => {
-  delete process.env.EXPO_PUBLIC_API_URL;
-  const app = await renderRouter(routes);
-  expect(app.getPathname()).toBe('/onboarding');
-});
-
 it('returns from a nested Pro sign-in to the original Home tab', async () => {
   useOnboardingStore.setState({ hasCompleted: true });
   const app = await renderRouter(routes);
@@ -170,12 +161,4 @@ it.each([true, false])('allows a new recovery request from an expired cold link 
   const app = await renderRouter(routes, { initialUrl: '/reset-password?error=INVALID_TOKEN' });
   await fireEvent.press(app.getByText('Request again'));
   expect(app.getPathname()).toBe('/onboarding/account/forgot-password');
-});
-
-it.each(['reset-password', 'confirm-email'])('resumes preferences after a Supabase %s link', async (route) => {
-  delete process.env.EXPO_PUBLIC_API_URL;
-  const app = await renderRouter(routes, { initialUrl: '/' + route + '?code=fixture' });
-  await fireEvent.press(app.getByText('Continue'));
-  expect(app.getPathname()).toBe('/onboarding/preferences');
-  expect(useOnboardingStore.getState().hasCompleted).toBe(false);
 });

@@ -16,7 +16,6 @@ import {
 import { capture } from '@/lib/posthog';
 import { profileKeys } from '@/hooks/use-profile';
 import { saveReconciledTier } from '@/lib/api-snapshot';
-import { apiOrigin } from '@/lib/api-config';
 import { apiRequest, apiUserId, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth';
 import { DEFAULT_PRO_OFFER, type AccountTier, type ProBillingCycle } from '@/types/subscription';
@@ -34,7 +33,6 @@ let latestReconciliation = 0;
 // A completed store transaction must never be reported as a failed purchase
 // because RevenueCat or the API is still catching up.
 async function reconcileSubscription(cache: QueryClient, owner: string, expectsPro: boolean) {
-  if (!apiOrigin()) return;
   const attempt = ++latestReconciliation;
   const isCurrent = () =>
     attempt === latestReconciliation && apiUserId() === owner && useAuthStore.getState().user?.id === owner;
@@ -108,16 +106,7 @@ export default function usePaywallScreen() {
     [translate, packages]
   );
 
-  const features = useMemo(
-    () => [
-      translate('paywall.features.ai'),
-      translate('paywall.features.plans'),
-      translate('paywall.features.sync'),
-      translate('paywall.features.highlights'),
-      translate('paywall.features.notes'),
-    ],
-    [translate]
-  );
+  const features = useMemo(() => [translate('paywall.features.ai'), translate('paywall.features.plans')], [translate]);
 
   const selectedOffer = offers.find((o) => o.cycle === selectedCycle) ?? offers[0];
   const ctaLabel = translate('paywall.cta', {

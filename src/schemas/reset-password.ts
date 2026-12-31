@@ -1,4 +1,3 @@
-import { apiOrigin } from '@/lib/api-config';
 import { z } from 'zod';
 import { translate } from '@/i18n';
 
@@ -8,7 +7,7 @@ export const createResetPasswordSchema = () =>
       password: z
         .string()
         .min(1, translate('validation.passwordRequired'))
-        .min(apiOrigin() ? 8 : 6, translate('validation.passwordMinLength', { count: apiOrigin() ? 8 : 6 })),
+        .min(8, translate('validation.passwordMinLength', { count: 8 })),
       confirmPassword: z.string().min(1, translate('validation.confirmPasswordRequired')),
     })
     .refine((data) => data.password === data.confirmPassword, {

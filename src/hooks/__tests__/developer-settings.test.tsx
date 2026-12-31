@@ -82,7 +82,7 @@ it('waits for the startup check before changing cohort', async () => {
 });
 
 it.each([
-  ['', 'Supabase'],
+  ['', 'https://api.nascente.app'],
   ['https://api.nascente.app/', 'https://api.nascente.app'],
 ])('shows the active backend for API URL "%s"', async (url, expected) => {
   const previous = process.env.EXPO_PUBLIC_API_URL;

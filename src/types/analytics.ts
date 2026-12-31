@@ -1,3 +1,5 @@
+export type StudyGateSource = 'study_tab' | 'reader_verse_highlight' | 'reader_verse_bookmark' | 'reader_verse_note';
+
 export type ProGateSource =
   | 'chapter_summary'
   | 'translation_picker'
@@ -34,6 +36,7 @@ export type AnalyticsEventMap = {
   onboarding_account_choice: { choice: 'register' | 'guest' };
   onboarding_completed: { entry: 'read' | 'plans' };
 
+  study_account_gate_hit: { source: StudyGateSource };
   pro_gate_hit: { source: ProGateSource; requires_account: boolean };
   paywall_viewed: Record<string, never>;
   paywall_plan_selected: { cycle: string };

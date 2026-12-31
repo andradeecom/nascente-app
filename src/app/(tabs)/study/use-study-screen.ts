@@ -9,8 +9,6 @@ import {
   useCurrentUserNotes,
   useNoteActions,
   useSyncOnFocus,
-  useIsPro,
-  useProGate,
 } from '@/hooks';
 import { useAuthStore } from '@/stores/auth';
 import { useReaderStore } from '@/stores/reader';
@@ -137,8 +135,6 @@ export default function useStudyScreen() {
   const translate = useTranslate();
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const isPro = useIsPro();
-  const { openPro, requiresAccount } = useProGate();
   const userId = useAuthStore((s) => s.user?.id) ?? null;
 
   useSyncOnFocus();
@@ -233,10 +229,9 @@ export default function useStudyScreen() {
   ]);
 
   const handleSignIn = useCallback(() => {
+    capture('study_account_gate_hit', { source: 'study_tab' });
     router.push('/register');
   }, [router]);
-
-  const handleUpgrade = useCallback(() => openPro('study_tab'), [openPro]);
 
   const handleOpenReader = useCallback(() => {
     router.push('/(tabs)/reader');
@@ -256,7 +251,6 @@ export default function useStudyScreen() {
   return {
     translate,
     isAuthenticated,
-    isPro,
     filter,
     setFilter,
     items: filteredItems,
@@ -270,8 +264,6 @@ export default function useStudyScreen() {
     cancelClearAll,
     confirmClearAll,
     handleSignIn,
-    handleUpgrade,
-    proRequiresAccount: requiresAccount,
     handleOpenReader,
     handleOpenItem,
   };

@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocaleStore } from '@/stores/locale';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'es', languageTag: 'es-ES' }] }));
-jest.mock('@/lib/supabase', () => ({ supabase: { auth: { getSession: jest.fn() } } }));
 
 beforeEach(() => AsyncStorage.clear());
 

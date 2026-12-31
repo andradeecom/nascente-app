@@ -88,7 +88,7 @@ export const useReadingProgressStore = create<ReadingProgressState>()(
       },
     }),
     {
-      name: apiOrigin() ? 'nascente-reading-progress:' + apiOrigin() : 'nascente-reading-progress',
+      name: 'nascente-reading-progress:' + apiOrigin(),
       storage: createJSONStorage(() => readingStorage('progress')),
       partialize: ({ readChapters, readDays, owner, saved }) => ({ readChapters, readDays, owner, saved }),
       onRehydrateStorage: () => (state, error) => {

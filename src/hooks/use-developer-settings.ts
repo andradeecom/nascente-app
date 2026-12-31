@@ -65,5 +65,5 @@ export function useQAControls() {
       setBusy(false);
     }
   }
-  return { backend: apiOrigin() ?? 'Supabase', cohort, qa, setQA, busy, status, check };
+  return { backend: apiOrigin(), cohort, qa, setQA, busy, status, check };
 }

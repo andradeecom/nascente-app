@@ -151,7 +151,6 @@
       "expo-asset",
       "expo-sqlite",
       "expo-status-bar",
-      "react-native-quick-crypto",
       [
         "@hot-updater/expo",
         {

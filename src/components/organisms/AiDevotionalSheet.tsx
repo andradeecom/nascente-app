@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet, {
@@ -8,6 +8,7 @@ import BottomSheet, {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
+import { AiErrorState } from '@/components/molecules';
 import { useTranslate } from '@/i18n';
 import { useThemeStore } from '@/stores/theme';
 import type { AiGenerateError } from '@/types/ai';
@@ -120,16 +121,7 @@ export function AiDevotionalSheet({
             </Text>
           </View>
         ) : error ? (
-          <View style={styles.centered}>
-            <Text variant={TEXT_VARIANTS.Body} color={TEXT_COLORS.Danger} style={styles.centeredText}>
-              {translate('ai.devotional.error')}
-            </Text>
-            <Pressable onPress={onRetry} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-                {translate('common.retry')}
-              </Text>
-            </Pressable>
-          </View>
+          <AiErrorState error={error} fallbackKey="ai.devotional.error" onRetry={onRetry} />
         ) : parsed ? (
           <View style={styles.sections}>
             <View style={styles.section}>
@@ -186,12 +178,6 @@ const styles = StyleSheet.create((theme) => ({
   centeredText: {
     textAlign: 'center',
   },
-  retryButton: {
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.none,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-  },
   sections: {
     gap: theme.spacing[5],
   },
@@ -206,8 +192,5 @@ const styles = StyleSheet.create((theme) => ({
   sectionLabel: {},
   contentText: {
     lineHeight: 26,
-  },
-  pressed: {
-    opacity: 0.6,
   },
 }));

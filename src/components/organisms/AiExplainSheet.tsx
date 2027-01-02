@@ -9,6 +9,7 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
+import { AiErrorState } from '@/components/molecules';
 import { hapticSelect } from '@/lib/haptics';
 import { useTranslate } from '@/i18n';
 import { useReaderSheet } from '@/hooks/use-reader-sheet';
@@ -126,16 +127,7 @@ export function AiExplainSheet({
             </Text>
           </View>
         ) : error ? (
-          <View style={styles.centered}>
-            <Text variant={TEXT_VARIANTS.Body} color={TEXT_COLORS.Danger} style={styles.errorText}>
-              {translate('ai.explain.error')}
-            </Text>
-            <Pressable onPress={onRetry} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-                {translate('common.retry')}
-              </Text>
-            </Pressable>
-          </View>
+          <AiErrorState error={error} fallbackKey="ai.explain.error" onRetry={onRetry} />
         ) : content ? (
           <Text variant={TEXT_VARIANTS.Body} style={styles.contentText}>
             {content}
@@ -185,19 +177,7 @@ const styles = StyleSheet.create((theme) => ({
   loadingText: {
     textAlign: 'center',
   },
-  errorText: {
-    textAlign: 'center',
-  },
-  retryButton: {
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.none,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-  },
   contentText: {
     lineHeight: 26,
-  },
-  pressed: {
-    opacity: 0.6,
   },
 }));

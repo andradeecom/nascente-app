@@ -59,4 +59,8 @@ describe('AiGenerateError', () => {
   it('keeps an explicit message', () => {
     expect(new AiGenerateError('COST_CEILING_REACHED', 'out of credits').message).toBe('out of credits');
   });
+
+  it('keeps the usage-limit reset date', () => {
+    expect(new AiGenerateError('COST_CEILING_REACHED', undefined, '2027-02-01').resetAt).toBe('2027-02-01');
+  });
 });

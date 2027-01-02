@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
 import { useAiCacheStore } from '@/stores/ai-cache';
 import { callAiGenerate } from '@/services/ai';
 import { aiCacheKey, AiGenerateError, type AiGenerateRequest } from '@/types/ai';
@@ -38,6 +39,8 @@ export function useAiGenerate({
   const localCacheSet = useAiCacheStore((s) => s.set);
 
   const localEntry = localCacheGet(cacheKey);
+  const activeQueryKey = aiKeys.generate(translationId, bookId, chapter, verseStart, verseEnd, promptType, locale);
+  const queryKey = enabled ? activeQueryKey : (['ai', 'generate', 'disabled', promptType] as const);
 
   useEffect(() => {
     if (!enabled) return;
@@ -46,14 +49,14 @@ export function useAiGenerate({
   }, [enabled, cacheKey, promptType]);
 
   return useQuery({
-    queryKey: aiKeys.generate(translationId, bookId, chapter, verseStart, verseEnd, promptType, locale),
+    queryKey,
     enabled,
+    retry: false,
+    refetchOnReconnect: false,
     staleTime: Infinity,
     gcTime: Infinity,
-    initialData: localEntry ? { content: localEntry.content, fromCache: true } : undefined,
+    initialData: enabled && localEntry ? { content: localEntry.content, fromCache: true } : undefined,
     queryFn: async () => {
-      capture('ai_generate_requested', { prompt_type: promptType });
-
       const cached = localCacheGet(cacheKey);
       if (cached) {
         capture('ai_generate_succeeded', { prompt_type: promptType, from_cache: true });
@@ -61,6 +64,12 @@ export function useAiGenerate({
       }
 
       try {
+        capture('ai_generate_requested', { prompt_type: promptType });
+        const network = await NetInfo.fetch().catch(() => null);
+        if (network?.isConnected === false || network?.isInternetReachable === false) {
+          throw new AiGenerateError('OFFLINE');
+        }
+
         const result = await callAiGenerate({
           translationId,
           bookId,

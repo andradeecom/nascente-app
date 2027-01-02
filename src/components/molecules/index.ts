@@ -23,3 +23,4 @@ export { KeyboardAwareScreen } from './KeyboardAwareScreen';
 export { SegmentedControl, type Segment } from './SegmentedControl';
 export { PlanOption } from './PlanOption';
 export { PassagePreview } from './PassagePreview';
+export { AiErrorState } from './AiErrorState';

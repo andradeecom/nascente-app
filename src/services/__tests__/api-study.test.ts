@@ -38,6 +38,23 @@ it('uses the study endpoint for a passage', async () => {
     expect.objectContaining({ body: JSON.stringify(body) })
   );
 });
+it('keeps the study usage-limit reset date available to the reader', async () => {
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ error: 'COST_CEILING_REACHED', resetAt: '2027-02-01' }, { status: 429 }));
+  await expect(
+    callAiGenerate({
+      translationId: 'KJV',
+      bookId: 1,
+      chapter: 1,
+      verseStart: 1,
+      verseEnd: 1,
+      promptType: 'explain',
+      passageText: 'beginning',
+      locale: 'en',
+    })
+  ).rejects.toMatchObject({ code: 'COST_CEILING_REACHED', resetAt: '2027-02-01' });
+});
 it('creates a personal plan and its readings together', async () => {
   const body = {
     title: 'Hope',

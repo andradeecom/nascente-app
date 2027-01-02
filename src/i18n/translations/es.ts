@@ -523,6 +523,11 @@ const es = {
       loading: 'Preparando tu oración…',
       error: 'No se pudo cargar la oración. Inténtalo de nuevo.',
     },
+    errors: {
+      offline: 'No hay conexión a internet. Conéctate para cargar esta respuesta.',
+      usageLimit: 'Has alcanzado tu límite de uso de IA. Tu uso se renovará el {{date}}.',
+      usageLimitWithoutDate: 'Has alcanzado tu límite de uso de IA.',
+    },
   },
   aiPlan: {
     back: 'Volver',

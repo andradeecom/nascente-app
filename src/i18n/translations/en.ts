@@ -521,6 +521,11 @@ const en = {
       loading: 'Preparing your prayer…',
       error: 'Could not load the prayer prompt. Please try again.',
     },
+    errors: {
+      offline: 'You are offline. Connect to the internet to load this answer.',
+      usageLimit: 'You have reached your AI usage limit. Your usage resets on {{date}}.',
+      usageLimitWithoutDate: 'You have reached your AI usage limit.',
+    },
   },
   aiPlan: {
     back: 'Back',

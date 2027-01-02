@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, UnistylesRuntime, withUnistyles } from 'react-native-unistyles';
 import {
@@ -9,6 +9,7 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { TEXT_COLORS, TEXT_VARIANTS, Text } from '@/components/atoms';
+import { AiErrorState } from '@/components/molecules';
 import { useTranslate } from '@/i18n';
 import { useReaderSheet } from '@/hooks/use-reader-sheet';
 import { useThemeStore } from '@/stores/theme';
@@ -86,16 +87,7 @@ export function AiPrayerSheet({ visible, reference, content, isLoading, error, o
             </Text>
           </View>
         ) : error ? (
-          <View style={styles.centered}>
-            <Text variant={TEXT_VARIANTS.Body} color={TEXT_COLORS.Danger} style={styles.centeredText}>
-              {translate('ai.prayer.error')}
-            </Text>
-            <Pressable onPress={onRetry} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-              <Text variant={TEXT_VARIANTS.Label} color={TEXT_COLORS.Accent}>
-                {translate('common.retry')}
-              </Text>
-            </Pressable>
-          </View>
+          <AiErrorState error={error} fallbackKey="ai.prayer.error" onRetry={onRetry} />
         ) : content ? (
           <Text variant={TEXT_VARIANTS.Body} style={styles.contentText}>
             {content}
@@ -133,16 +125,7 @@ const styles = StyleSheet.create((theme) => ({
   centeredText: {
     textAlign: 'center',
   },
-  retryButton: {
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[2],
-    borderRadius: theme.radius.none,
-    backgroundColor: theme.colors.semantic.bgSecondary,
-  },
   contentText: {
     lineHeight: 26,
-  },
-  pressed: {
-    opacity: 0.6,
   },
 }));

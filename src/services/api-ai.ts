@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/api';
-import type { AiGenerateErrorCode } from '@/types/ai';
+import type { StudyErrorCode } from '@/types/ai';
 
-export function studyError(error: unknown): AiGenerateErrorCode {
+export function studyError(error: unknown): StudyErrorCode {
   if (error instanceof ApiError) {
     if (error.code === 'COST_CEILING_REACHED') return error.code;
     if (error.status === 401) return 'NOT_AUTHENTICATED';

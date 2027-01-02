@@ -165,6 +165,8 @@ describe('useAiGenerate — offline behavior', () => {
 
     await waitFor(() => expect((result.current.error as AiGenerateError | null)?.code).toBe('OFFLINE'));
     expect(mockedCall).not.toHaveBeenCalled();
+    expect(capturedEvents('ai_generate_requested')).toEqual([{ prompt_type: 'explain' }]);
+    expect(capturedEvents('ai_generate_failed')).toEqual([{ prompt_type: 'explain', code: 'OFFLINE' }]);
   });
 
   it('opens a saved answer offline without checking the network', async () => {

@@ -64,12 +64,12 @@ export function useAiGenerate({
       }
 
       try {
+        capture('ai_generate_requested', { prompt_type: promptType });
         const network = await NetInfo.fetch().catch(() => null);
         if (network?.isConnected === false || network?.isInternetReachable === false) {
           throw new AiGenerateError('OFFLINE');
         }
 
-        capture('ai_generate_requested', { prompt_type: promptType });
         const result = await callAiGenerate({
           translationId,
           bookId,

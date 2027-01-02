@@ -3,7 +3,6 @@ import { notifyManager } from '@tanstack/react-query';
 notifyManager.setScheduler((cb) => cb());
 
 jest.mock('react-native-nitro-modules', () => ({}));
-jest.mock('react-native-quick-crypto', () => ({}));
 
 jest.mock('react-native-purchases', () => ({
   __esModule: true,

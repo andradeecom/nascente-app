@@ -51,6 +51,19 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: {
+    fetch: jest.fn().mockResolvedValue({
+      type: 'wifi',
+      isConnected: true,
+      isInternetReachable: true,
+      isWifiEnabled: true,
+      details: null,
+    }),
+  },
+}));
+
 jest.mock('@/lib/posthog', () => ({
   capture: jest.fn(),
   captureError: jest.fn(),

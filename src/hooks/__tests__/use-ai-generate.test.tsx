@@ -1,5 +1,6 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-import { createQueryWrapper } from '@/test-utils/query-wrapper';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import NetInfo from '@react-native-community/netinfo';
+import { createQueryWrapper, createTestQueryClient } from '@/test-utils/query-wrapper';
 import { useAiGenerate } from '../use-ai-generate';
 import { callAiGenerate } from '@/services/ai';
 import { useAiCacheStore } from '@/stores/ai-cache';
@@ -10,6 +11,18 @@ jest.mock('@/services/ai', () => ({ callAiGenerate: jest.fn() }));
 
 const mockedCall = callAiGenerate as jest.MockedFunction<typeof callAiGenerate>;
 const mockedCapture = capture as jest.MockedFunction<typeof capture>;
+const mockedNetInfoFetch = NetInfo.fetch as jest.MockedFunction<typeof NetInfo.fetch>;
+
+function networkState(overrides: Partial<Awaited<ReturnType<typeof NetInfo.fetch>>> = {}) {
+  return {
+    type: 'wifi',
+    isConnected: true,
+    isInternetReachable: true,
+    isWifiEnabled: true,
+    details: null,
+    ...overrides,
+  } as Awaited<ReturnType<typeof NetInfo.fetch>>;
+}
 
 const params: AiGenerateRequest & { enabled: boolean } = {
   translationId: 'bibliaLivre',
@@ -34,6 +47,7 @@ beforeEach(() => {
   useAiCacheStore.setState({ byKey: {} });
   mockedCapture.mockClear();
   mockedCall.mockReset();
+  mockedNetInfoFetch.mockResolvedValue(networkState());
 });
 
 describe('useAiGenerate — cache behaviour', () => {
@@ -68,6 +82,19 @@ describe('useAiGenerate — cache behaviour', () => {
     await waitFor(() => expect(result.current.data?.fromCache).toBe(true));
   });
 
+  it('ignores an answer saved under the previous prompt version', async () => {
+    const oldKey = aiCacheKey('bibliaLivre', 43, 3, 16, 16, 'explain', 'pt', 7);
+    useAiCacheStore.setState({
+      byKey: { [oldKey]: { content: 'old incomplete answer', fetchedAt: '2026-01-01T00:00:00.000Z' } },
+    });
+    mockedCall.mockResolvedValue({ content: 'complete answer', fromCache: false });
+
+    const { result } = await renderHook(() => useAiGenerate(params), createQueryWrapper());
+
+    await waitFor(() => expect(result.current.data?.content).toBe('complete answer'));
+    expect(mockedCall).toHaveBeenCalledTimes(1);
+  });
+
   it('does not fetch at all while disabled (sheets mount closed)', async () => {
     mockedCall.mockResolvedValue({ content: 'x', fromCache: false });
 
@@ -89,6 +116,86 @@ describe('useAiGenerate — cache behaviour', () => {
     );
 
     await waitFor(() => expect(result.current.data?.content).toBe('the devotional'));
+    expect(mockedCall).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useAiGenerate — retry behavior', () => {
+  it('sends a failed AI request only once even when the query client retries other queries', async () => {
+    mockedCall.mockRejectedValue(new AiGenerateError('GEMINI_ERROR'));
+    const queryClient = createTestQueryClient();
+    queryClient.setDefaultOptions({
+      queries: { retry: 1, retryDelay: 1, gcTime: Infinity },
+      mutations: { retry: false },
+    });
+
+    const { result } = await renderHook(() => useAiGenerate(params), createQueryWrapper(queryClient));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockedCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries when the reader closes and opens the tool again', async () => {
+    mockedCall.mockRejectedValueOnce(new AiGenerateError('GEMINI_ERROR')).mockResolvedValueOnce({
+      content: 'answer after reopening',
+      fromCache: false,
+    });
+    const queryClient = createTestQueryClient();
+    const { result, rerender } = await renderHook<ReturnType<typeof useAiGenerate>, { enabled: boolean }>(
+      ({ enabled }) => useAiGenerate({ ...params, enabled }),
+      { ...createQueryWrapper(queryClient), initialProps: { enabled: true } }
+    );
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockedCall).toHaveBeenCalledTimes(1);
+
+    await act(async () => rerender({ enabled: false }));
+    await act(async () => rerender({ enabled: true }));
+
+    await waitFor(() => expect(mockedCall).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('useAiGenerate — offline behavior', () => {
+  it('shows an offline error without sending a request when no answer is saved', async () => {
+    mockedNetInfoFetch.mockResolvedValue(networkState({ isConnected: false, isInternetReachable: false }));
+    mockedCall.mockResolvedValue({ content: 'online answer', fromCache: false });
+
+    const { result } = await renderHook(() => useAiGenerate(params), createQueryWrapper());
+
+    await waitFor(() => expect((result.current.error as AiGenerateError | null)?.code).toBe('OFFLINE'));
+    expect(mockedCall).not.toHaveBeenCalled();
+  });
+
+  it('opens a saved answer offline without checking the network', async () => {
+    mockedNetInfoFetch.mockResolvedValue(networkState({ isConnected: false, isInternetReachable: false }));
+    useAiCacheStore.setState({
+      byKey: { [KEY]: { content: 'saved answer', fetchedAt: '2026-01-01T00:00:00.000Z' } },
+    });
+
+    const { result } = await renderHook(() => useAiGenerate(params), createQueryWrapper());
+
+    await waitFor(() => expect(result.current.data?.content).toBe('saved answer'));
+    expect(mockedCall).not.toHaveBeenCalled();
+    expect(mockedNetInfoFetch).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing after the offline failure until the reader retries', async () => {
+    mockedNetInfoFetch.mockResolvedValue(networkState({ isConnected: false, isInternetReachable: false }));
+
+    const { result } = await renderHook(() => useAiGenerate(params), createQueryWrapper());
+
+    await waitFor(() => expect((result.current.error as AiGenerateError | null)?.code).toBe('OFFLINE'));
+    expect(mockedCall).not.toHaveBeenCalled();
+
+    mockedNetInfoFetch.mockResolvedValue(networkState());
+    mockedCall.mockResolvedValue({ content: 'answer after retry', fromCache: false });
+    let retryContent: string | undefined;
+    await act(async () => {
+      retryContent = (await result.current.refetch()).data?.content;
+    });
+
+    expect(retryContent).toBe('answer after retry');
     expect(mockedCall).toHaveBeenCalledTimes(1);
   });
 });

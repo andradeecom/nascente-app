@@ -1,6 +1,6 @@
 export const AI_PROMPT_TYPES = ['explain', 'explain_simple', 'chapter_summary', 'devotional', 'prayer_prompt'] as const;
 export type AiPromptType = (typeof AI_PROMPT_TYPES)[number];
-export const AI_PROMPT_VERSION = 7;
+export const AI_PROMPT_VERSION = 8;
 
 export type AiGenerateRequest = {
   translationId: string;
@@ -19,15 +19,19 @@ export type AiGenerateResponse = {
   fromCache: boolean;
 };
 
-export type AiGenerateErrorCode =
+export type StudyErrorCode =
   'NOT_AUTHENTICATED' | 'NOT_PRO' | 'BAD_REQUEST' | 'GEMINI_ERROR' | 'COST_CEILING_REACHED' | 'INTERNAL_ERROR';
+
+export type AiGenerateErrorCode = StudyErrorCode | 'OFFLINE';
 
 export class AiGenerateError extends Error {
   readonly code: AiGenerateErrorCode;
-  constructor(code: AiGenerateErrorCode, message?: string) {
+  readonly resetAt?: string;
+  constructor(code: AiGenerateErrorCode, message?: string, resetAt?: string) {
     super(message ?? code);
     this.name = 'AiGenerateError';
     this.code = code;
+    this.resetAt = resetAt;
   }
 }
 
